@@ -58,3 +58,12 @@ Download the `catalog-review` artifact from the workflow run:
 The workflow samples 100 unique URLs per day, rotating through the catalog. The link check accepts only the game hosts currently found in the catalog (`play.gamepix.com`, `html5.gamemonetize.co`, `cdn.htmlgames.com`, and `play.famobi.com`); other hosts and redirects are inconclusive. Update the allowlist if you add a trusted provider. HTTP checks may be blocked or differ from real browser/iframe behavior; use manual gameplay checks as well.
 
 Run locally with Node.js 20 or later: `node --test tests/catalog-maintenance.test.js` and `node scripts/catalog-maintenance.js`. Optionally set the feed URL environment variables and `LINK_CHECK_LIMIT`. Generated `maintenance-report/` is not part of the source catalog.
+
+## Next.js and GitHub Pages
+
+There are two independent frontends in this repository:
+
+- **Vercel:** the Next.js App Router application in `app/`. Use the Next.js framework preset, repository root, and the default `npm run build` command. Run `npm ci && npm run dev` locally. The prebuild/predev script derives `data/games.json` from the `listaGiochi` array in `index.html`, so the Next.js catalog currently contains the same 467 homepage entries, not the full catalog under `src/`. Game assets and iframe content remain hosted by their providers. The Next.js version provides its own grid, search, categories, pagination, recent games and player; it does not reproduce every feature or category page of the original WordPress site.
+- **GitHub Pages:** `.github/workflows/pages.yml` publishes the standalone `index.html`, `languages.js`, and `motore-playcombo-v4.js` from `main` using GitHub Actions. Set Pages source to **GitHub Actions** in repository settings. The static site's category links still point to the original PlayCombo website. The workflow runs after changes reach `main` or via manual dispatch.
+
+The two interfaces are maintained separately. When changing the game list, update `index.html` and rebuild the Next.js application; translations for the Next.js interface are in `data/translations.json`, while the static interface uses `languages.js`.
