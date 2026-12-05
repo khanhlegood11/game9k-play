@@ -61,3 +61,7 @@ There are two independent frontends in this repository:
 - **GitHub Pages:** `.github/workflows/pages.yml` publishes the standalone `index.html`, `languages.js`, and `motore-playcombo-v4.js` from `main` using GitHub Actions. Set Pages source to **GitHub Actions** in repository settings. The static homepage category selector and category rows filter the homepage catalog locally, as in the Next.js frontend. The workflow runs after changes reach `main` or via manual dispatch.
 
 The two interfaces are maintained separately. When changing the game list, update `index.html` and rebuild the Next.js application; translations for the Next.js interface are in `data/translations.json`, while the static interface uses `languages.js`.
+
+### Vietnamese game descriptions
+
+The Next.js game preview uses manually translated Vietnamese descriptions from `data/descriptions-vi.json` when Vietnamese is selected. Entries are keyed by game URL and retain the original source text: if that text changes, the UI falls back to the source and marks the translation as unavailable until reviewed. The current batches cover the Puzzle and 2048 categories. Other categories continue to show the original description with a notice when no Vietnamese translation is available. Add new entries alongside the exact current source text and run `npm test`.
