@@ -207,7 +207,7 @@ function normChiave(s) {
 
 function eHome() {
     const seg = window.location.pathname.split('/').filter(s => s);
-    return seg.length === 0 || seg[0] === 'page';
+    return seg.length === 0 || seg[0] === 'page' || !!document.getElementById('language-select');
 }
 
 function iniettaStileHome() {
@@ -433,6 +433,7 @@ function costruisciRigheHome() {
         testata.className = 'riga-testata-spc';
         const titolo = document.createElement('a');
         titolo.className = 'riga-titolo-spc';
+        titolo.dataset.categoryIndex = String(idx < 10 ? idx + 1 : idx + 2);
         titolo.href = cat.url;
         titolo.textContent = cat.titolo;
         const frecce = document.createElement('div');
