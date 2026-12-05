@@ -29,10 +29,15 @@
 }
 
 /* Stile specifico per l'immagine del Logo */
-.elemento-fluttuante.logo-spc img {
+.elemento-fluttuante.logo-spc .game9k-mark {
     width: 35px;
     height: 35px;
-    object-fit: contain;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    color: #fff;
+    background: linear-gradient(135deg, #ff2bd6, #824bff);
+    border-radius: 9px;
 }
 
 /* Stile specifico per l'icona della lente di ingrandimento */
@@ -51,7 +56,7 @@
     color: #ffffff;
 }
 
-/* TELEFONO: il blocco non serve. La home e' nel menu categorie (voce SPC)
+/* TELEFONO: il blocco non serve. La home e' nel menu categorie (voce Game9K)
    e la ricerca negli articoli e' il tasto "Articoli" dentro la barra di ricerca. */
 @media (max-width: 767px) {
     .blocco-nav-fluttuante {
@@ -66,8 +71,8 @@ body:has(#cornice-gioco[style*="display: flex"]) .blocco-nav-fluttuante {
 </style>
 
 <div class="blocco-nav-fluttuante">
-    <a href="https://www.playcombo.it" class="elemento-fluttuante logo-spc" title="Home" aria-label="Vai alla home di PlayCombo">
-        <img src="https://www.playcombo.it/wp-content/uploads/2026/05/android-chrome-192x192-1.png" alt="SPC">
+    <a href="https://www.playcombo.it" class="elemento-fluttuante logo-spc" title="Home" aria-label="Vai alla home di Game9K">
+        <span class="game9k-mark" aria-hidden="true">9K</span>
     </a>
 
     <a href="https://www.playcombo.it/?s=" class="elemento-fluttuante cerca-spc" title="Cerca negli articoli" aria-label="Cerca negli articoli">
