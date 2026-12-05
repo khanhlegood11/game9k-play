@@ -4,8 +4,8 @@ const fs = require('node:fs');
 const { extractGames } = require('../scripts/catalog-maintenance');
 const translations = require('../data/descriptions-vi.json');
 
-test('Vietnamese Puzzle and 2048 descriptions match the current source and cover both categories', () => {
-  const games = extractGames(fs.readFileSync('index.html', 'utf8')).filter(g => ['puzzle', 'jigsaw-puzzles', '2048'].includes(g.categoria.toLowerCase()));
+test('Vietnamese completed category descriptions match the current source and cover each category', () => {
+  const games = extractGames(fs.readFileSync('index.html', 'utf8')).filter(g => ['puzzle', 'jigsaw-puzzles', '2048', 'arcade', 'memory', 'match-3', 'trivia'].includes(g.categoria.toLowerCase()));
   assert.ok(games.length > 0);
   for (const game of games) {
     assert.equal(translations[game.url]?.source, game.desc, game.titolo);
