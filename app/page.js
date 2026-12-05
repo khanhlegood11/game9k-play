@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import games from '../data/games.json';
 import translations from '../data/translations.json';
+import { pageSizeForGrid } from '../lib/catalog-pagination';
 
 const languages = { vi:'Tiếng Việt', en:'English', zh:'中文', es:'Español', hi:'हिन्दी', ar:'العربية', fr:'Français', pt:'Português', ru:'Русский', ja:'日本語', ko:'한국어', it:'Italiano' };
 const groups = [
@@ -13,7 +14,7 @@ const groups = [
   {index:12, keys:['adventure']}, {index:13, keys:['platformer']},
   {index:14, keys:['2048']}, {index:15, keys:['stickman']},
 ];
-const PAGE_SIZE = 60;
+
 
 function CategoryRow({ title, items, card, labels, onShowAll }) {
   const row = useRef(null);
@@ -37,7 +38,8 @@ export default function Home() {
   const [lang, setLang] = useState('vi');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
-  const [showGrid, setShowGrid] = useState(false);
+  const [pageSize, setPageSize] = useState(4);
+  const gridRef = useRef(null);
   const [page, setPage] = useState(1);
   const [game, setGame] = useState(null);
   const [playing, setPlaying] = useState(false);
@@ -56,7 +58,20 @@ export default function Home() {
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     try { localStorage.setItem('playcombo-language', lang); } catch {}
   }, [lang]);
-  useEffect(() => { setPage(1); }, [query, category]);
+  useEffect(() => { setPage(1); }, [query, category, pageSize]);
+  const showGrid = Boolean(category || query.trim());
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!showGrid || !grid) return;
+    const update = () => {
+      const size = pageSizeForGrid(window.getComputedStyle(grid).gridTemplateColumns);
+      setPageSize(size);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, [showGrid]);
   useEffect(() => {
     if (!game) return;
     const onKey = event => { if (event.key === 'Escape') { setGame(null); setPlaying(false); } };
@@ -68,7 +83,7 @@ export default function Home() {
     const term = query.trim().toLocaleLowerCase();
     return games.filter(g => (!group || group.keys.includes((g.categoria || '').toLowerCase())) && (!term || (g.titolo || '').toLocaleLowerCase().includes(term)));
   }, [category, query]);
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const recentGames = recent.map(url => games.find(g => g.url === url)).filter(Boolean);
   function openGame(g) { setGame(g); setPlaying(false); }
   function playGame() {
@@ -91,16 +106,16 @@ export default function Home() {
     <section className="intro"><p className="eyebrow">PLAY · DISCOVER · REPEAT</p><h1>{t[0]}</h1><p>{t[1]}</p></section>
     <section className="controls" aria-label={t[4]}>
       <input value={query} onChange={e => setQuery(e.target.value)} placeholder={t[2]} aria-label={t[2]} type="search" />
-      <select value={category} onChange={e => { setCategory(e.target.value); setShowGrid(false); }} aria-label={t[4]}><option value="">{t[4]}</option>{groups.map(group => <option key={group.index} value={group.index}>{t[13][group.index]}</option>)}</select>
+      <select value={category} onChange={e => setCategory(e.target.value)} aria-label={t[4]}><option value="">{t[4]}</option>{groups.map(group => <option key={group.index} value={group.index}>{t[13][group.index]}</option>)}</select>
     </section>
     {recentGames.length > 0 && !query && !category && <section className="recent"><h2>{t[5]}</h2><div className="recent-list">{recentGames.map(card)}</div></section>}
-    {query.trim() || showGrid ? <section className="catalog" aria-label={t[0]}><div className="catalog-header"><h2>{category ? t[13][Number(category)] : t[0]}</h2><span>{filtered.length}</span></div>
-      <div className="game-grid">{filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(card)}</div>
-      <nav className="pagination"><button type="button" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1} aria-label={t[11]}>‹</button><span>{page} / {pages}</span><button type="button" onClick={() => setPage(p => Math.min(pages, p + 1))} disabled={page >= pages} aria-label={t[12]}>›</button></nav>
+    {showGrid ? <section className="catalog" aria-label={t[0]}><div className="catalog-header"><h2>{category ? t[13][Number(category)] : t[0]}</h2><span>{filtered.length}</span></div>
+      <div className="game-grid" ref={gridRef}>{filtered.slice((page - 1) * pageSize, page * pageSize).map(card)}</div>
+      {pages > 1 && <nav className="pagination"><button type="button" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1} aria-label={t[11]}>‹</button><span>{page} / {pages}</span><button type="button" onClick={() => setPage(p => Math.min(pages, p + 1))} disabled={page >= pages} aria-label={t[12]}>›</button></nav>}
     </section> : <div className="category-list">
       {groups.filter(group => !category || String(group.index) === category).map(group => <CategoryRow key={group.index} title={t[13][group.index]} labels={t}
         items={games.filter(g => group.keys.includes((g.categoria || '').toLowerCase()))} card={card}
-        onShowAll={() => { setCategory(String(group.index)); setPage(1); setShowGrid(true); }} />)}
+        onShowAll={() => { setCategory(String(group.index)); setPage(1); }} />)}
     </div>}
     {game && <div className="overlay" onClick={() => { setGame(null); setPlaying(false); }}><section className="dialog" role="dialog" aria-modal="true" aria-label={game.titolo} onClick={e => e.stopPropagation()}><button className="close" onClick={() => { setGame(null); setPlaying(false); }} aria-label={t[8]}>×</button>{playing ? <iframe title={game.titolo} src={game.url} allowFullScreen referrerPolicy="no-referrer" /> : <div className="game-info"><h2>{game.titolo}</h2><p>{game.desc}</p><button className="play" onClick={playGame}>{t[6]}</button></div>}</section></div>}
   </main>;
