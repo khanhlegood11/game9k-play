@@ -416,7 +416,8 @@ function costruisciRigheHome() {
         });
         const altro = document.createElement('a');
         altro.className = 'card-altro-spc';
-        altro.href = cat.url;
+        altro.href = document.getElementById('language-select') ? '#' : cat.url;
+        if (document.getElementById('language-select')) altro.addEventListener('click', ev => { ev.preventDefault(); apriCategoriaLocale(cat.key); });
         altro.textContent = 'Mostra di più ›';
         scroll.appendChild(altro);
         sezione.style.display = '';
@@ -434,7 +435,8 @@ function costruisciRigheHome() {
         const titolo = document.createElement('a');
         titolo.className = 'riga-titolo-spc';
         titolo.dataset.categoryIndex = String(idx < 10 ? idx + 1 : idx + 2);
-        titolo.href = cat.url;
+        titolo.href = document.getElementById('language-select') ? '#' : cat.url;
+        if (document.getElementById('language-select')) titolo.addEventListener('click', ev => { ev.preventDefault(); apriCategoriaLocale(cat.key); });
         titolo.textContent = cat.titolo;
         const frecce = document.createElement('div');
         frecce.className = 'riga-frecce-spc';
@@ -534,6 +536,17 @@ function setupDelegation() {
     }
 }
 
+// Matches the category groups used by the Next.js homepage.
+const CATEGORIE_LOCALI = {
+    puzzle: ['puzzle', 'jigsaw-puzzles'], shooter: ['shooter'], arcade: ['arcade'],
+    'match-3': ['match-3'], memory: ['memory'], trivia: ['trivia'], girls: ['girls'],
+    sports: ['sports', 'soccer'], racing: ['racing'], card: ['card', 'solitaire'],
+    adventure: ['adventure'], platformer: ['platformer'], '2048': ['2048'], stickman: ['stickman']
+};
+function categoriaCorrisponde(cat, valore) {
+    return (CATEGORIE_LOCALI[cat] || [cat]).includes(valore);
+}
+
 // fast filter using precomputed lowercase fields
 function filtraGiochi() {
     clearTimeout(searchTimeout);
@@ -547,7 +560,7 @@ function filtraGiochi() {
         } else {
             giochiFiltrati = lista.filter(g => {
                 const matchTitolo = testo ? g.__titleLower.includes(testo) : true;
-                const matchCategoria = cat ? g.__catLower === cat : true;
+                const matchCategoria = cat ? categoriaCorrisponde(cat, g.__catLower) : true;
                 return matchTitolo && matchCategoria;
             });
         }
@@ -558,6 +571,14 @@ function filtraGiochi() {
         mostraVistaHome(false);
         mostraPagina(paginaCorrente);
     }, DEBOUNCE_MS);
+}
+
+function apriCategoriaLocale(key) {
+    const alias = {gamesforgirls: 'girls', sparatutto: 'shooter'};
+    const value = alias[key] || key;
+    const select = document.getElementById('select-categoria-spc');
+    if (select) select.value = value;
+    filtraCategoria(value);
 }
 
 function filtraCategoria(categoria, bottone) {

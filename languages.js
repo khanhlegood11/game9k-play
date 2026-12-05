@@ -33,7 +33,7 @@
     setAttr(document.querySelector('.cerca-spc'), 'title', t[2]);
     const categories = document.getElementById('select-categoria-spc');
     setAttr(categories, 'aria-label', t[4]);
-    Array.from(categories.options).forEach((option, i) => setText(option, i ? t[13][i - 1] : t[4]));
+    Array.from(categories.options).forEach(option => setText(option, option.value ? t[13][Number(option.dataset.translationIndex)] : t[4]));
     setText(document.querySelector('.titolo-recenti-spc'), t[5]);
     setText(document.getElementById('btn-avvia'), t[6]);
     document.querySelectorAll('.card-altro-spc').forEach(el => setText(el, t[7]));

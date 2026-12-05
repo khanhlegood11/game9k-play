@@ -769,26 +769,22 @@ body:has(#cornice-gioco[style*="display: flex"]) .blocco-nav-fluttuante {
         </div>
 
         <div class="box-selezione-spc">
-            <select id="select-categoria-spc" aria-label="Seleziona la categoria"
-                onchange="if (this.value) location = this.value;">
+            <select id="select-categoria-spc" aria-label="Seleziona la categoria" onchange="window.filtraCategoria(this.value)">
                 <option value="">Seleziona la categoria</option>
-                <option value="https://playcombo.it">Game9K</option>
-                <option value="https://playcombo.it/puzzle/">PUZZLE</option>
-                <option value="https://playcombo.it/sparabolle/">SPARABOLLE</option>
-                <option value="https://playcombo.it/arcade/">ARCADE</option>
-                <option value="https://playcombo.it/match-3/">MATCH-3</option>
-                <option value="https://playcombo.it/MAHJONG/">MAHJONG</option>
-                <option value="https://playcombo.it/quizzz/">QUIZZZ!</option>
-                <option value="https://playcombo.it/GIRLS/">GIRLS</option>
-                <option value="https://playcombo.it/SPORT/">SPORT</option>
-                <option value="https://playcombo.it/giochi-di-corse/">GIOCHI DI CORSE</option>
-                <option value="https://playcombo.it/carte-e-memory/">CARTE E MEMORI</option>
-                <option value="https://playcombo.it/super-bubble-shot/">SUPER BUBBLE SHOT</option>
-                <option value="https://playcombo.it/giochi-davventura/">GIOCHI D'AVVENTURA</option>
-                <option value="https://www.playcombo.it/giochi-platform//">GIOCHI PLATFORM</option>
-                <option value="https://www.playcombo.it/2048-online-gratis-gioca-subito-su-spc/">GIOCHI 2048</option>
-                <option value="https://www.playcombo.it/giochi-stickman/">GIOCHI STICKMAN</option>
-                <option value="https://www.playcombo.it/giochi-sparatutto/">GIOCHI SPARATUTTO</option>
+                <option value="puzzle" data-translation-index="1">PUZZLE</option>
+                <option value="shooter" data-translation-index="2">SPARABOLLE</option>
+                <option value="arcade" data-translation-index="3">ARCADE</option>
+                <option value="match-3" data-translation-index="4">MATCH-3</option>
+                <option value="memory" data-translation-index="5">MAHJONG</option>
+                <option value="trivia" data-translation-index="6">QUIZZZ!</option>
+                <option value="girls" data-translation-index="7">GIRLS</option>
+                <option value="sports" data-translation-index="8">SPORT</option>
+                <option value="racing" data-translation-index="9">CORSE</option>
+                <option value="card" data-translation-index="10">CARTE E MEMORY</option>
+                <option value="adventure" data-translation-index="12">AVVENTURA</option>
+                <option value="platformer" data-translation-index="13">PLATFORM</option>
+                <option value="2048" data-translation-index="14">2048</option>
+                <option value="stickman" data-translation-index="15">STICKMAN</option>
             </select>
         </div>
 
