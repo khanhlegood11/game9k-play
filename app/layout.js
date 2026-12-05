@@ -1,4 +1,5 @@
 import './globals.css';
+import { LanguageProvider } from './components/language';
 
 export const metadata = {
   title: 'Game9K – Trò chơi miễn phí',
@@ -6,5 +7,5 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  return <html lang="vi"><body>{children}</body></html>;
+  return <html lang="vi"><body><LanguageProvider>{children}</LanguageProvider></body></html>;
 }

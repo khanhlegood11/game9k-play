@@ -7,8 +7,9 @@ import groups from '../data/categories.json';
 import games from '../data/games.json';
 import translations from '../data/translations.json';
 import { pageSizeForGrid } from '../lib/catalog-pagination';
+import { useLanguage, LanguageSelector } from './components/language';
 
-const languages = { vi:'Tiếng Việt', en:'English', zh:'中文', es:'Español', hi:'हिन्दी', ar:'العربية', fr:'Français', pt:'Português', ru:'Русский', ja:'日本語', ko:'한국어', it:'Italiano' };
+
 
 
 
@@ -32,7 +33,7 @@ function CategoryRow({ title, items, card, labels, onShowAll }) {
 
 export default function Catalog({ categoryIndex = '' }) {
   const router = useRouter();
-  const [lang, setLang] = useState('vi');
+  const { lang } = useLanguage();
   const [query, setQuery] = useState('');
   const category = String(categoryIndex || '');
   const [pageSize, setPageSize] = useState(4);
@@ -44,17 +45,10 @@ export default function Catalog({ categoryIndex = '' }) {
   const t = translations[lang];
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('playcombo-language');
-      if (translations[saved]) setLang(saved);
       const stored = JSON.parse(localStorage.getItem('playcombo-next-recent') || '[]');
       if (Array.isArray(stored)) setRecent(stored.filter(url => typeof url === 'string').slice(0, 10));
     } catch {}
   }, []);
-  useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    try { localStorage.setItem('playcombo-language', lang); } catch {}
-  }, [lang]);
   useEffect(() => { setPage(1); }, [query, category, pageSize]);
   const showGrid = Boolean(category || query.trim());
   useEffect(() => {
@@ -103,7 +97,7 @@ export default function Catalog({ categoryIndex = '' }) {
     <header className="toolbar">
       <a className="brand" href="/" aria-label="Game9K"><span>▶</span> GAME<span>9K</span></a>
       <nav className="site-nav" aria-label="Main navigation"><Link href="/about/">About Us</Link><Link href="/whitepaper/">White Paper</Link></nav>
-      <label className="language"><span>🌐</span><span className="sr-only">Language</span><select value={lang} onChange={e => setLang(e.target.value)}>{Object.entries(languages).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
+      <LanguageSelector />
     </header>
     <section className="intro"><p className="eyebrow">PLAY · DISCOVER · REPEAT</p><h1>{t[0]}</h1><p>{t[1]}</p></section>
     <section className="controls" aria-label={t[4]}>
