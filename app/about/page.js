@@ -26,7 +26,7 @@ export default async function AboutPage() {
   return <main className="about-page">
     <header className="toolbar about-toolbar">
       <Link className="brand" href="/" aria-label="Game9K"><span>▶</span> GAME<span>9K</span></Link>
-      <nav className="site-nav" aria-label="Main navigation"><Link href="/">Trang chủ</Link><Link href="/about/" aria-current="page">About Us</Link></nav>
+      <nav className="site-nav" aria-label="Main navigation"><Link href="/">Trang chủ</Link><Link href="/about/" aria-current="page">About Us</Link><Link href="/whitepaper/">White Paper</Link></nav>
     </header>
 
     <section className="about-hero pitch-hero">
