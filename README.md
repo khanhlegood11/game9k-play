@@ -42,3 +42,19 @@ Il repository fornisce una soluzione "chiavi in mano" per generare e gestire gra
 
 ## 📄 Licenza
 Progetto open-source. Libero di essere utilizzato, modificato e adattato per progetti personali e commerciali.
+
+## Catalog maintenance CI
+
+The **Catalog maintenance** GitHub Actions workflow runs daily at 02:17 UTC and can also be started under Actions → Catalog maintenance → Run workflow (after the workflow is on the default branch). It creates review artifacts; it does **not** publish games, edit files, remove games, or open a pull request automatically.
+
+To enable new-game discovery, add the HTTPS JSON feed URLs as repository Actions secrets named `GAMEPIX_FEED_URL` and `GAMEMONETIZE_FEED_URL` in Settings → Secrets and variables → Actions. Use the feed URLs supplied by each provider, including any partner parameters. Do not commit them to the repository. Each source is optional; an unconfigured source is reported as such. A feed fetch or parse error marks the job as failed while still uploading reports when available.
+
+Download the `catalog-review` artifact from the workflow run:
+
+- `summary.json`: feed status and counts.
+- `new-games.json`: normalized games with a title, HTTP(S) game URL and image, deduplicated against existing URLs. These are **candidates only**; review the content, provider terms, categorization and functionality before adding them to the relevant catalog pages and homepage.
+- `link-results.json`: sampled URLs and the catalog files containing them. Only two consecutive HTTP 404/410 responses are marked for review; 403, rate limiting, timeouts, 5xx and other failures are inconclusive. A 200 response does not prove that an embedded game works. Check candidates manually before removing them from every relevant page.
+
+The workflow samples 100 unique URLs per day, rotating through the catalog. The link check accepts only the game hosts currently found in the catalog (`play.gamepix.com`, `html5.gamemonetize.co`, `cdn.htmlgames.com`, and `play.famobi.com`); other hosts and redirects are inconclusive. Update the allowlist if you add a trusted provider. HTTP checks may be blocked or differ from real browser/iframe behavior; use manual gameplay checks as well.
+
+Run locally with Node.js 20 or later: `node --test tests/catalog-maintenance.test.js` and `node scripts/catalog-maintenance.js`. Optionally set the feed URL environment variables and `LINK_CHECK_LIMIT`. Generated `maintenance-report/` is not part of the source catalog.
