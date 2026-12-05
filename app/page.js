@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import games from '../data/games.json';
 import translations from '../data/translations.json';
 
@@ -15,10 +15,29 @@ const groups = [
 ];
 const PAGE_SIZE = 60;
 
+function CategoryRow({ title, items, card, labels, onShowAll }) {
+  const row = useRef(null);
+  const scroll = direction => {
+    const el = row.current;
+    if (el) el.scrollBy({ left: direction * Math.max(200, el.clientWidth * 0.8), behavior: 'smooth' });
+  };
+  return <section className="category-row" aria-label={title}>
+    <div className="category-row-heading"><h2>{title}</h2><div className="category-arrows">
+      <button type="button" onClick={() => scroll(-1)} aria-label={`${labels[9]}: ${title}`}>‹</button>
+      <button type="button" onClick={() => scroll(1)} aria-label={`${labels[10]}: ${title}`}>›</button>
+    </div></div>
+    <div className="category-scroll" ref={row} tabIndex={0} aria-label={title}>
+      {items.map(card)}
+      {items.length > 0 && <button type="button" className="show-all" onClick={onShowAll}>{labels[7]}</button>}
+    </div>
+  </section>;
+}
+
 export default function Home() {
   const [lang, setLang] = useState('vi');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
+  const [showGrid, setShowGrid] = useState(false);
   const [page, setPage] = useState(1);
   const [game, setGame] = useState(null);
   const [playing, setPlaying] = useState(false);
@@ -72,13 +91,17 @@ export default function Home() {
     <section className="intro"><p className="eyebrow">PLAY · DISCOVER · REPEAT</p><h1>{t[0]}</h1><p>{t[1]}</p></section>
     <section className="controls" aria-label={t[4]}>
       <input value={query} onChange={e => setQuery(e.target.value)} placeholder={t[2]} aria-label={t[2]} type="search" />
-      <select value={category} onChange={e => setCategory(e.target.value)} aria-label={t[4]}><option value="">{t[4]}</option>{groups.map(group => <option key={group.index} value={group.index}>{t[13][group.index]}</option>)}</select>
+      <select value={category} onChange={e => { setCategory(e.target.value); setShowGrid(false); }} aria-label={t[4]}><option value="">{t[4]}</option>{groups.map(group => <option key={group.index} value={group.index}>{t[13][group.index]}</option>)}</select>
     </section>
     {recentGames.length > 0 && !query && !category && <section className="recent"><h2>{t[5]}</h2><div className="recent-list">{recentGames.map(card)}</div></section>}
-    <section className="catalog" aria-label={t[0]}><div className="catalog-header"><h2>{category ? t[13][Number(category)] : t[0]}</h2><span>{filtered.length}</span></div>
+    {query.trim() || showGrid ? <section className="catalog" aria-label={t[0]}><div className="catalog-header"><h2>{category ? t[13][Number(category)] : t[0]}</h2><span>{filtered.length}</span></div>
       <div className="game-grid">{filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(card)}</div>
       <nav className="pagination"><button type="button" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1} aria-label={t[11]}>‹</button><span>{page} / {pages}</span><button type="button" onClick={() => setPage(p => Math.min(pages, p + 1))} disabled={page >= pages} aria-label={t[12]}>›</button></nav>
-    </section>
+    </section> : <div className="category-list">
+      {groups.filter(group => !category || String(group.index) === category).map(group => <CategoryRow key={group.index} title={t[13][group.index]} labels={t}
+        items={games.filter(g => group.keys.includes((g.categoria || '').toLowerCase()))} card={card}
+        onShowAll={() => { setCategory(String(group.index)); setPage(1); setShowGrid(true); }} />)}
+    </div>}
     {game && <div className="overlay" onClick={() => { setGame(null); setPlaying(false); }}><section className="dialog" role="dialog" aria-modal="true" aria-label={game.titolo} onClick={e => e.stopPropagation()}><button className="close" onClick={() => { setGame(null); setPlaying(false); }} aria-label={t[8]}>×</button>{playing ? <iframe title={game.titolo} src={game.url} allowFullScreen referrerPolicy="no-referrer" /> : <div className="game-info"><h2>{game.titolo}</h2><p>{game.desc}</p><button className="play" onClick={playGame}>{t[6]}</button></div>}</section></div>}
   </main>;
 }
