@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'PlayCombo – Trò chơi miễn phí',
-  description: 'Chơi game miễn phí ngay trên trình duyệt cùng PlayCombo.',
+  title: 'Game9K – Trò chơi miễn phí',
+  description: 'Chơi game miễn phí ngay trên trình duyệt cùng Game9K.',
 };
 
 export default function RootLayout({ children }) {

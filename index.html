@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Il catalogo PlayCombo: giochi gratis nel browser, senza installazione.">
-    <title>Giochi SPC - PlayCombo</title>
-    <link rel="icon" href="https://www.playcombo.it/wp-content/uploads/2026/05/android-chrome-192x192-1.png">
+    <meta name="description" content="Il catalogo Game9K: giochi gratis nel browser, senza installazione.">
+    <title>Giochi Game9K - Game9K</title>
+    <link rel="icon" href="./game9k-icon.svg" type="image/svg+xml">
     <style>
         * { box-sizing: border-box; }
         html { min-height: 100%; background: #10061e; }
@@ -48,10 +48,15 @@
 }
 
 /* Stile specifico per l'immagine del Logo */
-.elemento-fluttuante.logo-spc img {
+.elemento-fluttuante.logo-spc .game9k-mark {
     width: 35px;
     height: 35px;
-    object-fit: contain;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    color: #fff;
+    background: linear-gradient(135deg, #ff2bd6, #824bff);
+    border-radius: 9px;
 }
 
 /* Stile specifico per l'icona della lente di ingrandimento */
@@ -70,7 +75,7 @@
     color: #ffffff;
 }
 
-/* TELEFONO: il blocco non serve. La home e' nel menu categorie (voce SPC)
+/* TELEFONO: il blocco non serve. La home e' nel menu categorie (voce Game9K)
    e la ricerca negli articoli e' il tasto "Articoli" dentro la barra di ricerca. */
 @media (max-width: 767px) {
     .blocco-nav-fluttuante {
@@ -85,8 +90,8 @@ body:has(#cornice-gioco[style*="display: flex"]) .blocco-nav-fluttuante {
 </style>
 
 <div class="blocco-nav-fluttuante">
-    <a href="./" class="elemento-fluttuante logo-spc" title="Home" aria-label="Vai alla home di PlayCombo">
-        <img src="https://www.playcombo.it/wp-content/uploads/2026/05/android-chrome-192x192-1.png" alt="SPC">
+    <a href="./" class="elemento-fluttuante logo-spc" title="Home" aria-label="Vai alla home di Game9K">
+        <span class="game9k-mark" aria-hidden="true">9K</span>
     </a>
 
     <a href="https://www.playcombo.it/?s=" class="elemento-fluttuante cerca-spc" title="Cerca negli articoli" aria-label="Cerca negli articoli">
@@ -803,7 +808,7 @@ body:has(#cornice-gioco[style*="display: flex"]) .blocco-nav-fluttuante {
             <select id="select-categoria-spc" aria-label="Seleziona la categoria"
                 onchange="if (this.value) location = this.value;">
                 <option value="">Seleziona la categoria</option>
-                <option value="https://playcombo.it">SPC</option>
+                <option value="https://playcombo.it">Game9K</option>
                 <option value="https://playcombo.it/puzzle/">PUZZLE</option>
                 <option value="https://playcombo.it/sparabolle/">SPARABOLLE</option>
                 <option value="https://playcombo.it/arcade/">ARCADE</option>
@@ -837,8 +842,8 @@ body:has(#cornice-gioco[style*="display: flex"]) .blocco-nav-fluttuante {
     </div>
 
     <div class="intestazione-categoria-spc">
-        <h1 id="titolo-categoria-spc">Giochi SPC</h1>
-        <p id="intro-categoria-spc">Il catalogo PlayCombo: giochi gratis nel browser, senza installazione.</p>
+        <h1 id="titolo-categoria-spc">Giochi Game9K</h1>
+        <p id="intro-categoria-spc">Il catalogo Game9K: giochi gratis nel browser, senza installazione.</p>
     </div>
 
     <div class="griglia-riserva-spc">
@@ -876,8 +881,8 @@ body:has(#cornice-gioco[style*="display: flex"]) .blocco-nav-fluttuante {
     function testoCategoria(slug) {
         const testi = {
             "spc": {
-                titolo: "Giochi SPC",
-                testo: "Il catalogo PlayCombo: giochi gratis nel browser, senza installazione."
+                titolo: "Giochi Game9K",
+                testo: "Il catalogo Game9K: giochi gratis nel browser, senza installazione."
             },
             "giochi puzzle": {
                 titolo: " Puzzle",

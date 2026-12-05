@@ -66,7 +66,7 @@ export default function Home() {
   }
   return <main>
     <header className="toolbar">
-      <a className="brand" href="/" aria-label="PlayCombo"><span>▶</span> PLAY<span>COMBO</span></a>
+      <a className="brand" href="/" aria-label="Game9K"><span>▶</span> GAME<span>9K</span></a>
       <label className="language"><span>🌐</span><span className="sr-only">Language</span><select value={lang} onChange={e => setLang(e.target.value)}>{Object.entries(languages).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
     </header>
     <section className="intro"><p className="eyebrow">PLAY · DISCOVER · REPEAT</p><h1>{t[0]}</h1><p>{t[1]}</p></section>
