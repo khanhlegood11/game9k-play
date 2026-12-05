@@ -1,2 +1,5 @@
 
 maintenance-report/
+node_modules/
+.next/
+data/games.json
