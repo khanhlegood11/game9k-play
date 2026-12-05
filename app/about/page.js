@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import Link from 'next/link';
+import { LanguageSelector, HomeLabel, VietnameseContentNotice } from '../components/language';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import './about.css';
@@ -26,8 +27,10 @@ export default async function AboutPage() {
   return <main className="about-page">
     <header className="toolbar about-toolbar">
       <Link className="brand" href="/" aria-label="Game9K"><span>▶</span> GAME<span>9K</span></Link>
-      <nav className="site-nav" aria-label="Main navigation"><Link href="/">Trang chủ</Link><Link href="/about/" aria-current="page">About Us</Link><Link href="/whitepaper/">White Paper</Link></nav>
+      <nav className="site-nav" aria-label="Main navigation"><Link href="/"><HomeLabel /></Link><Link href="/about/" aria-current="page">About Us</Link><Link href="/whitepaper/">White Paper</Link></nav>
+      <LanguageSelector />
     </header>
+    <VietnameseContentNotice />
 
     <section className="about-hero pitch-hero">
       <p className="about-kicker"><span /> GAME9K · INVESTOR OVERVIEW</p>

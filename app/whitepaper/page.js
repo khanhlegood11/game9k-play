@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import Link from 'next/link';
+import { LanguageSelector, HomeLabel, VietnameseContentNotice } from '../components/language';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import '../about/about.css';
@@ -23,8 +24,10 @@ export default async function WhitePaper() {
   return <main className="whitepaper-page">
     <header className="toolbar about-toolbar">
       <Link className="brand" href="/" aria-label="Game9K"><span>▶</span> GAME<span>9K</span></Link>
-      <nav className="site-nav" aria-label="Main navigation"><Link href="/">Trang chủ</Link><Link href="/about/">About Us</Link><Link href="/whitepaper/" aria-current="page">White Paper</Link></nav>
+      <nav className="site-nav" aria-label="Main navigation"><Link href="/"><HomeLabel /></Link><Link href="/about/">About Us</Link><Link href="/whitepaper/" aria-current="page">White Paper</Link></nav>
+      <LanguageSelector />
     </header>
+    <VietnameseContentNotice />
     <section className="wp-hero">
       <p className="about-kicker"><span /> GAME9K / WHITE PAPER</p>
       <h1>Chơi để học.<br /><em>Kiến tạo tương lai.</em></h1>
