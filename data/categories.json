@@ -1,0 +1,16 @@
+[
+  {"index":1,"slug":"puzzle","keys":["puzzle","jigsaw-puzzles"]},
+  {"index":2,"slug":"sparabolle","keys":["shooter"]},
+  {"index":3,"slug":"arcade","keys":["arcade"]},
+  {"index":4,"slug":"match-3","keys":["match-3"]},
+  {"index":5,"slug":"mahjong","keys":["memory"]},
+  {"index":6,"slug":"quiz","keys":["trivia"]},
+  {"index":7,"slug":"girls","keys":["girls"]},
+  {"index":8,"slug":"sport","keys":["sports","soccer"]},
+  {"index":9,"slug":"racing","keys":["racing"]},
+  {"index":10,"slug":"cards","keys":["card","solitaire"]},
+  {"index":12,"slug":"adventure","keys":["adventure"]},
+  {"index":13,"slug":"platform","keys":["platformer"]},
+  {"index":14,"slug":"2048","keys":["2048"]},
+  {"index":15,"slug":"stickman","keys":["stickman"]}
+]
