@@ -1,0 +1,32 @@
+name: Catalog maintenance
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review-catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run tests
+        run: node --test tests/catalog-maintenance.test.js
+      - name: Inspect feeds and sample game links
+        env:
+          GAMEPIX_FEED_URL: ${{ secrets.GAMEPIX_FEED_URL }}
+          GAMEMONETIZE_FEED_URL: ${{ secrets.GAMEMONETIZE_FEED_URL }}
+          LINK_CHECK_LIMIT: '100'
+        run: node scripts/catalog-maintenance.js
+      - name: Upload review reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalog-review
+          path: maintenance-report/
+          if-no-files-found: warn
+          retention-days: 14
