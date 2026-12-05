@@ -28,8 +28,9 @@
     setText(document.getElementById('titolo-categoria-spc'), t[0]);
     setText(document.getElementById('intro-categoria-spc'), t[1]);
     setAttr(document.getElementById('campoRicerca'), 'placeholder', t[2]);
-    setText(document.querySelector('.btn-articoli-spc'), t[3] + ' ›');
-    setAttr(document.querySelector('.btn-articoli-spc'), 'aria-label', t[3]);
+    setAttr(document.getElementById('campoRicerca'), 'aria-label', t[2]);
+    setAttr(document.querySelector('.cerca-spc'), 'aria-label', t[2]);
+    setAttr(document.querySelector('.cerca-spc'), 'title', t[2]);
     const categories = document.getElementById('select-categoria-spc');
     setAttr(categories, 'aria-label', t[4]);
     Array.from(categories.options).forEach((option, i) => setText(option, i ? t[13][i - 1] : t[4]));

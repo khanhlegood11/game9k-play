@@ -75,8 +75,7 @@
     color: #ffffff;
 }
 
-/* TELEFONO: il blocco non serve. La home e' nel menu categorie (voce Game9K)
-   e la ricerca negli articoli e' il tasto "Articoli" dentro la barra di ricerca. */
+/* Su telefono la ricerca resta disponibile nella barra superiore. */
 @media (max-width: 767px) {
     .blocco-nav-fluttuante {
         display: none !important;
@@ -94,12 +93,12 @@ body:has(#cornice-gioco[style*="display: flex"]) .blocco-nav-fluttuante {
         <span class="game9k-mark" aria-hidden="true">9K</span>
     </a>
 
-    <a href="https://www.playcombo.it/?s=" class="elemento-fluttuante cerca-spc" title="Cerca negli articoli" aria-label="Cerca negli articoli">
+    <button type="button" class="elemento-fluttuante cerca-spc" title="Cerca giochi" aria-label="Cerca giochi" onclick="document.getElementById('campoRicerca').focus()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-    </a>
+    </button>
 </div>
 
 <style>
@@ -748,44 +747,13 @@ body:has(#cornice-gioco[style*="display: flex"]) .blocco-nav-fluttuante {
         visibility: hidden;
     }
 
-    /* campo di ricerca con il tasto "Articoli" dentro */
+    /* campo di ricerca locale */
     .campo-ricerca-wrap-spc {
         position: relative;
         width: 100%;
         max-width: 500px;
     }
 
-    .campo-ricerca-wrap-spc .input-ricerca-spc {
-        padding-right: 98px !important;
-    }
-
-    .btn-articoli-spc {
-        position: absolute;
-        top: 50%;
-        right: 6px;
-        transform: translateY(-50%);
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        height: 36px;
-        padding: 0 12px;
-        border-radius: 50px;
-        background: linear-gradient(135deg, #ff2bd6, #a855f7);
-        color: #ffffff !important;
-        font-family: Arial, sans-serif;
-        font-size: 13px;
-        font-weight: 700;
-        line-height: 1;
-        text-decoration: none !important;
-        box-shadow: 0 0 12px rgba(255, 45, 214, 0.5);
-        transition: box-shadow 0.2s, transform 0.2s;
-    }
-
-    .btn-articoli-spc:hover,
-    .btn-articoli-spc:focus-visible {
-        box-shadow: 0 0 18px rgba(255, 45, 214, 0.8);
-        transform: translateY(-50%) scale(1.04);
-    }
 </style>
 
 <div class="contenitore-arcade-spc">
@@ -795,12 +763,8 @@ body:has(#cornice-gioco[style*="display: flex"]) .blocco-nav-fluttuante {
 
         <div class="sezione-ricerca-spc">
             <div class="campo-ricerca-wrap-spc">
-                <input type="text" id="campoRicerca" class="input-ricerca-spc" placeholder="🔍 Cerca tra i giochi..."
+                <input type="search" id="campoRicerca" class="input-ricerca-spc" placeholder="🔍 Cerca tra i giochi..."
                     oninput="window.filtraGiochi()">
-                <a class="btn-articoli-spc" href="https://www.playcombo.it/?s=" title="Cerca negli articoli"
-                    aria-label="Cerca negli articoli"
-                    onclick="this.href='https://www.playcombo.it/?s='+encodeURIComponent(document.getElementById('campoRicerca').value.trim())">Articoli
-                    ›</a>
             </div>
         </div>
 
