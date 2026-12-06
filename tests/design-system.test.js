@@ -36,3 +36,12 @@ test('menu page redesign keeps document landmarks and navigation', () => {
   assert.match(whitepaper, /id="tong-quan"/);
   assert.match(whitepaper, /id="tai-lieu"/);
 });
+
+test('forms retain both authentication methods and wider description fields', () => {
+  const source = fs.readFileSync('app/components/studio-client.js', 'utf8');
+  assert.match(source, /className="auth-google"[^>]*onClick=\{googleAuth\}/);
+  assert.match(source, /auth\('login'\)/);
+  assert.match(source, /auth\('signup'\)/);
+  assert.match(source, /className="studio-form-wide">\{st\[9\]\}/);
+  assert.match(source, /className="studio-form-wide">\{ft\[17\]\}/);
+});

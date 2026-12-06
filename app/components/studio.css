@@ -76,3 +76,22 @@
 /* The shared language picker is navigation, not a form field. */
 .studio-page .language { font-weight: 400; }
 .studio-page .language select { min-height: 0; font-weight: 400; }
+
+/* Authentication is a single, scannable task; alternate credentials remain available. */
+.account-panel { max-width: 760px; }
+.account-panel > p { max-width: 64ch; }
+.studio-page .auth-google { min-width: min(100%, 260px); }
+.account-panel .auth-divider { display: flex; align-items: center; gap: 16px; margin: 28px 0 16px; font-size: 13px; }
+.account-panel .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.studio-page .auth-secondary:not(:disabled) { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--border); }
+.studio-page .auth-secondary:not(:disabled):hover { background: var(--surface-muted); }
+.studio-form-wide { grid-column: 1 / -1; }
+.studio-form > button { grid-column: 1 / -1; justify-self: start; min-width: 180px; }
+.studio-card > label { margin-top: 16px; }
+.studio-card > button { margin-top: 16px; }
+.studio-account { justify-content: space-between; }
+.studio-account span { overflow-wrap: anywhere; }
+@media (max-width: 650px) {
+  .studio-form > button { width: 100%; }
+  .studio-page .auth-google { width: 100%; }
+}
