@@ -26,3 +26,13 @@ test('empty catalog state is translated for every supported language', () => {
   assert.deepEqual(Object.keys(messages).sort(), languages.sort());
   for (const lang of languages) assert.ok(messages[lang].trim(), lang);
 });
+
+test('menu page redesign keeps document landmarks and navigation', () => {
+  const about = fs.readFileSync('app/about/about-content.js', 'utf8');
+  const whitepaper = fs.readFileSync('app/whitepaper/whitepaper-content.js', 'utf8');
+  assert.match(about, /href="#co-hoi"/);
+  assert.match(about, /href="#de-an"/);
+  assert.match(whitepaper, /<h1>\{w\[0\]\}<\/h1>/);
+  assert.match(whitepaper, /id="tong-quan"/);
+  assert.match(whitepaper, /id="tai-lieu"/);
+});

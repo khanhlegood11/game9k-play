@@ -30,9 +30,8 @@ export default function AboutContent() {
     <section className="about-hero pitch-hero">
       <p className="about-kicker"><span /> GAME9K · {t[0]}</p>
       <h1>{t[1]}<br /><em>{t[2]}</em></h1>
-      <p>{t[3]}</p>
-      <div className="pitch-actions"><a className="pitch-primary" href="#co-hoi">{t[4]} <span aria-hidden="true">↗</span></a><a className="pitch-secondary" href="#de-an">{t[5]} <span aria-hidden="true">↓</span></a></div>
-      <div className="about-orbit" aria-hidden="true"><span>9K</span></div>
+      <div className="pitch-hero-details"><p>{t[3]}</p>
+      <div className="pitch-actions"><a className="pitch-primary" href="#co-hoi">{t[4]} <span aria-hidden="true">↗</span></a><a className="pitch-secondary" href="#de-an">{t[5]} <span aria-hidden="true">↓</span></a></div></div>
     </section>
     <div className="pitch-disclaimer"><span className="pitch-dot" /> {t[6]}</div>
 

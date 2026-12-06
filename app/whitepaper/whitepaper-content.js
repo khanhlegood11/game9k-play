@@ -30,11 +30,11 @@ export default function WhitepaperContent() {
   return <main className="whitepaper-page">
     <SiteHeader />
     <section className="wp-hero">
-      <p className="about-kicker"><span /> GAME9K / {w[0]}</p>
-      <h1>{intro[1]}<br /><em>{intro[2]}</em></h1>
+      <p className="about-kicker"><span /> GAME9K</p>
+      <h1>{w[0]}</h1>
+      <p className="wp-thesis">{intro[1]} {intro[2]}</p>
       <p>{w[1]}</p>
       <div className="wp-meta"><span><b>{w[2]}</b> {w[3]}</span><span><b>{w[4]}</b> 1.0</span><span><b>{w[5]}</b> {w[6]}</span></div>
-      <div className="wp-hero-mark" aria-hidden="true">9K</div>
     </section>
     <div className="wp-notice"><strong>{w[7]}</strong><p>{w[8]}</p></div>
     <div className="wp-layout">

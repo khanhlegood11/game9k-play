@@ -53,3 +53,26 @@
   .studio-panel { padding: 18px; }
 }
 @media (max-width: 360px) { .studio-page { padding-inline: 12px; } }
+
+/* Give task pages a clear starting point without competing with their forms. */
+.studio-hero { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); gap: 12px 48px; align-items: end; padding: 64px 0 36px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 24px; }
+.studio-hero .eyebrow { grid-column: 1 / -1; margin: 0; font-size: 12px; }
+.studio-hero h1 { margin: 0; font-size: clamp(36px, 4vw, 56px); letter-spacing: -.035em; }
+.studio-hero p:last-child { max-width: 440px; margin: 0; padding-bottom: 4px; }
+.studio-panel { padding: clamp(20px, 2.5vw, 32px); margin: 20px 0; }
+.studio-panel h2 { font-size: clamp(21px, 2vw, 26px); letter-spacing: -.02em; }
+.studio-form, .studio-auth { gap: 20px; }
+.studio-page label { font-weight: 600; }
+.studio-page input, .studio-page select { min-height: 48px; }
+.studio-page input, .studio-page select, .studio-page textarea { font-weight: 400; }
+.studio-card { padding: 24px 0; }
+.studio-card p { max-width: 80ch; }
+.studio-alert { line-height: 1.6; }
+@media (max-width: 750px) {
+  .studio-hero { grid-template-columns: 1fr; padding: 40px 0 28px; gap: 12px; }
+  .studio-hero .eyebrow { grid-column: auto; }
+}
+@media (max-width: 650px) { .studio-panel { padding: 20px; } }
+/* The shared language picker is navigation, not a form field. */
+.studio-page .language { font-weight: 400; }
+.studio-page .language select { min-height: 0; font-weight: 400; }
