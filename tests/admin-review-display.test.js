@@ -13,7 +13,7 @@ test('admin PR cards display studio fields for every PR state', () => {
 
 test('studio submission cards show the same game details for all states', () => {
   const text = fs.readFileSync('app/components/studio-client.js','utf8');
-  const section = text.split('<h2>Hồ sơ của bạn</h2>')[1]?.split('</section></>')[0];
+  const section = text.split('<h2>{st[11]}</h2>')[1]?.split('</section></>')[0];
   assert.ok(section);
   for (const field of ['i.titolo','i.studio_name','i.desc','i.categoria','i.url','i.img','i.pr_url','i.rejection_reason']) assert.ok(section.includes(field), field);
   assert.match(section, /<PaginatedList items=\{items\}/);
