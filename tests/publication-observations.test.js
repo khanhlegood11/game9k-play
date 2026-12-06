@@ -1,0 +1,43 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {PGlite}=require('@electric-sql/pglite');
+const id='11111111-1111-4111-8111-111111111111';
+const env=name=>({SUPABASE_URL:'https://db.invalid',SUPABASE_SERVICE_ROLE_KEY:'server-only'})[name];
+const req=(data,auth='Bearer owner')=>new Request('https://edge.invalid',{method:'POST',headers:{authorization:auth,'content-type':'application/json'},body:JSON.stringify(data)});
+const json=(data,status=200)=>Response.json(data,{status});
+test('edge uses only canonical verification and stores server-derived results',async()=>{
+  const {handle}=await import('../supabase/functions/check-publication/index.ts');
+  const calls=[];
+  const mock=async(url,opts)=>{calls.push({url,opts});if(url.startsWith('https://game9k-play.vercel.app/')) return json({verified:true,checkedAt:new Date().toISOString()});return json({verified:true,checked_at:new Date().toISOString()});};
+  const res=await handle(req({id,verified:false}),env,mock);
+  assert.equal(res.status,200);assert.equal((await res.json()).verified,true);
+  assert.equal(calls.length,2);assert.equal(calls[0].opts.headers.authorization,'Bearer owner');
+  assert.equal(JSON.parse(calls[1].opts.body).p_verified,true);assert.equal(calls[1].opts.headers.authorization,'Bearer server-only');
+  assert.equal(calls[0].opts.redirect,'error'); assert.equal(calls[1].opts.redirect,'error');
+  assert.equal((await handle(req({id},''),env,mock)).status,401);
+  assert.equal((await handle(req({id:'../x'}),env,mock)).status,400);
+  let writes=0;assert.equal((await handle(req({id}),env,async(url)=>{if(url.startsWith('https://db.invalid'))writes++;return json({},503)})).status,503);assert.equal(writes,0);
+  assert.equal((await handle(req({id}),env,async(url)=>url.startsWith('https://db.invalid')?json({},500):json({verified:true,checkedAt:new Date().toISOString()}))).status,503);
+});
+
+test('only service role can write observations; owners see their own and old checks cannot overwrite newer ones',async()=>{
+  const db=new PGlite();
+  try {
+    await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+    for(const f of fs.readdirSync('supabase/migrations').sort()) await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+    const owner='22222222-2222-4222-8222-222222222222',other='33333333-3333-4333-8333-333333333333';
+    await db.query('insert into auth.users values ($1),($2)',[owner,other]);
+    const sub=(await db.query(`insert into public.game9k_submissions(studio_user_id,studio_name,titolo,url,img,"desc",categoria,status) values ($1,'Test','Test','https://example.invalid/game','https://example.invalid/img','Test','puzzle','pr_merged') returning id`,[owner])).rows[0].id;
+    await db.exec('set role authenticated');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[owner]);
+    await assert.rejects(db.query('select public.game9k_record_publication_observation($1,true,now())',[sub]));
+    await assert.rejects(db.query('insert into public.game9k_publication_observations values ($1,true,now())',[sub]));
+    await db.exec('reset role; set role service_role');
+    await db.query("select public.game9k_record_publication_observation($1,true,now())",[sub]);
+    await db.query("select public.game9k_record_publication_observation($1,false,now()-interval '1 minute')",[sub]);
+    await db.exec('reset role; set role authenticated');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[owner]);
+    assert.equal((await db.query('select * from public.game9k_publication_observations')).rows[0].verified,true);
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)",[other]);
+    assert.equal((await db.query('select * from public.game9k_publication_observations')).rows.length,0);
+  } finally {await db.close()}
+});
