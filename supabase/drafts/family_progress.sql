@@ -7,6 +7,13 @@ create table public.game9k_progress_profiles (
   nickname text not null check (char_length(nickname) between 1 and 40 and nickname = btrim(nickname) and nickname !~ '[[:cntrl:]]'),
   participation_points bigint not null default 0 check (participation_points >= 0)
 );
+-- Minimal revocation marker retained after opt-out until account deletion. It
+-- contains no game activity, nickname or family relationship. Privacy and
+-- retention review is required before a migration or collection of real data.
+create table public.game9k_progress_consent_versions (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  consent_version uuid not null default gen_random_uuid()
+);
 -- A trusted operator must synchronize this registry from the published catalog.
 -- Clients cannot add games. A registry match is not proof of a real game start.
 create table public.game9k_progress_catalog (
@@ -60,6 +67,7 @@ create table public.game9k_family_suppressed_games (
 );
 
 alter table public.game9k_progress_profiles enable row level security;
+alter table public.game9k_progress_consent_versions enable row level security;
 alter table public.game9k_progress_catalog enable row level security;
 alter table public.game9k_progress_catalog_state enable row level security;
 alter table public.game9k_play_starts enable row level security;
@@ -67,7 +75,7 @@ alter table public.game9k_family_invites enable row level security;
 alter table public.game9k_family_links enable row level security;
 alter table public.game9k_family_recommendations enable row level security;
 alter table public.game9k_family_suppressed_games enable row level security;
-revoke all on public.game9k_progress_profiles, public.game9k_progress_catalog, public.game9k_progress_catalog_state, public.game9k_play_starts, public.game9k_family_invites, public.game9k_family_links, public.game9k_family_recommendations, public.game9k_family_suppressed_games from public, anon, authenticated;
+revoke all on public.game9k_progress_consent_versions, public.game9k_progress_profiles, public.game9k_progress_catalog, public.game9k_progress_catalog_state, public.game9k_play_starts, public.game9k_family_invites, public.game9k_family_links, public.game9k_family_recommendations, public.game9k_family_suppressed_games from public, anon, authenticated;
 grant select on public.game9k_progress_catalog, public.game9k_progress_catalog_state to service_role;
 grant select on public.game9k_progress_profiles, public.game9k_play_starts, public.game9k_family_links, public.game9k_family_recommendations, public.game9k_family_suppressed_games to authenticated;
 create policy progress_own on public.game9k_progress_profiles for select to authenticated using (user_id = auth.uid());
@@ -81,14 +89,32 @@ create policy recommendations_participant on public.game9k_family_recommendation
   exists (select 1 from public.game9k_family_links l where l.id = link_id and (l.parent_id = auth.uid() or l.player_id = auth.uid()))
 );
 
+-- Obtain the challenge and current epoch BEFORE the user confirms an action.
+-- A challenge is an ordering marker, not identity verification or legal consent.
+create function public.game9k_prepare_progress_consent(p_expected_user_id uuid)
+returns table(consent_version uuid, progress_epoch uuid) language plpgsql security definer set search_path = '' as $$
+declare v uuid; e uuid;
+begin
+ if auth.uid() is null then raise exception 'Authentication required'; end if;
+ if p_expected_user_id is distinct from auth.uid() then raise exception 'Account changed'; end if;
+ insert into public.game9k_progress_consent_versions(user_id) values(auth.uid()) on conflict do nothing;
+ select c.consent_version into v from public.game9k_progress_consent_versions c where c.user_id=auth.uid() for update;
+ select p.progress_epoch into e from public.game9k_progress_profiles p where p.user_id=auth.uid();
+ return query select v,e;
+end $$;
 -- The nickname is self-chosen, not verified identity or proof of guardianship.
-create function public.game9k_enable_progress(p_confirm_13_plus boolean, p_nickname text, p_expected_user_id uuid) returns void language plpgsql security definer set search_path = '' as $$
+create function public.game9k_enable_progress(p_confirm_13_plus boolean, p_nickname text, p_expected_user_id uuid, p_consent_version uuid) returns void language plpgsql security definer set search_path = '' as $$
+declare current_version uuid;
 begin
  if auth.uid() is null then raise exception 'Authentication required'; end if;
  if p_expected_user_id is distinct from auth.uid() then raise exception 'Account changed'; end if;
  if p_confirm_13_plus is distinct from true then raise exception 'Age confirmation required'; end if;
  if p_nickname is null or char_length(btrim(p_nickname)) not between 1 and 40 or p_nickname ~ '[[:cntrl:]]' then raise exception 'Invalid nickname'; end if;
- insert into public.game9k_progress_profiles(user_id,nickname) values(auth.uid(),btrim(p_nickname)) on conflict do nothing;
+ select c.consent_version into current_version from public.game9k_progress_consent_versions c where c.user_id=auth.uid() for update;
+ if not found or p_consent_version is null or current_version <> p_consent_version then raise exception 'Consent changed'; end if;
+ if exists(select 1 from public.game9k_progress_profiles where user_id=auth.uid()) then raise exception 'Progress already enabled'; end if;
+ insert into public.game9k_progress_profiles(user_id,nickname) values(auth.uid(),btrim(p_nickname));
+ update public.game9k_progress_consent_versions set consent_version=gen_random_uuid() where user_id=auth.uid();
 end $$;
 create function public.game9k_set_progress_nickname(p_nickname text, p_expected_user_id uuid, p_progress_epoch uuid) returns void language plpgsql security definer set search_path = '' as $$
 begin
@@ -98,23 +124,27 @@ begin
  update public.game9k_progress_profiles set nickname=btrim(p_nickname) where user_id=auth.uid() and progress_epoch=p_progress_epoch;
  if not found then raise exception 'Progress not enabled or changed'; end if;
 end $$;
--- Disabling is destructive by design: the account owner's history, invitations,
--- all family links and recommendations are removed atomically. A stale request
--- cannot erase a newer opt-in. Missing/stale profiles fail closed.
-create function public.game9k_disable_progress(p_expected_user_id uuid, p_progress_epoch uuid) returns boolean language plpgsql security definer set search_path = '' as $$
-declare current_epoch uuid;
+-- Both operations acquire the marker before the profile row. A successful
+-- opt-out rotates the marker even if progress was already off, invalidating
+-- previously confirmed enables. The boolean says whether a profile was removed.
+create function public.game9k_disable_progress(p_expected_user_id uuid, p_progress_epoch uuid, p_consent_version uuid) returns boolean language plpgsql security definer set search_path = '' as $$
+declare current_epoch uuid; current_version uuid; had_profile boolean;
 begin
  if auth.uid() is null then raise exception 'Authentication required'; end if;
  if p_expected_user_id is distinct from auth.uid() then raise exception 'Account changed'; end if;
- if p_progress_epoch is null then raise exception 'Progress epoch required'; end if;
+ select c.consent_version into current_version from public.game9k_progress_consent_versions c where c.user_id=auth.uid() for update;
+ if not found or p_consent_version is null or current_version <> p_consent_version then raise exception 'Consent changed'; end if;
  select progress_epoch into current_epoch from public.game9k_progress_profiles where user_id=auth.uid() for update;
- if not found then raise exception 'Progress unavailable'; end if;
- if current_epoch <> p_progress_epoch then raise exception 'Progress changed'; end if;
- delete from public.game9k_family_links where parent_id=auth.uid() or player_id=auth.uid();
- delete from public.game9k_family_invites where creator_id=auth.uid();
- delete from public.game9k_play_starts where user_id=auth.uid();
- delete from public.game9k_progress_profiles where user_id=auth.uid();
- return true;
+ had_profile := found;
+ if (had_profile and (p_progress_epoch is null or current_epoch <> p_progress_epoch)) or (not had_profile and p_progress_epoch is not null) then raise exception 'Progress changed'; end if;
+ if had_profile then
+  delete from public.game9k_family_links where parent_id=auth.uid() or player_id=auth.uid();
+  delete from public.game9k_family_invites where creator_id=auth.uid();
+  delete from public.game9k_play_starts where user_id=auth.uid();
+  delete from public.game9k_progress_profiles where user_id=auth.uid();
+ end if;
+ update public.game9k_progress_consent_versions set consent_version=gen_random_uuid() where user_id=auth.uid();
+ return had_profile;
 end $$;
 -- Participation points are unverified. At most one event per game/day and ten
 -- games/day, serialized by a profile-row lock. The aggregate survives history pruning.
@@ -329,5 +359,5 @@ begin
 end $$;
 revoke all on function public.game9k_purge_old_play_starts(date) from public, anon, authenticated;
 grant execute on function public.game9k_purge_old_play_starts(date) to service_role;
-revoke all on function public.game9k_enable_progress(boolean,text,uuid), public.game9k_set_progress_nickname(text,uuid,uuid), public.game9k_disable_progress(uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean), public.game9k_accept_family_invite(text,text,text,boolean), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_dismiss_recommendation(uuid), public.game9k_restore_suppressed_game(text), public.game9k_remove_recommendation(uuid) from public, anon;
-grant execute on function public.game9k_enable_progress(boolean,text,uuid), public.game9k_set_progress_nickname(text,uuid,uuid), public.game9k_disable_progress(uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean), public.game9k_accept_family_invite(text,text,text,boolean), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_dismiss_recommendation(uuid), public.game9k_restore_suppressed_game(text), public.game9k_remove_recommendation(uuid) to authenticated;
+revoke all on function public.game9k_prepare_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean), public.game9k_accept_family_invite(text,text,text,boolean), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_dismiss_recommendation(uuid), public.game9k_restore_suppressed_game(text), public.game9k_remove_recommendation(uuid) from public, anon;
+grant execute on function public.game9k_prepare_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean), public.game9k_accept_family_invite(text,text,text,boolean), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_dismiss_recommendation(uuid), public.game9k_restore_suppressed_game(text), public.game9k_remove_recommendation(uuid) to authenticated;

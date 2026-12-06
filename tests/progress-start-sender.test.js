@@ -35,9 +35,9 @@ test('coordinator and sender use the isolated database RPC without crossing acco
   await db.query('insert into auth.users(id) values ($1),($2)',[player,other]);
   const url='https://example.invalid/game';const gameKey=await progressGameKey(url,webcrypto);
   await db.query('insert into public.game9k_progress_catalog(game_id) values ($1)',[gameKey]);
-  await db.exec('set role authenticated');await as(player);await db.query("select public.game9k_enable_progress(true,'Player',auth.uid())");
+  await db.exec('set role authenticated');await as(player);await db.query("select public.game9k_enable_progress(true,'Player',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))");
   const ownEpoch=(await db.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
-  await as(other);await db.query("select public.game9k_enable_progress(true,'Other',auth.uid())");
+  await as(other);await db.query("select public.game9k_enable_progress(true,'Other',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))");
   const otherEpoch=(await db.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
   await as(player);let launched=0;
   const context={enabled:true,userId:player,epoch:ownEpoch,revision:1};
@@ -53,7 +53,7 @@ test('coordinator and sender use the isolated database RPC without crossing acco
   await assert.rejects(sendProgressStart(client,{gameKey,epoch:otherEpoch,expectedUserId:player,signal:new AbortController().signal}),/Participation unavailable/);
   assert.equal((await db.query('select participation_points from public.game9k_progress_profiles')).rows[0].participation_points,0);
   await as(player);assert.equal((await db.query('select participation_points from public.game9k_progress_profiles')).rows[0].participation_points,1);
-  await db.query('select public.game9k_disable_progress(auth.uid(),(select progress_epoch from public.game9k_progress_profiles))');await db.query("select public.game9k_enable_progress(true,'Player',auth.uid())");
+  await db.query('select public.game9k_disable_progress(auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))');await db.query("select public.game9k_enable_progress(true,'Player',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))");
   await assert.rejects(sendProgressStart(client,{gameKey,epoch:ownEpoch,expectedUserId:player,signal:new AbortController().signal}),/Participation unavailable/);
  } finally {await db.close();}
 });
