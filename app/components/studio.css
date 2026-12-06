@@ -298,3 +298,5 @@
 .studio-panel .submission-history li p { margin: 0; color: var(--ink); white-space: pre-wrap; }
 .publication-check { margin-top: 14px; }
 .studio-panel .publication-check p { margin: 8px 0 0; color: var(--ink); }
+.reconciliation-check { margin-top: 14px; }
+.studio-panel .reconciliation-check p { margin: 8px 0 0; color: var(--ink); }
