@@ -44,3 +44,17 @@ test('funding feedback appears beside its source and load errors do not imply em
   assert.match(interests, /fundingRegistrationError/);
   assert.match(interests, /!fundingRegistrationError \|\| registrations\.length > 0/);
 });
+
+test('round creation fields are grouped and translated without changing their values', () => {
+  const labels = require('../data/funding-form-groups.json');
+  assert.deepEqual(Object.keys(labels).sort(), Object.keys(translations).sort());
+  for (const [lang, label] of Object.entries(labels)) assert.ok(label.trim(), lang);
+  const client = fs.readFileSync('app/components/studio-client.js','utf8');
+  const form = client.split('<form className="studio-form" onSubmit={addRound}>')[1].split('</form>')[0];
+  assert.equal((form.match(/<fieldset className="studio-form-group">/g) || []).length, 2);
+  assert.match(form, /<legend>\{formGroups\[0\]\}<\/legend>/);
+  assert.match(form, /<legend>\{fundingFormGroups\[lang\]\}<\/legend>/);
+  for (const field of ['studio_name','game_title','version','round.description','round.status']) assert.ok(form.includes(field), field);
+  for (const status of ['draft','open','closed']) assert.ok(form.includes(`value="${status}"`), status);
+  assert.match(form, /fundingNoticeTone\(fundingMessage.key\)/);
+});
