@@ -1,0 +1,14 @@
+{
+  "vi": ["Thông tin game và studio", "Thể loại và mô tả"],
+  "en": ["Game and studio information", "Category and description"],
+  "zh": ["游戏和工作室信息", "类别和描述"],
+  "es": ["Información del juego y del estudio", "Categoría y descripción"],
+  "hi": ["गेम और स्टूडियो की जानकारी", "श्रेणी और विवरण"],
+  "ar": ["معلومات اللعبة والاستوديو", "الفئة والوصف"],
+  "fr": ["Informations sur le jeu et le studio", "Catégorie et description"],
+  "pt": ["Informações do jogo e do estúdio", "Categoria e descrição"],
+  "ru": ["Информация об игре и студии", "Категория и описание"],
+  "ja": ["ゲームとスタジオの情報", "カテゴリと説明"],
+  "ko": ["게임 및 스튜디오 정보", "카테고리 및 설명"],
+  "it": ["Informazioni sul gioco e sullo studio", "Categoria e descrizione"]
+}
