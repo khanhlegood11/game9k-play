@@ -145,3 +145,10 @@
 .pitch-products p, .roadmap-grid p, .pitch-problems p, .model-grid p { font-size: 15px; }
 @media (max-width: 850px) { .about-hero { padding: 36px 28px; } }
 @media (max-width: 420px) { .about-hero { margin-top: 24px; padding: 28px 20px; } }
+
+/* The section map and return links are touch-friendly, even in long translations. */
+.about-contents a { align-items: center; }
+.about-back-to-contents { padding: 0 2px; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
+.about-back-to-contents:hover { text-decoration-color: currentColor; }
+.pitch-disclaimer { font-size: 13px; }
+.pitch-note { font-size: 13px; }

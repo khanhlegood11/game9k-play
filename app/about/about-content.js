@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import { useRef } from 'react';
+import backToContentsTranslations from '../../data/back-to-contents-translations.json';
 import { useLanguage } from '../components/language';
 import SiteHeader from '../components/site-header';
 import translations from '../../data/about-intro-translations.json';
@@ -19,12 +21,13 @@ const logic = [
   { title: 'IMPACT', line: 'CARE → CONNECT → BUILD', caption: 'Tử tế → Gắn kết → Kiến tạo', tone: 'kreate' },
 ];
 
-function BackToContents({ label }) {
-  return <a className="about-back-to-contents" href="#about-contents"><span aria-hidden="true">↑</span> {label}</a>;
+function BackToContents({ label, contentsRef }) {
+  return <a className="about-back-to-contents" href="#about-contents" onClick={() => { if (contentsRef.current) contentsRef.current.open = true; }}><span aria-hidden="true">↑</span> {label}</a>;
 }
 
 export default function AboutContent() {
   const { lang } = useLanguage();
+  const contentsRef = useRef(null);
   const t = translations[lang];
   const sol = solutionTranslations[lang];
   const f = foundationTranslations[lang];
@@ -44,7 +47,7 @@ export default function AboutContent() {
       <div className="pitch-actions"><a className="pitch-primary" href="#co-hoi">{t[4]} <span aria-hidden="true">↗</span></a><a className="pitch-secondary" href="#de-an">{t[5]} <span aria-hidden="true">↓</span></a></div></div>
     </section>
     <div className="pitch-disclaimer"><span className="pitch-dot" /> {t[6]}</div>
-    <details className="about-contents" id="about-contents">
+    <details ref={contentsRef} className="about-contents" id="about-contents">
       <summary>{whitepaperTranslations[lang][9]}<span aria-hidden="true">+</span></summary>
       <nav aria-label={whitepaperTranslations[lang][9]}><ol>{sections.map(([id, label], index) => <li key={id}><a href={`#${id}`}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{label}</a></li>)}</ol></nav>
     </details>
@@ -52,20 +55,20 @@ export default function AboutContent() {
     <section className="pitch-section" id="co-hoi">
       <div className="pitch-section-head"><div><p className="about-kicker">01 / {t[7]}</p><h2>{t[8]}<br /><em>{t[9]}</em></h2></div><p>{t[10]}</p></div>
       <div className="pitch-problems"><article><span>01</span><h3>{t[11]}</h3><p>{t[12]}</p></article><article><span>02</span><h3>{t[13]}</h3><p>{t[14]}</p></article><article><span>03</span><h3>{t[15]}</h3><p>{t[16]}</p></article></div>
-      <BackToContents label={whitepaperTranslations[lang][9]} />
+      <BackToContents label={backToContentsTranslations[lang]} contentsRef={contentsRef} />
     </section>
 
     <section className="pitch-section pitch-solution" id="giai-phap">
       <div className="pitch-section-head"><div><p className="about-kicker">02 / {sol[0]}</p><h2>{sol[1]}<br /><em>{sol[2]}</em></h2></div><p>{sol[3]}</p></div>
       <div className="pitch-products"><article><span className="product-index">01 / {sol[4]}</span><h3>{sol[5]}</h3><p>{sol[6]}</p><span className="product-status">{sol[7]}</span></article><article><span className="product-index">02 / {sol[8]}</span><h3>{sol[9]}</h3><p>{sol[10]}</p><span className="product-status">{sol[11]}</span></article><article><span className="product-index">03 / {sol[12]}</span><h3>Game9K Launchpad</h3><p>{sol[13]}</p><span className="product-status">{sol[11]}</span></article></div>
       <p className="pitch-note">{sol[14]}</p>
-      <BackToContents label={whitepaperTranslations[lang][9]} />
+      <BackToContents label={backToContentsTranslations[lang]} contentsRef={contentsRef} />
     </section>
 
     <section className="pitch-section pitch-model" id="mo-hinh">
       <div className="pitch-section-head"><div><p className="about-kicker">03 / {sol[15]}</p><h2>{sol[16]}<br /><em>{sol[17]}</em></h2></div><p>{sol[18]}</p></div>
       <div className="model-grid"><article><span>01</span><h3>{sol[19]}</h3><p>{sol[20]}</p></article><article><span>02</span><h3>{sol[21]}</h3><p>{sol[22]}</p></article><article><span>03</span><h3>{sol[23]}</h3><p>{sol[24]}</p></article></div>
-      <BackToContents label={whitepaperTranslations[lang][9]} />
+      <BackToContents label={backToContentsTranslations[lang]} contentsRef={contentsRef} />
     </section>
 
     <section className="about-section" id="tri-ly">
@@ -78,7 +81,7 @@ export default function AboutContent() {
           </article>
         </div>)}
       </div>
-      <BackToContents label={whitepaperTranslations[lang][9]} />
+      <BackToContents label={backToContentsTranslations[lang]} contentsRef={contentsRef} />
     </section>
 
     <section className="about-section logic-section" id="ket-noi">
@@ -89,23 +92,23 @@ export default function AboutContent() {
           <article className={`logic-card ${item.tone}`}><p className="logic-label">{item.title} · {f[18 + index * 2]}</p><h3>{item.line}</h3><p>{f[19 + index * 2]}</p></article>
         </div>)}
       </div>
-      <BackToContents label={whitepaperTranslations[lang][9]} />
+      <BackToContents label={backToContentsTranslations[lang]} contentsRef={contentsRef} />
     </section>
 
     <section className="pitch-section pitch-roadmap" id="lo-trinh">
       <div className="pitch-section-head"><div><p className="about-kicker">06 / {r[0]}</p><h2>{r[1]}<br /><em>{r[2]}</em></h2></div><p>{r[3]}</p></div>
       <div className="roadmap-grid"><article><span>{r[4]}</span><h3>{r[5]}</h3><p>{r[6]}</p></article><article><span>{r[7]}</span><h3>{r[8]}</h3><p>{r[9]}</p></article><article><span>{r[10]}</span><h3>{r[11]}</h3><p>{r[12]}</p></article></div>
-      <BackToContents label={whitepaperTranslations[lang][9]} />
+      <BackToContents label={backToContentsTranslations[lang]} contentsRef={contentsRef} />
     </section>
     <section className="pitch-section pitch-ask" id="dong-hanh">
       <div><p className="about-kicker">07 / {r[13]}</p><h2>{r[14]}<br /><em>{r[15]}</em></h2><p>{r[16]}</p><p className="pitch-note">{r[17]}</p></div>
-      <BackToContents label={whitepaperTranslations[lang][9]} />
+      <BackToContents label={backToContentsTranslations[lang]} contentsRef={contentsRef} />
     </section>
 
     <section className="about-section strategy-section" id="de-an">
       <p className="about-kicker">08 / {r[18]}</p>
       <div className="strategy-heading"><div><h2>{r[19]}</h2><p>{r[20]}</p></div><span className="strategy-icon" aria-hidden="true">↗</span></div>
-      <BackToContents label={whitepaperTranslations[lang][9]} />
+      <BackToContents label={backToContentsTranslations[lang]} contentsRef={contentsRef} />
     </section>
     <div className="about-footer"><p>{r[21]}</p><Link href="/"><span aria-hidden="true">←</span> {r[22]}</Link></div>
   </main>;
