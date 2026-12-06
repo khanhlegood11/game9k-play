@@ -23,6 +23,10 @@ export async function POST(request) {
   if (adminError || admin !== true) return Response.json({error:'Không có quyền admin.'},{status:403});
   const {data:submission,error:readError}=await client.from('game9k_submissions').select('id,status,pr_url').eq('id',body.id).maybeSingle();
   if (readError || !submission?.pr_url || !['pr_open','pr_merged','pr_closed'].includes(submission.status)) return Response.json({error:'Không tìm thấy PR của hồ sơ.'},{status:404});
+  // Check database synchronization before any GitHub mutation. A later database
+  // failure can still happen; the user can retry the same action to reconcile it.
+  const {error:preflightError}=await client.rpc('game9k_sync_submission_pr',{submission_id:body.id,pull_url:submission.pr_url,new_status:submission.status,reason:null});
+  if (preflightError) return Response.json({error:'Chưa thể đồng bộ Supabase; PR chưa được thay đổi. Kiểm tra migration và thử lại.'},{status:503});
   try {
     const result=await manageSubmissionPR(submission,config,body.action,body.sha);
     const reason = body.action === 'close' && result.status === 'pr_closed' ? body.reason.trim() : null;

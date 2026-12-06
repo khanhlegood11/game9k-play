@@ -37,7 +37,7 @@ test('creates catalog and translation commits and a review PR, then recovers ide
   try {
     const url = await createSubmissionPR(submission,config);
     assert.equal(url, 'https://github.com/khanhlegood2/giochi-playcombo/pull/999');
-    assert.equal(JSON.parse(files['data/descriptions-vi.json'])[submission.url].vi, 'Chưa có bản dịch tiếng Việt cho mô tả này.');
+    assert.deepEqual(JSON.parse(files['data/descriptions-vi.json'])[submission.url], {source:submission.desc, vi:submission.desc});
     assert.equal(await createSubmissionPR(submission,config), url);
     assert.equal(writes,1);
   } finally { global.fetch = previous; }
