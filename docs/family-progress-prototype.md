@@ -80,8 +80,13 @@ provider-shaped deployment metadata both before and after the comparison, then
 calls an injected snapshot writer. **The adapters are not implemented and the
 prototype itself does not authenticate either source or establish provenance.**
 Only mock adapters and an isolated database are tested; nothing is scheduled or
-connected to production. The existing publication manifest is per-submission,
-not the complete catalog manifest required by this draft contract.
+connected to production. The new `/api/progress-catalog-manifest/` exposes only
+unique URLs already in the public game catalog and frozen build metadata. It
+returns 503 rather than an empty catalog if metadata or data is invalid. It does
+not expose account, submission or progress data, and sets `no-store`. It has
+been exercised only locally with mock build metadata; its live availability is
+not confirmed. Its metadata is self-reported by the build and cannot authenticate
+itself. The existing publication manifest remains per-submission.
 Detailed activity older than
 90 days is hidden by RLS; the service-only purge function must be scheduled to
 actually delete it. No scheduler is installed yet.
@@ -124,8 +129,10 @@ can allow the renamed game to be suggested again until identity is reconciled.
    catalog with the build parser. Pin expected origin/project/repository in
    trusted configuration; cap bodies and timeouts; never accept a browser-supplied
    origin, SHA, catalog or observation time. Capture observation start on a
-   trusted, synchronized clock before any fetch. The complete production
-   manifest and independently authenticated provider adapter do not yet exist.
+   trusted, synchronized clock before any fetch. The complete catalog manifest is
+   implemented but not verified live; the independently authenticated provider
+   and source adapters do not yet exist. Missing deployment system variables
+   make the manifest return 503, including local builds and previews.
    Check the provider API semantics and deployment ID availability independently.
    Restrict service credentials, invoke only from a trusted job, and monitor
    failures, stale results and drift. The before/after check still leaves a race
@@ -164,3 +171,17 @@ interleavings, transaction isolation levels, load and operational behavior still
 need review. Invitation issuance and UTC participation day now use wall-clock time
 after lock acquisition, not the potentially stale transaction-start timestamp;
 a midnight rollover has not been simulated in this test.
+
+
+### Public catalog manifest
+
+The endpoint freezes `VERCEL_DEPLOYMENT_ID`, commit SHA, branch and environment
+at build time; it accepts only a well-formed deployment ID, lowercase SHA, main
+branch and production environment. Vercel documents that the deployment ID and
+Git metadata require system environment variables to be available; their absence
+must fail closed. The endpoint's claim is not proof of the current alias, project
+or actual deployed source. A trusted verifier must independently check both the
+provider and immutable source. Local integration tests used fictitious build
+metadata, not a real Vercel deployment.
+
+Reference: [Vercel system environment variables](https://vercel.com/docs/environment-variables/system-environment-variables).
