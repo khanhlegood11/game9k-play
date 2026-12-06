@@ -8,8 +8,14 @@ create table public.game9k_progress_profiles (
 -- A trusted operator must synchronize this registry from the published catalog.
 -- Clients cannot add games. A registry match is not proof of a real game start.
 create table public.game9k_progress_catalog (
-  game_id text primary key check (char_length(game_id) between 1 and 80 and game_id ~ '^[a-zA-Z0-9_-]+$')
+  game_id text primary key check (char_length(game_id) between 1 and 80 and game_id ~ '^[a-zA-Z0-9_-]+$'),
+  active boolean not null default true
 );
+create table public.game9k_progress_catalog_state (
+  singleton boolean primary key default true check (singleton),
+  started_at timestamptz not null, commit_sha text not null
+);
+insert into public.game9k_progress_catalog_state(singleton,started_at,commit_sha) values (true, '-infinity', '');
 create table public.game9k_play_starts (
   user_id uuid not null references public.game9k_progress_profiles(user_id) on delete cascade,
   game_id text not null check (char_length(game_id) between 1 and 80 and game_id ~ '^[a-zA-Z0-9_-]+$'),
@@ -45,12 +51,13 @@ create table public.game9k_family_recommendations (
 
 alter table public.game9k_progress_profiles enable row level security;
 alter table public.game9k_progress_catalog enable row level security;
+alter table public.game9k_progress_catalog_state enable row level security;
 alter table public.game9k_play_starts enable row level security;
 alter table public.game9k_family_invites enable row level security;
 alter table public.game9k_family_links enable row level security;
 alter table public.game9k_family_recommendations enable row level security;
-revoke all on public.game9k_progress_profiles, public.game9k_progress_catalog, public.game9k_play_starts, public.game9k_family_invites, public.game9k_family_links, public.game9k_family_recommendations from public, anon, authenticated;
-grant select, insert, update, delete on public.game9k_progress_catalog to service_role;
+revoke all on public.game9k_progress_profiles, public.game9k_progress_catalog, public.game9k_progress_catalog_state, public.game9k_play_starts, public.game9k_family_invites, public.game9k_family_links, public.game9k_family_recommendations from public, anon, authenticated;
+grant select on public.game9k_progress_catalog, public.game9k_progress_catalog_state to service_role;
 grant select on public.game9k_progress_profiles, public.game9k_play_starts, public.game9k_family_links, public.game9k_family_recommendations to authenticated;
 create policy progress_own on public.game9k_progress_profiles for select to authenticated using (user_id = auth.uid());
 create policy links_participant on public.game9k_family_links for select to authenticated using (parent_id = auth.uid() or player_id = auth.uid());
@@ -87,7 +94,8 @@ begin
  if p_game_id is null or char_length(p_game_id) not between 1 and 80 or p_game_id !~ '^[a-zA-Z0-9_-]+$' then raise exception 'Invalid game'; end if;
  perform 1 from public.game9k_progress_profiles where user_id=uid for update;
  if not found then raise exception 'Progress not enabled'; end if;
- if not exists(select 1 from public.game9k_progress_catalog where game_id=p_game_id) then raise exception 'Unknown game'; end if;
+ perform 1 from public.game9k_progress_catalog where game_id=p_game_id and active for share;
+ if not found then raise exception 'Unknown game'; end if;
  if (select count(*) from public.game9k_play_starts where user_id=uid and play_date=today) >= 10 then return false; end if;
  insert into public.game9k_play_starts(user_id,game_id,play_date) values(uid,p_game_id,today) on conflict do nothing;
  get diagnostics wrote = row_count;
@@ -150,7 +158,8 @@ begin
  if auth.uid() is null or p_presentation not in ('direct','gentle') or p_game_id is null or char_length(p_game_id) not between 1 and 80 or p_game_id !~ '^[a-zA-Z0-9_-]+$' then raise exception 'Invalid request'; end if;
  perform 1 from public.game9k_family_links where id=p_link_id and parent_id=auth.uid() for update;
  if not found then raise exception 'Link unavailable'; end if;
- if not exists(select 1 from public.game9k_progress_catalog where game_id=p_game_id) then raise exception 'Unknown game'; end if;
+ perform 1 from public.game9k_progress_catalog where game_id=p_game_id and active for share;
+ if not found then raise exception 'Unknown game'; end if;
  insert into public.game9k_family_recommendations(link_id,game_id,presentation) values(p_link_id,p_game_id,p_presentation)
  on conflict(link_id,game_id) do update set presentation=excluded.presentation, created_at=now();
 end $$;
@@ -159,6 +168,30 @@ begin
  delete from public.game9k_family_recommendations r using public.game9k_family_links l where r.id=p_id and r.link_id=l.id and l.parent_id=auth.uid();
  if not found then raise exception 'Recommendation unavailable'; end if;
 end $$;
+-- Atomic registry replacement; only a trusted caller may submit a snapshot.
+-- started_at is captured before fetching the canonical production snapshot.
+-- This prevents a slower, older observation from replacing a newer one.
+-- The caller still MUST independently prove that the snapshot is production.
+create function public.game9k_sync_progress_catalog(p_keys jsonb, p_commit_sha text, p_started_at timestamptz)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare previous timestamptz; n integer;
+begin
+ if p_keys is null or jsonb_typeof(p_keys) <> 'array' then raise exception 'Invalid catalog'; end if;
+ n := jsonb_array_length(p_keys);
+ if n < 1 or n > 10000 or p_commit_sha is null or p_commit_sha !~ '^[0-9a-f]{40}$' or p_started_at is null or p_started_at > clock_timestamp() + interval '5 seconds' then raise exception 'Invalid catalog'; end if;
+ if exists(select 1 from jsonb_array_elements(p_keys) v where jsonb_typeof(v) <> 'string' or (v #>> '{}') !~ '^[0-9a-f]{64}$') then raise exception 'Invalid game key'; end if;
+ if (select count(distinct v #>> '{}') from jsonb_array_elements(p_keys) v) <> n then raise exception 'Duplicate game key'; end if;
+ select started_at into previous from public.game9k_progress_catalog_state where singleton for update;
+ if p_started_at <= previous then return false; end if;
+ insert into public.game9k_progress_catalog(game_id,active)
+ select v #>> '{}', true from jsonb_array_elements(p_keys) v
+ on conflict(game_id) do update set active=true where not game9k_progress_catalog.active;
+ update public.game9k_progress_catalog set active=false where active and not (p_keys ? game_id);
+ update public.game9k_progress_catalog_state set started_at=p_started_at,commit_sha=p_commit_sha where singleton;
+ return true;
+end $$;
+revoke all on function public.game9k_sync_progress_catalog(jsonb,text,timestamptz) from public, anon, authenticated;
+grant execute on function public.game9k_sync_progress_catalog(jsonb,text,timestamptz) to service_role;
 -- Scheduler must invoke this service-only function; it never removes recent
 -- activity. The aggregate score remains until the owner disables progress.
 create function public.game9k_purge_old_play_starts(p_before date) returns bigint language plpgsql security definer set search_path = '' as $$
