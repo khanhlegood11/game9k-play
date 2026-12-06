@@ -1,0 +1,14 @@
+{
+  "vi": ["Các trường có dấu * là bắt buộc.", "Xem hồ sơ của bạn"],
+  "en": ["Fields marked * are required.", "View your submissions"],
+  "zh": ["标有 * 的字段为必填项。", "查看您的提交"],
+  "es": ["Los campos marcados con * son obligatorios.", "Ver tus solicitudes"],
+  "hi": ["* से चिह्नित फ़ील्ड आवश्यक हैं।", "अपने आवेदन देखें"],
+  "ar": ["الحقول المميزة بعلامة * مطلوبة.", "عرض طلباتك"],
+  "fr": ["Les champs marqués d’un * sont obligatoires.", "Voir vos dossiers"],
+  "pt": ["Os campos marcados com * são obrigatórios.", "Ver suas solicitações"],
+  "ru": ["Поля, отмеченные *, обязательны.", "Посмотреть свои заявки"],
+  "ja": ["* の付いた項目は必須です。", "申請内容を見る"],
+  "ko": ["* 표시가 있는 항목은 필수입니다.", "내 신청 보기"],
+  "it": ["I campi contrassegnati con * sono obbligatori.", "Vedi le tue richieste"]
+}

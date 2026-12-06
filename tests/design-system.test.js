@@ -42,8 +42,8 @@ test('forms retain both authentication methods and wider description fields', ()
   assert.match(source, /className="auth-google"[^>]*onClick=\{googleAuth\}/);
   assert.match(source, /auth\('login'\)/);
   assert.match(source, /auth\('signup'\)/);
-  assert.match(source, /className="studio-form-wide">\{st\[9\]\}/);
-  assert.match(source, /className="studio-form-wide">\{ft\[17\]\}/);
+  assert.match(source, /className="studio-form-wide"><span>\{st\[9\]\}/);
+  assert.match(source, /className="studio-form-wide"><span>\{ft\[17\]\}/);
 });
 
 test('menu documents support compact wide-screen and reachable document navigation', () => {
@@ -145,4 +145,16 @@ test('both documents offer localized return links that open their section map', 
     assert.match(source, /contentsRef\.current\.open = true/);
     assert.match(source, /label=\{backToContentsTranslations\[lang\]\}/);
   }
+});
+
+
+test('submission form guidance is localized and its list shortcut targets the list', () => {
+  const labels = require('../data/studio-form-guidance.json');
+  assert.deepEqual(Object.keys(labels).sort(), Object.keys(require('../data/translations.json')).sort());
+  for (const pair of Object.values(labels)) assert.ok(pair.length === 2 && pair.every(text => text.trim()));
+  const client = fs.readFileSync('app/components/studio-client.js', 'utf8');
+  assert.match(client, /href="#studio-submissions"/);
+  assert.match(client, /id="studio-submissions"/);
+  assert.match(client, /className="required-mark" aria-hidden="true"/);
+  assert.match(client, /formGuidance\[lang\]\[0\]/);
 });
