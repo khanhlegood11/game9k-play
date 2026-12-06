@@ -15,3 +15,13 @@
 .footer-nav a{font-size:13px;font-weight:700;color:#d3c8df;text-decoration:none}
 .footer-nav a:hover,.footer-nav a:focus-visible{color:#ff70d4;text-decoration:underline}
 @media(max-width:600px){.site-footer{padding:26px 16px}.site-footer-inner{flex-direction:column}.footer-nav{gap:14px 18px}}
+/* Shared header: keep the logo and language control aligned on one row. */
+.brand{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex-shrink:0;line-height:1}
+.brand>span:first-child{flex:none;margin:0}
+.brand>span:nth-child(2){color:#fff}.brand b{color:#fb50c8}
+.language-toolbar{justify-content:space-between;flex-wrap:nowrap}
+.language-toolbar .language,.studio-page .language{display:inline-flex;align-items:center;gap:8px;min-width:0;flex-shrink:1;margin-inline-start:auto}
+.language-icon{display:block;width:20px;height:20px;flex:none}
+.language-toolbar .language select,.studio-page .language select{display:block;width:clamp(78px,28vw,145px);min-width:0;max-width:145px;margin:0;padding:8px;font:inherit;font-size:14px;line-height:1.25}
+.language-toolbar .language select:focus-visible{outline:2px solid #ff70d4;outline-offset:2px}
+@media(max-width:600px){.language-toolbar .language select,.studio-page .language select{font-size:16px}.language-toolbar{gap:8px}}

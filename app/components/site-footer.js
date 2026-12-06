@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { HomeLabel } from './language';
+import SiteBrand from './site-brand';
 
 export default function SiteFooter() {
   return <footer className="site-footer">
     <div className="site-footer-inner">
-      <Link className="brand" href="/" aria-label="Game9K"><span>▶</span> GAME<span>9K</span></Link>
+      <SiteBrand />
       <nav className="footer-nav" aria-label="Điều hướng cuối trang">
         <Link href="/"><HomeLabel /></Link>
         <Link href="/about/">About Us</Link>

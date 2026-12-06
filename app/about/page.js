@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import Link from 'next/link';
-import { LanguageSelector, VietnameseContentNotice } from '../components/language';
+import { VietnameseContentNotice } from '../components/language';
+import SiteHeader from '../components/site-header';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import './about.css';
@@ -25,7 +26,7 @@ const logic = [
 export default async function AboutPage() {
   const strategy = await readFile(path.join(process.cwd(), 'data/game9k-strategy.md'), 'utf8');
   return <main className="about-page">
-    <header className="toolbar language-toolbar"><LanguageSelector /></header>
+    <SiteHeader />
     <VietnameseContentNotice />
 
     <section className="about-hero pitch-hero">

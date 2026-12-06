@@ -1,4 +1,5 @@
-import { LanguageSelector, VietnameseContentNotice } from './language';
+import { VietnameseContentNotice } from './language';
+import SiteHeader from './site-header';
 export default function StudioHeader() {
-  return <><header className="toolbar language-toolbar"><LanguageSelector /></header><VietnameseContentNotice /></>;
+  return <><SiteHeader /><VietnameseContentNotice /></>;
 }
