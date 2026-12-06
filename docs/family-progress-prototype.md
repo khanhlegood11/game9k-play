@@ -77,8 +77,8 @@ it records a commit SHA but does not verify it or fetch production itself.
 `lib/progress-catalog-sync.js` is an isolated, dependency-injected orchestration
 prototype: it compares two independently supplied catalog URL sets and checks
 provider-shaped deployment metadata both before and after the comparison, then
-calls an injected snapshot writer. **The provider resolver and service writer
-are not implemented; the prototype itself does not establish provenance.**
+calls an injected snapshot writer. **The service writer is not implemented; the
+prototype itself does not establish provenance.**
 Read-only adapters now exist in `lib/progress-catalog-readers.js`, but are not
 wired to a job or service writer. Their automated tests use mock HTTP responses;
 nothing is scheduled or connected to the production database. The new `/api/progress-catalog-manifest/` exposes only
@@ -131,8 +131,8 @@ can allow the renamed game to be suggested again until identity is reconciled.
    trusted configuration; cap bodies and timeouts; never accept a browser-supplied
    origin, SHA, catalog or observation time. Capture observation start on a
    trusted, synchronized clock before any fetch. The complete catalog manifest is
-   implemented but not verified live; the independently authenticated provider
-   adapter does not yet exist. Missing deployment system variables
+   implemented but not verified live; the experimental provider reader has only
+   mocked tests and is not wired to a job. Missing deployment system variables
    make the manifest return 503, including local builds and previews.
    Check the provider API semantics and deployment ID availability independently.
    Restrict service credentials, invoke only from a trusted job, and monitor
@@ -205,6 +205,26 @@ contents, current alias, or trusted deployment provenance.
 Automated tests use mocked HTTP and a mocked provider. A read-only manual
 `gh api` check matched all three files against the current Git commit; direct
 Node fetch could not reach GitHub from the sandbox, so the actual adapter's
-network path was not tested here. A provider resolver, secure execution and
+network path was not tested here. Live validation of the provider resolver, secure execution and
 independent review remain mandatory before enabling the sync. The public
 manifest returns only build claims; it must not be treated as an authority.
+
+
+### Experimental Vercel resolver
+
+`lib/progress-vercel-resolver.js` is an **unwired server-only prototype** using
+Vercel's documented alias and deployment APIs. It checks the fixed alias, project,
+team, repository ID, production target, promoted/ready state and matching Git
+commit metadata. It rejects redirects, unexpected or oversized responses and
+ambiguous metadata, and emits only a generic error. The token is accepted only
+as an injected server-side secret and is never included in returned errors or
+URLs; no secret is configured or requested here. Tests use fake HTTP responses.
+No actual API call by this resolver has been performed; field availability,
+permissions and alias semantics must be verified in a secure read-only test.
+The checks can fail closed if Vercel changes its response or omits fields.
+Even a successful before/after check cannot make the alias and database write
+atomic: changes after the final check or an away-and-back change remain possible.
+A secure writer, reconciliation strategy and security review are still needed.
+
+References: [Vercel alias API](https://vercel.com/docs/rest-api/aliases/get-an-alias),
+[Vercel deployment API](https://vercel.com/docs/rest-api/deployments/get-a-deployment-by-id-or-url).
