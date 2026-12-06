@@ -74,6 +74,14 @@ starts and cumulative totals, a restricted game registry, hashed invitation
 codes, relationships and explicit recommendations. The service-only registry
 snapshot RPC rejects malformed, duplicate, empty and stale snapshots atomically;
 it records a commit SHA but does not verify it or fetch production itself.
+`lib/progress-catalog-sync.js` is an isolated, dependency-injected orchestration
+prototype: it compares two independently supplied catalog URL sets and checks
+provider-shaped deployment metadata both before and after the comparison, then
+calls an injected snapshot writer. **The adapters are not implemented and the
+prototype itself does not authenticate either source or establish provenance.**
+Only mock adapters and an isolated database are tested; nothing is scheduled or
+connected to production. The existing publication manifest is per-submission,
+not the complete catalog manifest required by this draft contract.
 Detailed activity older than
 90 days is hidden by RLS; the service-only purge function must be scheduled to
 actually delete it. No scheduler is installed yet.
@@ -109,10 +117,24 @@ can allow the renamed game to be suggested again until identity is reconciled.
    hashes rather than retaining them indefinitely. Assess lawful basis, age
    assurance, guardian verification where required, parental rights, account
    deletion, notices, and the embedded providers' data practices before release.
-3. Implement a secure, monitored registry sync worker from the canonical deployed
-   catalog, independently verify production provenance and capture the observation
-   start time before fetching. Handle URL changes, failures, deployment races
-   clock skew, and suppression key migration. The database RPC validates structure/order, not authenticity;
+3. Implement and review secure, monitored adapters for the draft registry sync:
+   independently authenticate the provider API's current alias/deployment and
+   project, fetch the complete canonical production manifest without redirects or
+   caching, and fetch the fixed repository's immutable commit and extract its
+   catalog with the build parser. Pin expected origin/project/repository in
+   trusted configuration; cap bodies and timeouts; never accept a browser-supplied
+   origin, SHA, catalog or observation time. Capture observation start on a
+   trusted, synchronized clock before any fetch. The complete production
+   manifest and independently authenticated provider adapter do not yet exist.
+   Check the provider API semantics and deployment ID availability independently.
+   Restrict service credentials, invoke only from a trusted job, and monitor
+   failures, stale results and drift. The before/after check still leaves a race
+   if an alias changes after the final check (or changes away and back); it is not
+   an atomic binding between provider and database. Design reconciliation and
+   fail-safe handling of those cases before release. A failed/timed-out RPC can
+   have committed; inspect the stored snapshot before retrying or reporting it.
+   Handle URL changes, failures, deployment races, clock skew, and suppression
+   key migration. The database RPC validates structure/order, not authenticity;
    the draft accepts only active registry IDs but no registry sync is deployed. Even a registered game ID
    can be fabricated by an authenticated browser and cannot prove actual play.
    Rate-limit and abuse-test invitations and calls, and label participation as
