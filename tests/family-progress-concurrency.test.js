@@ -1,0 +1,108 @@
+// Optional integration test: set FAMILY_TEST_PG_BIN to a local PostgreSQL bin
+// directory. A fresh temporary, socket-only cluster is created and destroyed;
+// never supply an existing database or a remote connection string.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const { Client } = require('pg');
+
+const bin = process.env.FAMILY_TEST_PG_BIN;
+const parent='11111111-1111-4111-8111-111111111111';
+const player='22222222-2222-4222-8222-222222222222';
+const other='33333333-3333-4333-8333-333333333333';
+
+test('family operations serialize across actual PostgreSQL sessions', { skip: !bin, timeout: 120000 }, async () => {
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'family-pg-'));
+ const data=path.join(root,'data'), socket=path.join(root,'socket');
+ fs.mkdirSync(socket);
+ const run=(exe,args)=>execFileSync(path.join(bin,exe),args,{stdio:'pipe'});
+ let started=false; const clients=[];
+ try {
+  run('initdb',['-D',data,'-A','trust','-U','postgres','--no-locale','--encoding=UTF8']);
+  // No TCP listener. The private temporary socket directory limits access.
+  run('pg_ctl',['-D',data,'-l',path.join(root,'postgres.log'),'-o',`-F -c listen_addresses='' -c unix_socket_directories=${socket}`, '-w','start']);
+  started=true;
+  const connect=async()=>{const c=new Client({host:socket,user:'postgres',database:'postgres',port:5432}); await c.connect(); clients.push(c); return c;};
+  const admin=await connect(), a=await connect(), b=await connect(), c=await connect();
+  await admin.query(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  await admin.query(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));
+  await admin.query('insert into auth.users(id) values ($1),($2),($3)',[parent,player,other]);
+  for(let i=0;i<12;i++) await admin.query('insert into public.game9k_progress_catalog(game_id) values($1)',[`game${i}`]);
+  const as=async(c,id)=>{await c.query('set role authenticated'); await c.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);};
+  for(const id of [parent,player,other]) { await as(a,id); await a.query("select public.game9k_enable_progress(true,'Sample')"); }
+  await as(a,parent); await as(b,player);
+  const invite=async(c,role)=> (await c.query('select public.game9k_create_family_invite($1,true) code',[role])).rows[0].code;
+  const accept=(c,code,role)=>c.query("select public.game9k_accept_family_invite($1,$2,'Sample',true) id",[code,role]);
+  // Observe a real server-side lock wait, not a timing guess.
+  const blocked=async(c)=>{
+   const pid=(await admin.query('select pid from pg_stat_activity where application_name=$1',[c._familyName])).rows[0]?.pid;
+   assert.ok(pid);
+   const until=Date.now()+5000;
+   while(Date.now()<until) {
+    if ((await admin.query('select cardinality(pg_blocking_pids($1)) n',[pid])).rows[0].n>0) return;
+    await new Promise(resolve=>setTimeout(resolve,10));
+   }
+   throw new Error('Expected session to wait on a lock');
+  };
+  for(const [client,name] of [[a,'family-test-a'],[b,'family-test-b'],[c,'family-test-c']]) {client._familyName=name; await client.query(`set application_name='${name}'`);}
+
+  // Cancel wins against an acceptance that started earlier but waits for the creator.
+  let code=await invite(a,'parent');
+  await a.query('begin'); await a.query('select public.game9k_cancel_family_invites()');
+  let pending=accept(b,code,'parent'); pending.catch(()=>{}); await blocked(b);
+  await a.query('commit'); await assert.rejects(pending,/Invalid invitation/);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links')).rows[0].n,0);
+
+  // A nickname change committed while acceptance waits invalidates the preview.
+  code=await invite(a,'parent');
+  await a.query('begin'); await a.query("select public.game9k_set_progress_nickname('Changed')");
+  pending=accept(b,code,'parent'); pending.catch(()=>{}); await blocked(b);
+  await a.query('commit'); await assert.rejects(pending,/Invalid invitation/);
+  await a.query("select public.game9k_set_progress_nickname('Sample')");
+  await a.query('select public.game9k_cancel_family_invites()');
+
+  // Expiry is rechecked after the lock wait, rather than at transaction start.
+  code=await invite(a,'parent');
+  await a.query('begin'); await a.query("select public.game9k_set_progress_nickname('Sample')");
+  pending=accept(b,code,'parent'); pending.catch(()=>{}); await blocked(b);
+  await admin.query("update public.game9k_family_invites set expires_at=clock_timestamp() - interval '1 second' where code_hash=encode(sha256(convert_to($1,'UTF8')),'hex')",[code]);
+  await a.query('commit'); await assert.rejects(pending,/Invalid invitation/);
+
+  // Acceptance wins: a second recipient of the same secret must fail.
+  code=await invite(a,'parent');
+  await b.query('begin'); const link=(await accept(b,code,'parent')).rows[0].id;
+  await as(a,other); pending=accept(a,code,'parent'); pending.catch(()=>{}); await blocked(a);
+  await b.query('commit'); await assert.rejects(pending,/Invalid invitation/);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links')).rows[0].n,1);
+
+  // Unlink invalidates other pending invitations before an acceptance can proceed.
+  await as(a,parent); code=await invite(a,'parent');
+  await b.query('begin'); await b.query('select public.game9k_unlink_family($1)',[link]);
+  await as(a,other); pending=accept(a,code,'parent'); pending.catch(()=>{}); await blocked(a);
+  await b.query('commit'); await assert.rejects(pending,/Invalid invitation/);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links')).rows[0].n,0);
+
+  // An in-flight acceptance waits for opt-out and then fails.
+  await as(a,parent); code=await invite(a,'parent'); await as(c,player);
+  await b.query('begin'); await b.query('select public.game9k_disable_progress()');
+  pending=accept(c,code,'parent'); pending.catch(()=>{}); await blocked(c);
+  await b.query('commit'); await assert.rejects(pending,/Invalid invitation/);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links')).rows[0].n,0);
+
+  // Concurrent starts are serialized, including the tenth-event daily limit.
+  await b.query("select public.game9k_enable_progress(true,'Sample')");
+  for(let i=0;i<9;i++) await b.query('select public.game9k_record_play_start($1)',[`game${i}`]);
+  await as(a,player); await b.query('begin');
+  assert.equal((await b.query("select public.game9k_record_play_start('game9') ok")).rows[0].ok,true);
+  pending=a.query("select public.game9k_record_play_start('game10') ok"); await blocked(a);
+  await b.query('commit'); assert.equal((await pending).rows[0].ok,false);
+  assert.equal((await admin.query('select participation_points::int n from public.game9k_progress_profiles where user_id=$1',[player])).rows[0].n,10);
+ } finally {
+  await Promise.all(clients.map(c=>c.end().catch(()=>{})));
+  if(started) run('pg_ctl',['-D',data,'-m','immediate','-w','stop']);
+  fs.rmSync(root,{recursive:true,force:true});
+ }
+});

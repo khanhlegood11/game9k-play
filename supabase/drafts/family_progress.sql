@@ -98,7 +98,7 @@ end $$;
 -- Participation points are unverified. At most one event per game/day and ten
 -- games/day, serialized by a profile-row lock. The aggregate survives history pruning.
 create function public.game9k_record_play_start(p_game_id text) returns boolean language plpgsql security definer set search_path = '' as $$
-declare uid uuid := auth.uid(); today date := (now() at time zone 'UTC')::date; wrote integer;
+declare uid uuid := auth.uid(); today date; wrote integer;
 begin
  if uid is null then raise exception 'Authentication required'; end if;
  if p_game_id is null or char_length(p_game_id) not between 1 and 80 or p_game_id !~ '^[a-zA-Z0-9_-]+$' then raise exception 'Invalid game'; end if;
@@ -106,6 +106,8 @@ begin
  if not found then raise exception 'Progress not enabled'; end if;
  perform 1 from public.game9k_progress_catalog where game_id=p_game_id and active for share;
  if not found then raise exception 'Unknown game'; end if;
+ -- Compute the day after waiting for locks; transaction start may be before midnight.
+ today := (clock_timestamp() at time zone 'UTC')::date;
  if (select count(*) from public.game9k_play_starts where user_id=uid and play_date=today) >= 10 then return false; end if;
  insert into public.game9k_play_starts(user_id,game_id,play_date) values(uid,p_game_id,today) on conflict do nothing;
  get diagnostics wrote = row_count;
@@ -113,15 +115,16 @@ begin
  return wrote > 0;
 end $$;
 create function public.game9k_create_family_invite(p_role text, p_confirm_sharing boolean) returns text language plpgsql security definer set search_path = '' as $$
-declare uid uuid := auth.uid(); code text;
+declare uid uuid := auth.uid(); code text; issued_at timestamptz;
 begin
  if uid is null or p_role is null or p_role not in ('parent','player') or p_confirm_sharing is distinct from true then raise exception 'Invalid request'; end if;
  perform 1 from public.game9k_progress_profiles where user_id=uid for update;
  if not found then raise exception 'Progress not enabled'; end if;
- delete from public.game9k_family_invites where creator_id=uid and (expires_at <= now() or used_at is not null);
- if (select count(*) from public.game9k_family_invites where creator_id=uid and used_at is null and expires_at > now()) >= 5 then raise exception 'Too many invitations'; end if;
+ issued_at := clock_timestamp();
+ delete from public.game9k_family_invites where creator_id=uid and (expires_at <= issued_at or used_at is not null);
+ if (select count(*) from public.game9k_family_invites where creator_id=uid and used_at is null and expires_at > issued_at) >= 5 then raise exception 'Too many invitations'; end if;
  code := replace(gen_random_uuid()::text,'-','') || replace(gen_random_uuid()::text,'-','');
- insert into public.game9k_family_invites(creator_id, creator_role, code_hash) values (uid,p_role,encode(sha256(convert_to(code,'UTF8')),'hex'));
+ insert into public.game9k_family_invites(creator_id, creator_role, code_hash, created_at, expires_at) values (uid,p_role,encode(sha256(convert_to(code,'UTF8')),'hex'),issued_at,issued_at + interval '24 hours');
  return code;
 end $$;
 -- A bearer code permits preview of only the creator's self-chosen nickname,
