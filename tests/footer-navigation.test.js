@@ -11,7 +11,7 @@ test('shared header displays the same logo and language control without top navi
   const header = fs.readFileSync('app/components/site-header.js','utf8');
   assert.match(header, /<SiteBrand \/><LanguageSelector \/>/);
   assert.ok(!header.includes('<nav'));
-  for (const file of ['app/catalog.js','app/components/studio-header.js','app/about/about-content.js','app/whitepaper/page.js']) assert.ok(fs.readFileSync(file,'utf8').includes('<SiteHeader />'), file);
+  for (const file of ['app/catalog.js','app/components/studio-header.js','app/about/about-content.js','app/whitepaper/whitepaper-content.js']) assert.ok(fs.readFileSync(file,'utf8').includes('<SiteHeader />'), file);
   const css = fs.readFileSync('app/globals.css','utf8');
   assert.match(css, /\.studio-page \.language\{display:inline-flex/);
 });
@@ -22,7 +22,7 @@ test('footer translations cover every supported language and destination', () =>
   for (const values of Object.values(translations)) assert.ok(values.length === 8 && values.every(value => typeof value === 'string' && value.trim()));
 });
 test('about and white paper do not embed the full markdown or project GitHub link', () => {
-  for (const file of ['app/about/page.js', 'app/about/about-content.js', 'app/whitepaper/page.js']) {
+  for (const file of ['app/about/page.js', 'app/about/about-content.js', 'app/whitepaper/whitepaper-content.js']) {
     const page = fs.readFileSync(file, 'utf8');
     assert.doesNotMatch(page, /game9k-strategy\.md|ReactMarkdown|github\.com\/khanhlegood2\/giochi-playcombo/);
   }
