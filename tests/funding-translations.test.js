@@ -20,3 +20,14 @@ test('interest form is accessible per round and feedback remains beside its form
   assert.match(client, /roundId: id/);
   assert.match(client, /!fundingMessage\.roundId/);
 });
+
+test('funding cards surface the availability status with the round title', () => {
+  const client = fs.readFileSync('app/components/studio-client.js','utf8');
+  const round = client.split('className="studio-card funding-round"')[1].split("i.status==='open'")[0];
+  assert.match(round, /className="studio-submission-heading"/);
+  assert.match(round, /i\.game_title/);
+  assert.match(round, /i\.version/);
+  assert.match(round, /<StatusLabel status=\{i\.status\}>/);
+  assert.match(round, /i\.studio_name/);
+  assert.match(round, /i\.description/);
+});
