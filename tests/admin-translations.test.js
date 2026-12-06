@@ -23,6 +23,7 @@ test('admin operation messages cover all languages and render by key', () => {
   for (const [lang, values] of Object.entries(messages)) assert.ok(values.length === 11 && values.every(v => typeof v === 'string' && v.trim()), lang);
   const client = fs.readFileSync('app/components/studio-client.js','utf8');
   assert.match(client, /am\[adminMessage.key\]/);
-  for (let i=0; i<=6; i++) assert.ok(client.includes(`key: ${i}`), `missing ${i}`);
+  assert.match(client, /am\[0\]/);
+  for (let i=1; i<=6; i++) assert.ok(client.includes(`key: ${i}`), `missing ${i}`);
   assert.match(client, /key: action === 'sync' \? 7/);
 });
