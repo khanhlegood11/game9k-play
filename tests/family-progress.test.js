@@ -15,8 +15,8 @@ test('opt-in, bounded participation, two-way pairing, private suggestions and un
   for(let i=1;i<=11;i++) await db.query('insert into public.game9k_progress_catalog(game_id) values ($1)',['game'+i]);
   await db.exec('set role authenticated'); await as(child);
   await assert.rejects(db.query("select public.game9k_record_play_start('game1')"));
-  await assert.rejects(db.query('select public.game9k_enable_progress(false)'));
-  await db.query('select public.game9k_enable_progress(true)');
+  await assert.rejects(db.query("select public.game9k_enable_progress(false,'Sample')"));
+  await db.query("select public.game9k_enable_progress(true,'Sample')");
   await assert.rejects(db.query("select public.game9k_record_play_start('unknown-game')"));
   await assert.rejects(db.query("insert into public.game9k_progress_catalog(game_id) values ('unknown-game')"));
   assert.equal((await db.query("select public.game9k_record_play_start('game1') as ok")).rows[0].ok,true);
@@ -26,36 +26,36 @@ test('opt-in, bounded participation, two-way pairing, private suggestions and un
   assert.equal((await db.query('select participation_points from public.game9k_progress_profiles')).rows[0].participation_points,10);
   await assert.rejects(db.query("select public.game9k_purge_old_play_starts(current_date)"));
   await assert.rejects(db.query("insert into public.game9k_play_starts(user_id,game_id) values ($1,'forged')",[child]));
-  const code=(await db.query("select public.game9k_create_family_invite('player') as code")).rows[0].code;
+  const code=(await db.query("select public.game9k_create_family_invite('player',true) as code")).rows[0].code;
   assert.match(code,/^[a-f0-9]{64}$/);
-  await assert.rejects(db.query('select public.game9k_accept_family_invite($1)',[code]));
+  await assert.rejects(db.query("select public.game9k_accept_family_invite($1,'player','Sample',true)",[code]));
   await assert.rejects(db.query('select * from public.game9k_family_invites'));
-  await as(parent); await assert.rejects(db.query('select public.game9k_accept_family_invite($1)',[code]));
-  await db.query('select public.game9k_enable_progress(true)');
-  const link=(await db.query('select public.game9k_accept_family_invite($1) as id',[code])).rows[0].id;
+  await as(parent); await assert.rejects(db.query("select public.game9k_accept_family_invite($1,'player','Sample',true)",[code]));
+  await db.query("select public.game9k_enable_progress(true,'Sample')");
+  const link=(await db.query("select public.game9k_accept_family_invite($1,'player','Sample',true) as id",[code])).rows[0].id;
   assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,10);
   assert.equal((await db.query('select public.game9k_family_score($1) as points',[link])).rows[0].points,10);
-  await assert.rejects(db.query('select public.game9k_accept_family_invite($1)',[code]));
+  await assert.rejects(db.query("select public.game9k_accept_family_invite($1,'player','Sample',true)",[code]));
   await assert.rejects(db.query("select public.game9k_recommend_game($1,'unknown-game','gentle')",[link]));
   await db.query("select public.game9k_recommend_game($1,'game1','gentle')",[link]);
-  await as(stranger); await db.query('select public.game9k_enable_progress(true)');
+  await as(stranger); await db.query("select public.game9k_enable_progress(true,'Sample')");
   assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,0);
   assert.equal((await db.query('select * from public.game9k_family_recommendations')).rows.length,0);
   await assert.rejects(db.query('select public.game9k_family_score($1)',[link]));
   await assert.rejects(db.query("select public.game9k_recommend_game($1,'game1','direct')",[link]));
   await as(parent);
-  const outstanding=(await db.query("select public.game9k_create_family_invite('parent') as code")).rows[0].code;
+  const outstanding=(await db.query("select public.game9k_create_family_invite('parent',true) as code")).rows[0].code;
   await as(child); assert.equal((await db.query('select * from public.game9k_family_recommendations')).rows.length,1);
   await assert.rejects(db.query("select public.game9k_recommend_game($1,'game2','direct')",[link]));
   await db.query('select public.game9k_unlink_family($1)',[link]);
   assert.equal((await db.query('select * from public.game9k_family_recommendations')).rows.length,0);
-  await assert.rejects(db.query('select public.game9k_accept_family_invite($1)',[outstanding]));
+  await assert.rejects(db.query("select public.game9k_accept_family_invite($1,'parent','Sample',true)",[outstanding]));
   await as(parent); assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,0);
-  const reverse=(await db.query("select public.game9k_create_family_invite('parent') as code")).rows[0].code;
-  await as(child); await db.query('select public.game9k_accept_family_invite($1)',[reverse]);
-  const cancelled=(await db.query("select public.game9k_create_family_invite('player') as code")).rows[0].code;
+  const reverse=(await db.query("select public.game9k_create_family_invite('parent',true) as code")).rows[0].code;
+  await as(child); await db.query("select public.game9k_accept_family_invite($1,'parent','Sample',true)",[reverse]);
+  const cancelled=(await db.query("select public.game9k_create_family_invite('player',true) as code")).rows[0].code;
   await db.query('select public.game9k_cancel_family_invites()');
-  await as(stranger); await assert.rejects(db.query('select public.game9k_accept_family_invite($1)',[cancelled]));
+  await as(stranger); await assert.rejects(db.query("select public.game9k_accept_family_invite($1,'player','Sample',true)",[cancelled]));
   // Stale game-level history is hidden and only a service role can purge it.
   await db.exec('reset role');
   await db.query("insert into public.game9k_play_starts(user_id,game_id,play_date) values ($1,'old', (now() at time zone 'UTC')::date - 100)",[child]);
@@ -111,8 +111,8 @@ test('expired invitation cannot be accepted and no raw invitation is stored', as
   await db.query('insert into auth.users(id) values ($1),($2)',[parent,child]);
   await db.exec('set role authenticated');
   await db.query("select set_config('request.jwt.claim.sub',$1,false)",[parent]);
-  await db.query('select public.game9k_enable_progress(true)');
-  const code=(await db.query("select public.game9k_create_family_invite('parent') as code")).rows[0].code;
+  await db.query("select public.game9k_enable_progress(true,'Sample')");
+  const code=(await db.query("select public.game9k_create_family_invite('parent',true) as code")).rows[0].code;
   await db.exec('reset role');
   const row=(await db.query('select code_hash from public.game9k_family_invites')).rows[0];
   assert.equal(row.code_hash,createHash('sha256').update(code).digest('hex'));
@@ -120,9 +120,13 @@ test('expired invitation cannot be accepted and no raw invitation is stored', as
   await db.exec("update public.game9k_family_invites set expires_at=now() - interval '1 second'");
   await db.exec('set role authenticated');
   await db.query("select set_config('request.jwt.claim.sub',$1,false)",[child]);
-  await db.query('select public.game9k_enable_progress(true)');
-  await assert.rejects(db.query('select public.game9k_accept_family_invite($1)',[code]));
+  await db.query("select public.game9k_enable_progress(true,'Sample')");
+  await assert.rejects(db.query("select public.game9k_accept_family_invite($1,'parent','Sample',true)",[code]));
+  await assert.rejects(db.query('select * from public.game9k_preview_family_invite($1)',[code]));
   assert.equal((await db.query('select * from public.game9k_family_links')).rows.length,0);
+  await assert.rejects(db.query('select public.game9k_purge_expired_family_invites()'));
+  await db.exec('reset role; set role service_role');
+  assert.equal((await db.query('select public.game9k_purge_expired_family_invites() as removed')).rows[0].removed,1);
  } finally { await db.close(); }
 });
 
@@ -142,8 +146,46 @@ test('isolated service sync supports every current game including records withou
   assert.equal((await db.query('select public.game9k_sync_progress_catalog($1::jsonb,$2,now()) as ok',[JSON.stringify(keys),'c'.repeat(40)])).rows[0].ok,true);
   await db.exec('reset role; set role authenticated');
   await db.query("select set_config('request.jwt.claim.sub',$1,false)",[child]);
-  await db.query('select public.game9k_enable_progress(true)');
+  await db.query("select public.game9k_enable_progress(true,'Sample')");
   assert.equal((await db.query('select public.game9k_record_play_start($1) as ok',[key])).rows[0].ok,true);
   assert.equal((await db.query('select participation_points from public.game9k_progress_profiles')).rows[0].participation_points,1);
+ } finally { await db.close(); }
+});
+
+test('invitation preview requires opt-in and explicit, current role and nickname confirmation', async () => {
+ const db=new PGlite(); const as=async id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+ try {
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));
+  await db.query('insert into auth.users(id) values ($1),($2),($3)',[parent,child,stranger]);
+  await db.exec('set role authenticated'); await as(parent);
+  await assert.rejects(db.query("select public.game9k_enable_progress(true, '')"));
+  await assert.rejects(db.query('select public.game9k_enable_progress(true,$1)', ['a\nb']));
+  await db.query("select public.game9k_enable_progress(true, '  Sample Parent  ')");
+  await assert.rejects(db.query("select public.game9k_create_family_invite('parent',false)"));
+  const code=(await db.query("select public.game9k_create_family_invite('parent',true) as code")).rows[0].code;
+  await assert.rejects(db.query('select * from public.game9k_preview_family_invite($1)',[code]));
+  await as(child);
+  await assert.rejects(db.query('select * from public.game9k_preview_family_invite($1)',[code]));
+  await db.query("select public.game9k_enable_progress(true,'Sample Player')");
+  const preview=(await db.query('select * from public.game9k_preview_family_invite($1)',[code])).rows[0];
+  assert.deepEqual(Object.keys(preview).sort(),['creator_nickname','creator_role','expires_at']);
+  assert.equal(preview.creator_nickname,'Sample Parent'); assert.equal(preview.creator_role,'parent');
+  assert.ok(new Date(preview.expires_at)>new Date());
+  for(const args of [['parent','Sample Parent',false],['player','Sample Parent',true],['parent','Different name',true]])
+   await assert.rejects(db.query('select public.game9k_accept_family_invite($1,$2,$3,$4)',[code,...args]));
+  await as(parent); await db.query("select public.game9k_set_progress_nickname('New nickname')");
+  await as(child);
+  await assert.rejects(db.query('select public.game9k_accept_family_invite($1,$2,$3,true)',[code,'parent','Sample Parent']));
+  assert.equal((await db.query('select * from public.game9k_preview_family_invite($1)',[code])).rows[0].creator_nickname,'New nickname');
+  const link=(await db.query('select public.game9k_accept_family_invite($1,$2,$3,true) as id',[code,'parent','New nickname'])).rows[0].id;
+  assert.deepEqual((await db.query('select * from public.game9k_family_counterpart($1)',[link])).rows[0],{nickname:'New nickname',role:'parent'});
+  await as(parent); assert.deepEqual((await db.query('select * from public.game9k_family_counterpart($1)',[link])).rows[0],{nickname:'Sample Player',role:'player'});
+  await as(child);
+  await assert.rejects(db.query('select * from public.game9k_preview_family_invite($1)',[code]));
+  await as(stranger); await db.query("select public.game9k_enable_progress(true,'Other')");
+  await assert.rejects(db.query('select * from public.game9k_family_counterpart($1)',[link]));
+  assert.equal((await db.query('select * from public.game9k_family_links')).rows.length,0);
+  assert.equal((await db.query('select * from public.game9k_progress_profiles')).rows.length,1);
  } finally { await db.close(); }
 });

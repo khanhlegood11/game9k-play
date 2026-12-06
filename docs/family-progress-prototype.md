@@ -16,9 +16,13 @@ apply it to a live project without the design, privacy and security work below.
   history and is deleted when progress is disabled. No completion points are implemented: no trusted completion integration
   has yet been identified. Rewards are not money, investments or benefits.
 - Either side may start pairing: a random, one-use bearer code expires in 24
-  hours; the other signed-in participant must opt in and accept. Pairing shares
-  starts with the linked parent; each participant may unlink. A code itself does
-  not verify that someone is a parent. Unlinking deletes the link and suggestions
+  hours; the other signed-in participant must opt in and accept. Both parties
+  explicitly confirm sharing in the prototype. A recipient can preview the
+  sender's self-chosen nickname, declared role and expiry before accepting;
+  a changed nickname or role requires a fresh preview. The code is a secret and
+  must not be placed in a URL, analytics, server logs or browser storage. Pairing
+  shares starts with the linked parent; each participant may unlink. A nickname,
+  role and code do not verify identity, age, parenthood or legal consent. Unlinking deletes the link and suggestions
   and invalidates outstanding invitations created by either participant.
 - A linked parent can suggest games directly or gently. Both variants must be
   clearly identified to the player as a parent's suggestion, with no secret
@@ -65,7 +69,11 @@ checks basic owner/stranger access, unknown game IDs, duplicate and daily caps,
 both pairing orders, one-use/cancelled/expired codes, recommendations, unlink,
 opt-out deletion, service-only purge, snapshot validation and stale snapshots.
 An isolated test synchronizes all current game keys and records a start for a
-game without an original ID. `lib/progress-game-key.js` computes exact
+game without an original ID. Preview and acceptance check the current nickname,
+role, expiry and explicit sharing confirmation; linked participants can view
+only the other participant’s nickname and role. A service-only expiry cleanup
+primitive exists, but no cleanup scheduler is installed. Profile locks are
+ordered in the draft, but actual concurrent session behavior has not been tested. `lib/progress-game-key.js` computes exact
 URL SHA-256 keys and deduplicated registry payloads: 111 catalog entries lack
 an ID, so the existing `id` field alone cannot identify every game. The hash is
 not secret. URL changes create a new key; resolving that requires a deliberate
@@ -77,9 +85,11 @@ identity migration plan.
    informed sharing consent, invitation role and expiry, confirmation of both
    participants, revocation, deletion, and accessible parent/player dashboards.
    Test switching users and invitation acceptance after either account is created.
+   Explain that nicknames are unverified and ask users to verify the sender out
+   of band. Confirm both the proposed role and data-sharing scope explicitly.
 2. Confirm and publish a retention period (the draft proposes 90 days); install,
-   monitor and test an automated service-only purge rather than retaining start
-   history indefinitely. Assess lawful basis, age
+   monitor and test automated service-only purges for activity and expired invitation
+   hashes rather than retaining them indefinitely. Assess lawful basis, age
    assurance, guardian verification where required, parental rights, account
    deletion, notices, and the embedded providers' data practices before release.
 3. Implement a secure, monitored registry sync worker from the canonical deployed
