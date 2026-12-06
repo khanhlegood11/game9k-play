@@ -249,3 +249,7 @@
   .account-panel-page .studio-account span { flex-basis: 100%; }
   .account-panel-page .studio-account button { width: 100%; }
 }
+
+/* Round availability stays visible before opening the interest form. */
+.funding-round .studio-submission-heading { align-items: center; }
+.funding-round .studio-submission-heading .status-label { flex: none; }
