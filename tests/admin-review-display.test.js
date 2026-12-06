@@ -85,3 +85,13 @@ test('studio submission links identify the game for assistive technology', () =>
   assert.match(studio, /\{st\[15\]\}<span className="sr-only"> — <bdi>\{i\.titolo\}<\/bdi><\/span>/);
   assert.match(studio, /\{st\[16\]\}<span className="sr-only"> — <bdi>\{i\.titolo\}<\/bdi><\/span>/);
 });
+
+test('failed review loading is distinct from action feedback and empty queues', () => {
+  const text = fs.readFileSync('app/components/studio-client.js','utf8');
+  const admin = text.split("mode === 'admin' && user &&")[1].split("mode === 'funding'")[0];
+  assert.match(text, /setAdminLoadError\(error\.message\)/);
+  assert.match(text, /setAdminLoadError\(null\)/);
+  assert.match(admin, /\{am\[0\]\} \{adminLoadError\}/);
+  assert.match(admin, /!adminLoadError \|\| items\.some\(i=>!i\.pr_url\)/);
+  assert.match(admin, /!adminLoadError \|\| items\.some\(i=>i\.pr_url\)/);
+});
