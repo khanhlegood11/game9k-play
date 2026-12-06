@@ -13,7 +13,7 @@ test('shared header displays the same logo and language control without top navi
   assert.ok(!header.includes('<nav'));
   for (const file of ['app/catalog.js','app/components/studio-header.js','app/about/about-content.js','app/whitepaper/whitepaper-content.js']) assert.ok(fs.readFileSync(file,'utf8').includes('<SiteHeader />'), file);
   const css = fs.readFileSync('app/globals.css','utf8');
-  assert.match(css, /\.studio-page \.language\{display:inline-flex/);
+  assert.match(css, /\.studio-page \.language\s*\{\s*display:\s*inline-flex/);
 });
 
 test('footer translations cover every supported language and destination', () => {
