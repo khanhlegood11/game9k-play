@@ -1102,5 +1102,673 @@
   "https://cdn.htmlgames.com/BlackJackChain/index.html": {
     "source": "Connect cards on the table to a sum of 21. An Ace is 1 or 11 points.",
     "vi": "Nối các lá bài trên bàn sao cho tổng bằng 21; quân A tính 1 hoặc 11 điểm."
+  },
+  "https://play.gamepix.com/the-floor-is-lying/embed?sid=NNO65": {
+    "source": "del gioco completa",
+    "vi": "Nhà cung cấp chưa có mô tả chi tiết cho trò chơi này."
+  },
+  "https://play.gamepix.com/super-billy-boy/embed?sid=NNO65": {
+    "source": "Embark on a thrilling journey with Super Billy Boy as you navigate a pixelated world filled with traps and alien foes. Rescue your friend by mastering platformer challenges that demand precision and clever strategies. Dive into this nostalgic adventure where each level brings new excitement and unexpected twists.",
+    "vi": "Giúp Billy vượt bẫy và người ngoài hành tinh trong thế giới pixel để giải cứu bạn mình."
+  },
+  "https://play.gamepix.com/super-oliver-world/embed?sid=NNO65": {
+    "source": "Guide Oliver through perilous realms filled with traps and foes in Super Oliver World. Smash blocks for surprises, collect coins, and uncover hidden power-ups to outsmart enemies. With retro pixel graphics and strategic gameplay, it's an exhilarating journey for arcade enthusiasts seeking thrilling action and unexpected challenges.",
+    "vi": "Dẫn Oliver vượt bẫy và kẻ địch, phá khối để tìm vật phẩm và thu thập xu."
+  },
+  "https://play.gamepix.com/mice-hunt/embed?sid=NNO65": {
+    "source": "Dive into the exhilarating world of Mice Hunt, where you play as a swift owl in a frantic race against a pursuing dragon. Capture mice to extend your lives and aim for a high score, collecting tantalizing potion power-ups for an edge in this relentless, heart-pounding chase.",
+    "vi": "Điều khiển cú bắt chuột để tăng mạng, thu thập thuốc hỗ trợ và chạy thoát con rồng đang đuổi theo."
+  },
+  "https://play.gamepix.com/baby-chicco-adventures/embed?sid=NNO65": {
+    "source": "Guide Baby Chicco, the brave penguin, through enchanting pixel worlds as you dodge foes and collect treasures. With retro charm and Mario-style platforming, each level offers new thrills and tricky challenges. Leap, dash, and uncover secret wonders in this captivating icy adventure.",
+    "vi": "Giúp chim cánh cụt Chicco nhảy qua thế giới pixel, tránh kẻ địch và thu thập kho báu."
+  },
+  "https://play.gamepix.com/super-steve-world/embed?sid=NNO65": {
+    "source": "Embark on an adventurous journey as Steve, battling foes by jumping on their heads. Race against time, collecting coins and uncovering secret areas for extra lives. Enjoy the thrill of familiar platforming mechanics with a twist, as you navigate vibrant levels filled with excitement and hidden wonders.",
+    "vi": "Cùng Steve nhảy lên đầu kẻ địch, thu thập xu và tìm khu vực bí mật trước khi hết giờ."
+  },
+  "https://play.gamepix.com/ringo-starfish/embed?sid=NNO65": {
+    "source": "Embark on an underwater quest with Ringo Starfish, discovering hidden treasures on a mystical island. Master platform dynamics, wield impressive firepower, and navigate treacherous traps. Use strategic checkpoints and harness Ringo's extraordinary abilities to overcome foes and collect shimmering crystals in this action-packed, retro arcade adventure.",
+    "vi": "Cùng sao biển Ringo khám phá đảo, tránh bẫy, chiến đấu và thu thập pha lê."
+  },
+  "https://play.gamepix.com/the-black-and-white/embed?sid=NNO65": {
+    "source": "Immerse yourself in The Black And White, where two unlikely heroes use their unique abilities to solve mind-bending puzzles. Navigate through a captivating, portal-filled world, unraveling mysteries with strategic thinking and teamwork. Immerse in stunning visuals as you help them find their way home.",
+    "vi": "Phối hợp sức mạnh của hai nhân vật để giải câu đố, đi qua các cổng và tìm đường về nhà."
+  },
+  "https://play.gamepix.com/super-onion-boy/embed?sid=NNO65": {
+    "source": "Embark on a thrilling quest in Super Onion Boy, a nostalgic platformer where you leap, coin-collect, and battle menacing foes to rescue your beloved. With 15 dynamic levels, intuitive controls, and charming retro appeal, honing your skills for a high score offers endless gameplay excitement.",
+    "vi": "Nhảy, thu thập xu và chiến đấu qua 15 màn để giải cứu người thương trong trò chơi phong cách cổ điển."
+  },
+  "https://play.gamepix.com/super-willie-world/embed?sid=NNO65": {
+    "source": "Guide Willie the mouse through a whimsical platforming adventure back to his steamboat. Traverse slow-paced, peril-filled levels, collecting coins and strategically jumping on enemies. With only one life per level, deliberate movement and precise timing ensure success. Help Willie rediscover his riverbound joy, one careful step at a time.",
+    "vi": "Giúp chuột Willie trở về thuyền, thu thập xu và nhảy lên kẻ địch; mỗi màn chỉ có một mạng."
+  },
+  "https://play.gamepix.com/super-onion-boy-2/embed?sid=NNO65": {
+    "source": "Embark on a thrilling adventure with Super Onion Boy 2, where vibrant levels and retro charm await. Transform with superpowers, uncover hidden treasures, and outsmart enemies in a quest to rescue your friend from a powerful beast. Face formidable bosses and explore secret paths for an exhilarating experience.",
+    "vi": "Dùng siêu năng lực, khám phá kho báu và chiến đấu với trùm để cứu bạn khỏi quái vật."
+  },
+  "https://play.gamepix.com/snail-odyssey-hardest-game/embed?sid=NNO65": {
+    "source": "Guide a brave snail through a vibrant, trap-filled world in Snail Odyssey. Outsmart a clever AI, dodge ingenious obstacles, and master clever strategies in this thrilling puzzle adventure. Each level demands sharp timing and wits. Can you complete this exhilarating journey and conquer its challenges?",
+    "vi": "Dẫn chú ốc sên vượt bẫy và câu đố, tính toán thời điểm để qua từng màn."
+  },
+  "https://play.gamepix.com/super-droid-adventure/embed?sid=NNO65": {
+    "source": "Embark on a thrilling journey with Super Droid Adventure! Navigate treacherous traps and battle fierce enemies as a courageous robot. Unleash firepower, unlock surprises by breaking blocks, and collect power-ups and coins. Strategize your moves to conquer the ultimate boss and reclaim your castle.",
+    "vi": "Điều khiển robot vượt bẫy, bắn kẻ địch, phá khối và thu thập vật phẩm để đánh bại trùm, giành lại lâu đài."
+  },
+  "https://play.gamepix.com/sprunki-ice-mod-aqua/embed?sid=NNO65": {
+    "source": "Guide Aqua through melting ice blocks in this whimsical platformer. Solve puzzles as you race to your frozen treat, mastering each level before the path melts away. Can you conquer all 20 challenges and help Aqua satisfy their ice cream craving?",
+    "vi": "Giúp Aqua giải câu đố và vượt 20 màn băng đang tan để đến chỗ cây kem."
+  },
+  "https://play.gamepix.com/baboe-gun-game/embed?sid=NNO65": {
+    "source": "del gioco completa",
+    "vi": "Nhà cung cấp chưa có mô tả chi tiết cho trò chơi này."
+  },
+  "https://play.gamepix.com/red-ball-rolling-2/embed?sid=NNO65": {
+    "source": "Embark on an exciting journey with Red Ball Rolling 2, where vibrant worlds and complex obstacles test your skills. Use strategic jumps and master new abilities alongside your companion to uncover hidden secrets. Every level presents dynamic challenges that require clever tactics and precise maneuvers. Enjoy the adventure!",
+    "vi": "Nhảy qua chướng ngại vật, dùng kỹ năng mới cùng người bạn đồng hành để khám phá bí mật."
+  },
+  "https://play.gamepix.com/kofi-adventure/embed?sid=NNO65": {
+    "source": "Embark on a captivating platform adventure with Kofi, as you traverse enchanted forests and mysterious caves. Face magical creatures and unravel Dreamland's secrets using clever strategies and timing. With vibrant landscapes and challenging puzzles, each choice leads you to a new ending in this heartwarming quest. ",
+    "vi": "Cùng Kofi khám phá rừng và hang động, đối mặt sinh vật phép thuật và giải bí ẩn Dreamland với nhiều kết thúc."
+  },
+  "https://play.gamepix.com/traigon/embed?sid=NNO65": {
+    "source": "In Traigon's nostalgic pixelated universe, engage in adrenaline-pumping platforming as you skillfully navigate challenging terrains. Master precise jumps to dodge deadly obstacles and conquer progressively tough levels. This intense journey rewards strategic finesse and patience, promising an exhilarating gaming adventure. Will you become a Traigon master?",
+    "vi": "Nhảy chính xác qua các địa hình pixel và tránh chướng ngại vật nguy hiểm trong những màn ngày càng khó."
+  },
+  "https://play.gamepix.com/noob-s-great-escape/embed?sid=NNO65": {
+    "source": "Embark on Noob's wild escape adventure through 100 cleverly designed levels. Sharpen your wits and reflexes to guide him to freedom, navigating tricky puzzles and unexpected twists. Can you outsmart the challenges and lead Noob to victory?",
+    "vi": "Giúp Noob giải câu đố và vượt bẫy qua 100 màn để tìm đường thoát."
+  },
+  "https://play.gamepix.com/purrrification/embed?sid=NNO65": {
+    "source": "Dive into \"Purrrification,\" a haunting retro venture filled with eerie glitches and mysterious creatures. Unravel its unsettling narrative as you navigate through chilling surprises. Can you endure the unsettling atmosphere and overcome the challenges of this enigmatic '80s creation? Prepare for a spine-tingling experience.",
+    "vi": "Khám phá cuộc phiêu lưu kinh dị phong cách cổ điển với những lỗi hình ảnh kỳ lạ và sinh vật bí ẩn."
+  },
+  "https://play.gamepix.com/blue-chameleon/embed?sid=NNO65": {
+    "source": "Dodge one-eyed monsters and gather gold coins in Blue Chameleon. Strategically collect hearts to boost health as you navigate thrilling stages. How long can you survive and thrive in this colorful world of daring challenges?",
+    "vi": "Tránh quái vật một mắt, thu thập xu vàng và trái tim để tăng sức khỏe."
+  },
+  "https://play.gamepix.com/frog-adventure/embed?sid=NNO65": {
+    "source": "Ninja Frog Adventure invites you to hop through vibrant, pixelated worlds as a nimble frog on a mission. Master agile jumps, collect fruits, and outsmart enemies across creatively designed levels. With each stage offering new challenges, this journey tests your reflexes and strategic moves for ultimate fun.",
+    "vi": "Dẫn chú ếch ninja nhảy qua thế giới pixel, thu thập trái cây và vượt qua kẻ địch."
+  },
+  "https://play.gamepix.com/memory-lane/embed?sid=NNO65": {
+    "source": "Navigate a world where memory is your greatest ally. In Memory Lane, master the art of recall as you transition from seeing to believing, piecing together invisible paths to advance. Test your wits and timing in this challenging adventure, where each successful leap depends wholly on your mind’s eye.",
+    "vi": "Ghi nhớ và tìm đường qua những lối đi vô hình, căn thời điểm nhảy để tiến lên."
+  },
+  "https://play.gamepix.com/rage-maze-troll-hardest-platformer/embed?sid=NNO65": {
+    "source": "Dive into Rage Maze, where relentless traps and mind-bending puzzles await. Test your skills with impossible jumps as you outsmart troll mechanics designed to frustrate. Unlock characters, conquer 15 brutal levels, and tackle Speedrun Mode for the ultimate platformer challenge. Can you triumph over the chaos?",
+    "vi": "Vượt qua các bẫy và cú nhảy khó, mở khóa nhân vật, chinh phục 15 màn và thử chế độ chạy tốc độ."
+  },
+  "https://play.gamepix.com/funny-shooter-2/embed?sid=NNO65": {
+    "source": "Dive into the zany chaos of Funny Shooter 2, where every battle is a laugh-filled thrill ride. Face off against quirky enemies, upgrade your arsenal with endless customization options, and explore a whimsical world bursting with personality. This action-packed adventure is a hilariously unique gaming experience.",
+    "vi": "Chiến đấu với những kẻ địch kỳ quặc, nâng cấp và tùy chỉnh kho vũ khí trong thế giới vui nhộn."
+  },
+  "https://play.gamepix.com/the-room/embed?sid=NNO65": {
+    "source": "The Room immerses you in intense, nostalgic 2D shooter action as you defend your domain's heart against relentless enemy waves. Precision, strategy, and quick reflexes are key. With intuitive controls and a charming pixel art style, each escalating challenge delivers adrenaline-fueled excitement and addictive gameplay.",
+    "vi": "Bảo vệ căn cứ trước các đợt tấn công trong trò bắn súng 2D phong cách pixel."
+  },
+  "https://play.gamepix.com/fractal-combat-x/embed?sid=NNO65": {
+    "source": "Pilot advanced jets in Fractal Combat X, where speed and strategy define your aerial combat missions on foreign planets. Upgrade your aircraft, master evasive maneuvers, and engage in thrilling battles to unlock new jets and skills in immersive 3D. Can you dominate the skies with precision and power?",
+    "vi": "Lái máy bay chiến đấu trên các hành tinh, nâng cấp và mở khóa máy bay cùng kỹ năng mới."
+  },
+  "https://play.gamepix.com/stickman-assault-prison-strike/embed?sid=NNO65": {
+    "source": "Chaos reigns as you choose your side in Stickman Prison Counter Assault. Engage in fast-paced 3D battles, switching between Swat and Prisoners. With simple controls and automatic weapon upgrades, focus on aiming, firing, and outmaneuvering your foes. Quick respawns and seamless action ensure nonstop excitement.",
+    "vi": "Chọn phe đặc nhiệm hoặc tù nhân, ngắm bắn và chiến đấu trong các trận 3D với vũ khí tự nâng cấp."
+  },
+  "https://play.gamepix.com/green-slaughter/embed?sid=NNO65": {
+    "source": "Enter an apocalyptic world in Green Slaughter, where survival means battling hordes of monstrous creatures. Unravel a conspiracy as a fearless warrior, mastering intricate controls and upgrading your arsenal to challenge increasingly powerful foes. Conquer the creatures, save humanity, and enjoy the relentless action-packed adventure.",
+    "vi": "Chiến đấu với quái vật trong thế giới hậu tận thế, nâng cấp vũ khí và khám phá âm mưu."
+  },
+  "https://play.gamepix.com/star-wing/embed?sid=NNO65": {
+    "source": "Pilot Earth's last hope in Star Wing, a gripping space shooter where you navigate through hostile territories battling relentless alien forces. Upgrade your ship, dodge enemy fire, and unleash powerful attacks. Dive into a cosmic quest, mastering strategies to protect the universe from formidable adversaries.",
+    "vi": "Lái phi thuyền chống quân ngoài hành tinh, né đạn và nâng cấp sức mạnh để bảo vệ Trái Đất."
+  },
+  "https://play.gamepix.com/warfare-1942-online-shooter/embed?sid=NNO65": {
+    "source": "Dive into the chaos of WWII with Warfare 1942 - Online Shooter. Engage in intense, fast-paced battles, balancing strategy and reflexes. Customize your soldier, conquer key locations, and achieve victory across multiple modes. Survive against odds with tactical wit and become a hero on the ever-evolving fronts.",
+    "vi": "Tham gia chiến trường Thế chiến II trực tuyến, tùy chỉnh binh sĩ và chiếm các vị trí quan trọng qua nhiều chế độ."
+  },
+  "https://play.gamepix.com/ace-brawl-battle-3d/embed?sid=NNO65": {
+    "source": "Dive into Ace Brawl Battle 3D, where strategic mastery meets adrenaline. Navigate intricate battlegrounds using intuitive controls, wield advanced weaponry, and outmaneuver foes. Constant motion, wise power-up use, and potent upgrades are vital for supremacy in this exhilarating virtual combat arena.",
+    "vi": "Di chuyển trên chiến trường 3D, dùng vũ khí, vật phẩm và nâng cấp để vượt qua đối thủ."
+  },
+  "https://play.gamepix.com/super-pork/embed?sid=NNO65": {
+    "source": "Embark on a quirky, high-flying adventure in Super Pork, where you control a fearless flying pig to fend off an alien invasion. With its pixellated retro charm, master dodging and strategic shooting across challenging levels. Harness power-ups and surprise your extraterrestrial foes in this whimsical, strategic shooter.",
+    "vi": "Điều khiển chú lợn bay né tránh và bắn người ngoài hành tinh, thu thập vật phẩm hỗ trợ."
+  },
+  "https://play.gamepix.com/tanks-2d/embed?sid=NNO65": {
+    "source": "Dive into intense tank warfare with Tanks 2D Battle with Ratte. Navigate dynamic terrains, execute strategic maneuvers, and optimize tank upgrades to outsmart enemy tanks. Experience adrenaline-pumping combat as you continuously refine your tactics against challenging AI in a thrilling battle setting.",
+    "vi": "Điều khiển và nâng cấp xe tăng, di chuyển chiến thuật để đánh bại các xe tăng đối phương."
+  },
+  "https://play.gamepix.com/stickman-maverick-bad-boys-killer/embed?sid=NNO65": {
+    "source": "Embark on thrilling missions as a stickman soldier armed with powerful weapons and mechas. Test your strategy and reflexes against relentless foes, unlocking new characters and gear as you go. Plan wisely, leverage the terrain, and upgrade your arsenal to dominate each dynamic battlefield.",
+    "vi": "Vào vai lính người que, dùng vũ khí và robot chiến đấu, mở khóa nhân vật và trang bị mới."
+  },
+  "https://play.gamepix.com/skibidi-toilet-vs-camer-man/embed?sid=NNO65": {
+    "source": "Immerse yourself in Skibidi Toilet vs Camer Man, where precision meets strategy in an oddly captivating duel. Navigate through dynamic levels, using clever tactics and swift reflexes to outsmart your quirky adversary. With intuitive controls and eye-catching visuals, apprehend the thrill of each unpredictable encounter.",
+    "vi": "Đấu với đối thủ trong Skibidi Toilet vs Camer Man, vận dụng phản xạ và chiến thuật qua các màn."
+  },
+  "https://play.gamepix.com/reindeer-escape/embed?sid=NNO65": {
+    "source": "Embark on a thrilling escape as a rebellious reindeer in Reindeer Escape. Navigate snowy landscapes, dodge obstacles, and outsmart enemies with your nimble reflexes and strategic planning. Immerse yourself in its charming pixel art world, battling and surviving to earn your freedom.",
+    "vi": "Giúp tuần lộc nổi loạn chạy trốn qua vùng tuyết, tránh chướng ngại vật và đối phó kẻ địch."
+  },
+  "https://play.gamepix.com/delta-force-airborne/embed?sid=NNO65": {
+    "source": "Experience intense warfare with stunning visuals and sound that pull you into the heart of battle. Strategize and engage in thrilling team play across diverse maps. Coordinate with teammates, navigate obstacles, and use clever tactics to secure victory. Every choice you make shapes the outcome.",
+    "vi": "Phối hợp đồng đội và vận dụng chiến thuật trong các trận chiến trên nhiều bản đồ."
+  },
+  "https://play.gamepix.com/air-force-commando-online-game/embed?sid=NNO65": {
+    "source": "Experience the thrill of high-octane dogfights in 1945, piloting powerful warplanes. Outsmart rivals with tactical maneuvers, precision attacks, and sharp reflexes. Face intense aerial battles where survival hinges on skill and strategy, challenging your limits in the quest for dominance. Will you be the ace of the skies?",
+    "vi": "Lái máy bay chiến đấu năm 1945, cơ động và ngắm bắn chính xác trong các trận không chiến."
+  },
+  "https://play.gamepix.com/battalion-commander-1917/embed?sid=NNO65": {
+    "source": "Lead your troops through the chaos of WWI in Battalion Commander 1917, where cartoonish bullet-hell action meets strategic gameplay. Rescue allies, upgrade your arsenal, and break through enemy lines in an ever-evolving battlefield where survival depends on quick reflexes and tactical precision.",
+    "vi": "Chỉ huy quân đội Thế chiến I, giải cứu đồng đội và nâng cấp vũ khí để vượt phòng tuyến đối phương."
+  },
+  "https://play.gamepix.com/agent-j-1/embed?sid=NNO65": {
+    "source": "Dive into Agent J's gripping action as an elite agent. Engage in heart-pounding battles, leveraging agility and cunning to outwit fierce enemies. Choose your arsenal wisely, navigate perilous environments, and uphold justice in a world of danger. Every encounter promises suspense and a test of your strategic prowess.",
+    "vi": "Vào vai đặc vụ J, chọn vũ khí và vượt qua các trận chiến trong môi trường nguy hiểm."
+  },
+  "https://play.gamepix.com/hero-city/embed?sid=NNO65": {
+    "source": "Hero City plunges you into an electrifying battle to save a metropolis from alien and demon invaders. Sharpen your reflexes with dynamic shooting and swift movement in beautifully rendered environments. Each escalating wave tests your strategy and precision—can you become the city's ultimate hero?",
+    "vi": "Bắn và di chuyển để bảo vệ thành phố trước những đợt tấn công của người ngoài hành tinh và quỷ."
+  },
+  "https://play.gamepix.com/air-wars/embed?sid=NNO65": {
+    "source": "Navigate the skies in Air Wars, a thrilling Second World War dogfight experience. Master precision piloting to outmaneuver foes, while automatically firing guns intensify the action. Collect fuel and ammo to keep your flight alive, as your skills and reflexes are all that stand between you and defeat.",
+    "vi": "Lái máy bay trong không chiến Thế chiến II, thu thập nhiên liệu và đạn trong khi súng tự động bắn."
+  },
+  "https://play.gamepix.com/target-gun-game-fps-shooting/embed?sid=NNO65": {
+    "source": "Sharpen your aiming skills in this immersive 3D first-person shooter. Focus on precision and strategy as you eliminate targets and aim for high scores. With a variety of challenges and guns to unlock, each shot counts in this addictive, accurate gun range experience. Make every bullet matter!",
+    "vi": "Luyện ngắm bắn các mục tiêu trong trường bắn 3D, mở khóa súng và cố gắng đạt điểm cao."
+  },
+  "https://play.gamepix.com/starship-troopers/embed?sid=NNO65": {
+    "source": "Step into the boots of a fearless trooper battling hostile forces on a lunar base. Armed with a diverse arsenal, including flamethrowers and rocket launchers, you'll navigate intense combat scenarios. Stay alert, manage your health strategically, and gather vital supplies to ensure your survival in this gripping adventure.",
+    "vi": "Chiến đấu tại căn cứ trên Mặt Trăng, sử dụng súng phun lửa và tên lửa, thu thập tiếp tế và giữ sức khỏe."
+  },
+  "https://play.gamepix.com/stellar-guardian/embed?sid=NNO65": {
+    "source": "Become the ultimate cosmic warrior in Stellar Guardian. Blast through hordes of enemies, conquer massive bosses, and upgrade your ship with powerful abilities. Experience unrivaled excitement with sleek controls, stunning visuals, and intense modes that challenge your strategic prowess in a relentless fight to save the universe.",
+    "vi": "Lái và nâng cấp phi thuyền, đánh bại đàn kẻ địch và những trùm khổng lồ để bảo vệ vũ trụ."
+  },
+  "https://play.gamepix.com/battalion-commander/embed?sid=NNO65": {
+    "source": "Lead your squad through relentless enemy territory in Battalion Commander. Use strategy and teamwork to free trapped allies, unleashing powerful abilities to turn the tide. Stay sharp with upgrades and power-ups for survival in this thrilling, fast-paced shooter adventure. Can you withstand the onslaught?",
+    "vi": "Chỉ huy đội quân vượt lãnh thổ đối phương, giải cứu đồng đội và dùng nâng cấp để sống sót."
+  },
+  "https://play.gamepix.com/train-artillery-adventure/embed?sid=NNO65": {
+    "source": "Command a powerful artillery train in a thrilling battle against relentless zombie hordes. Strategically merge weapons, utilize diverse guns, and collect resources to customize your train and enhance firepower. Test your reflexes and tactical skills across intense levels as you obliterate enemies with devastating precision.",
+    "vi": "Điều khiển tàu pháo chống zombie, ghép vũ khí và thu thập tài nguyên để tùy chỉnh, tăng hỏa lực."
+  },
+  "https://play.gamepix.com/battalion-commander-2/embed?sid=NNO65": {
+    "source": "Lead your squad through relentless enemy lines in Battalion Commander 2. Command a lone soldier in this gripping 2D top-down shooter, freeing captured comrades and collecting upgrades. Navigate the snowy battlefield, unleash constant fire, and dodge incoming bullets. Every strategic decision counts in this intense arcade adventure.",
+    "vi": "Dẫn binh sĩ vượt chiến trường tuyết, giải cứu đồng đội, thu thập nâng cấp và né đạn."
+  },
+  "https://play.gamepix.com/sniper-king-2d-the-dark-city/embed?sid=NNO65": {
+    "source": "Step into the shadows of Sniper King 2D: The Dark City. Immerse yourself in strategic sniping missions where every shot counts. Scan, aim, and execute your targets while conserving ammo, all from a first-person perspective. Precision and patience are your allies in this tense, thrilling game of stealth.",
+    "vi": "Quan sát, ngắm bắn mục tiêu và tiết kiệm đạn trong các nhiệm vụ bắn tỉa bí mật."
+  },
+  "https://play.gamepix.com/pew-pew-dose/embed?sid=NNO65": {
+    "source": "Unleash your creativity in a vibrant post-apocalyptic world, crafting outrageous weapons to obliterate waves of adorable yet dangerous zombie foes. Transform simple firearms into monstrous contraptions with limitless possibilities, ensuring your survival through chaotic 3D arcade action. Can your imagination outgun the zombie menace?",
+    "vi": "Chế tạo và cải tiến vũ khí để chống lại những đợt zombie trong thế giới hậu tận thế 3D."
+  },
+  "https://play.gamepix.com/cowboy-x/embed?sid=NNO65": {
+    "source": "Saddle up as a fearless cowboy battling vicious bandits across dusty towns and wild canyons. Engage in adrenaline-pumping shootouts, testing your reflexes to determine the West's fate. Will you forge your legacy as a mere hero or an enduring legend? The frontier awaits your mark.",
+    "vi": "Vào vai cao bồi đấu súng với bọn cướp tại những thị trấn và hẻm núi miền Tây."
+  },
+  "https://play.gamepix.com/gun-up-weapon-shooter/embed?sid=NNO65": {
+    "source": "Experience pulse-pounding parkour action in Gun Up Weapon Shooter. Navigate treacherous courses with an arsenal of upgradable guns, collecting rewards to boost firepower and earnings. Outsmart deadly moving knives and master the art of precision timing to conquer increasingly challenging levels and shatter distance records.",
+    "vi": "Vượt đường chạy nguy hiểm với súng có thể nâng cấp, thu thập thưởng và tránh lưỡi dao di chuyển."
+  },
+  "https://play.gamepix.com/last-of-the-noobs-zombie-attack/embed?sid=NNO65": {
+    "source": "Survive the undead chaos in \"Last of the Noobs: Zombie Attack.\" Journey through a zombie-infested world, battling through missions to obtain crucial virus samples. Master dodge-and-attack tactics, wield unique weapons, and rise in the leaderboards as you strive for a cure. Can you outsmart the relentless horde?",
+    "vi": "Chiến đấu với zombie, hoàn thành nhiệm vụ lấy mẫu virus và dùng chiến thuật né tránh để tìm thuốc chữa."
+  },
+  "https://play.gamepix.com/mr-bullet-stealth-ninja-killstreak/embed?sid=NNO65": {
+    "source": "Step into Mr. Bullet's shoes as you blend stealth and strategy to outmaneuver Balloon Villains. Equipped with a vast arsenal, navigate perilous missions, choosing between silent takedowns or explosive chaos. Master the art of surprise and cunning to dismantle threats and restore peace in this thrilling adventure.",
+    "vi": "Vào vai Mr Bullet, chọn cách hành động bí mật hoặc dùng vũ khí để đối phó các nhân vật phản diện."
+  },
+  "https://play.gamepix.com/liar-s-bar/embed?sid=NNO65": {
+    "source": "Dive into Liar’s Bar, where strategy and wit reign supreme. Engage in tense revolver or dog duels, where every bluff and trick counts. Outsmart opponents in this high-stakes mind game, collecting gold while playing on the edge. Prove you’re the best when liars face off!",
+    "vi": "Đấu trí bằng những cú lừa trong các màn đấu súng hoặc đấu với chó và thu thập vàng."
+  },
+  "https://play.gamepix.com/last-squad-3d/embed?sid=NNO65": {
+    "source": "Join the elite Last Squad 3D in a high-octane battle against relentless enemies. Navigate dynamic terrains, upgrade your arsenal, and strategize to outsmart foes. With fast-paced action and immersive 3D graphics, every mission tests your reflexes and tactical skills. Can you lead your squad to victory?",
+    "vi": "Chỉ huy đội quân 3D, nâng cấp vũ khí và chiến đấu với kẻ địch qua các địa hình."
+  },
+  "https://play.gamepix.com/skibidi-fps/embed?sid=NNO65": {
+    "source": "Get ready for a nostalgic blast in Skibidi Retro FPS! Battle through pixelated landscapes with engaging mechanics, dynamic enemies, and challenging bosses. Elevate your retro gaming experience with strategic moves and epic battles, providing a fresh twist on classic first-person shooters. Can you master the Skibidi challenge?",
+    "vi": "Bắn súng góc nhìn thứ nhất phong cách pixel, đối đầu kẻ địch và các trùm Skibidi."
+  },
+  "https://play.gamepix.com/space-mission-1/embed?sid=NNO65": {
+    "source": "Embark on a cosmic adventure in Space Mission I, defending Earth from alien invaders. Engage in intense battles, make strategic choices, and explore the universe's mysteries. Unravel the alien's secrets while piloting your powerful spaceship to save humanity. Will you uncover the truth before it's too late?",
+    "vi": "Lái phi thuyền bảo vệ Trái Đất và khám phá bí mật của người ngoài hành tinh."
+  },
+  "https://play.gamepix.com/golf-hunting-3d/embed?sid=NNO65": {
+    "source": "Take aim on the golf course with Golf Hunting 3D! Experience an exhilarating twist on traditional shooting games as you track ducks with precision FPS controls. Strategize every shot for a perfect score, mastering the art of timing and anticipation for thrilling hunting adventures.",
+    "vi": "Ngắm và săn vịt trên sân golf bằng điều khiển góc nhìn thứ nhất, tính toán từng phát bắn."
+  },
+  "https://play.gamepix.com/zombie-fortress/embed?sid=NNO65": {
+    "source": "Defend your stronghold in a thrilling zombie apocalypse as waves of undead relentlessly attack. Master tactical weapon deployment and use powerful upgrades to outsmart diverse zombie types. Experience the excitement of survival as you strategize, adapt, and conquer in nonstop action-packed battles.",
+    "vi": "Bảo vệ pháo đài trước các đợt zombie, chọn vũ khí và nâng cấp phù hợp với từng loại kẻ địch."
+  },
+  "https://play.gamepix.com/air-space-shooter/embed?sid=NNO65": {
+    "source": "Embark on thrilling interstellar warfare in Air Space Shooter! Maneuver your spacecraft through relentless alien waves and epic bosses. Upgrade firepower, unlock new abilities, and gather resources to survive in stunning cosmic battles. With fast-paced action and intuitive controls, it's a must-play for all space adventure enthusiasts.",
+    "vi": "Lái phi thuyền chống đàn người ngoài hành tinh và trùm, nâng cấp hỏa lực và thu thập tài nguyên."
+  },
+  "https://play.gamepix.com/sprunki-shooter-2025/embed?sid=NNO65": {
+    "source": "Embark on a thrilling journey in Sprunki Shooter 2025, where quick reflexes and smart strategy conquer vibrant levels filled with adversaries and hidden gems. Navigate unpredictable enemy encounters as you shoot, collect diamonds, and unlock exit doors to progress through this electrifying, fast-paced adventure.",
+    "vi": "Bắn kẻ địch, thu thập kim cương và mở cửa thoát để vượt qua các màn Sprunki."
+  },
+  "https://play.gamepix.com/cowboy-showdown/embed?sid=NNO65": {
+    "source": "Sharpen your aim and ready your revolver in Cowboy Showdown, where the Wild West turns into an unforgiving battleground. Battle relentless bandits with quick reflexes and cunning strategy. Face increasingly tough foes, using cover and precision for every shot. Can you reclaim order in this relentless frontier?",
+    "vi": "Dùng súng lục, tận dụng chỗ nấp và phản xạ nhanh để chiến đấu với bọn cướp miền Tây."
+  },
+  "https://play.gamepix.com/air-attack/embed?sid=NNO65": {
+    "source": "Dive into Air Attack, where every moment is a thrilling test of skill. Command a high-speed aircraft through relentless waves of foes, dodging enemy fire and unleashing destruction. Each level brings unique challenges and tougher opponents, pushing your piloting prowess to the limit in this action-packed aerial adventure.",
+    "vi": "Lái máy bay tốc độ cao, né đạn và chống lại các đợt tấn công trên không."
+  },
+  "https://play.gamepix.com/skibidi-toilet-battlefield/embed?sid=NNO65": {
+    "source": "Dive into the chaos of Skibidi Toilet Battlefield, where relentless waves of enemies test your fast reflexes. As the quirky Skibidi Toilet, you'll unleash unlimited ammo to obliterate foes in a frenetic, addictive shooter that blends humor and survival in escalatingly challenging battles. The laughter never stops!",
+    "vi": "Vào vai Skibidi Toilet và dùng đạn không giới hạn chống lại các đợt kẻ địch."
+  },
+  "https://play.gamepix.com/vortex-9-online-shooter/embed?sid=NNO65": {
+    "source": "Dive into Vortex 9, where stylish heroes wield insane weapons in explosive battles across vivid maps. Choose from unique characters and unleash chaos in thrilling modes like Team Battle and Deathmatch. With ever-expanding challenges, the action never stops. Get ready to dominate the arena!",
+    "vi": "Chọn nhân vật và vũ khí độc đáo để chiến đấu trực tuyến trong chế độ đồng đội hoặc đấu tự do."
+  },
+  "https://play.gamepix.com/air-war-action-shooting-game/embed?sid=NNO65": {
+    "source": "Gear up for a thrilling aerial battle in Air War. Navigate hostile skies with precise maneuvers, dodge relentless enemy fire, and unleash explosive firepower. Master survival tactics and strategic decision-making to conquer the high-stakes combat and emerge victorious. Every moment is a pulse-pounding test of skill and resilience.",
+    "vi": "Lái máy bay qua bầu trời thù địch, né đạn và phản công để sống sót trong không chiến."
+  },
+  "https://play.gamepix.com/billiards-on-ice/embed?sid=NNO65": {
+    "source": "del gioco completa",
+    "vi": "Nhà cung cấp chưa có mô tả chi tiết cho trò chơi này."
+  },
+  "https://play.gamepix.com/penalty-kick-wiz/embed?sid=NNO65": {
+    "source": "Step into the adrenaline-filled duel of Penalty Kick Wiz, where every shot and save is a crucial dance of precision and anticipation. Master the art of split-second decisions, outwit your opponent, and seize victory through strategic plays that test both your mental and physical reflexes.",
+    "vi": "Sút và cản phá phạt đền, căn thời điểm và chọn hướng để vượt qua đối thủ."
+  },
+  "https://play.gamepix.com/ultimate-flying-car/embed?sid=NNO65": {
+    "source": "Race at breakneck speeds and soar through the skies in Ultimate Flying Car. Merge reality with fantasy as you navigate urban landscapes in sleek, aerodynamic vehicles. Challenge friends in thrilling multiplayer races, and explore expansive environments in style with daring stunts and strategic use of power boosts.",
+    "vi": "Lái xe bay qua thành phố, thực hiện pha mạo hiểm và đua nhiều người cùng bạn bè."
+  },
+  "https://play.gamepix.com/basketball-stars/embed?sid=NNO65": {
+    "source": "Experience the thrill of comical, fast-paced basketball action in Basketball Stars. Duel as iconic NBA players in competitive one-on-one or two-on-two matches. Share the keyboard with a friend for intense local play or challenge AI opponents. Master keyboard controls to shoot, steal, and slam dunk your way to victory!",
+    "vi": "Thi đấu bóng rổ một chọi một hoặc hai chọi hai với các ngôi sao NBA, chơi cùng bạn hoặc với máy."
+  },
+  "https://play.gamepix.com/goal-skibidi-goal/embed?sid=NNO65": {
+    "source": "Dive into the zany world of Goal Skibidi Goal, where frenetic physics-based soccer controls keep you on edge. Navigate using nimble head motions, leveraging clever jumps, ducks, and slides. Master power-ups to outwit opponents in dynamic duels filled with unpredictability and exhilarating momentum.",
+    "vi": "Đấu bóng đá Skibidi bằng những cú nhảy, cúi và trượt, sử dụng vật phẩm để vượt đối thủ."
+  },
+  "https://play.gamepix.com/ragdoll-mega-dunk/embed?sid=NNO65": {
+    "source": "Unleash your creativity in Ragdoll Mega Dunk by guiding quirky characters through imaginative obstacle courses in pursuit of the perfect dunk. Master the physics and timing to send your ragdoll soaring, balancing on trampolines and avoiding barriers in this hilariously unpredictable 3D basketball experience.",
+    "vi": "Điều khiển nhân vật ragdoll vượt chướng ngại vật và nhún trên bạt để thực hiện cú úp rổ."
+  },
+  "https://play.gamepix.com/foot-chinko-world-cup/embed?sid=NNO65": {
+    "source": "Experience the thrill of Foot Chinko World Cup, a vibrant fusion of football and pachinko. Navigate a chaotic 2D arena where luck and skill intertwine. Kick, bounce, and strategize to outscore opponents while embracing unpredictable ball physics and quirky power-ups. Conquer leagues in this captivating arcade delight!",
+    "vi": "Kết hợp bóng đá với pachinko: sút bóng qua sân 2D đầy vật cản và cố gắng ghi nhiều bàn hơn đối thủ."
+  },
+  "https://play.gamepix.com/swipy-basketball/embed?sid=NNO65": {
+    "source": " Swipe to score in Swipy Basketball, where precision and timing are your best teammates. Master the art of trajectory as moving hoops test your skill and reflexes. Each basket fuels your high-score journey, making every play both thrilling and addictive. Can you conquer the shifting challenge?",
+    "vi": "Vuốt ném bóng vào những chiếc rổ di chuyển, căn quỹ đạo và thời gian để đạt điểm cao."
+  },
+  "https://play.gamepix.com/football-masters/embed?sid=NNO65": {
+    "source": "\"Football Masters\" blends fast-paced, 2D soccer action and comedic cartoon characters for quick matches. Battle against friends or AI with unique supershots. With simple controls and no need for deep football knowledge, enjoy lighthearted duels in bite-sized bursts on PC or mobile.",
+    "vi": "Đấu bóng đá 2D với bạn bè hoặc máy, sử dụng những cú sút đặc biệt của các nhân vật hoạt hình."
+  },
+  "https://play.gamepix.com/flip-trickster-parkour-simulator/embed?sid=NNO65": {
+    "source": "Flip Trickster - Parkour Simulator lets you defy gravity with exhilarating flips and stunts. Navigate urban landscapes using intuitive controls, leveraging realistic physics for an enthralling adventure. Master timing to execute perfect landings and progress through increasingly challenging levels, showcasing your parkour talent in style.",
+    "vi": "Thực hiện các cú nhào lộn parkour trong thành phố, căn thời gian để tiếp đất an toàn."
+  },
+  "https://play.gamepix.com/fish-rain/embed?sid=NNO65": {
+    "source": "Experience the captivating world of angling in Fish Rain, where realism meets strategy in breathtaking global locations. Hone your skills through patient observation, strategic bait selection, and adapting tactics to each unique fish, ensuring every catch thrills and challenges your mastery of this immersive fishing adventure.",
+    "vi": "Câu cá ở nhiều địa điểm trên thế giới, chọn chiến thuật và kiên nhẫn chờ cá cắn câu."
+  },
+  "https://play.gamepix.com/foot-chinko/embed?sid=NNO65": {
+    "source": "Score big with Foot Chinko’s lively 2D graphics and thrilling soccer action. Navigate through over 90 challenging levels, battling quirky opponents like the Goalkeeper Duck of Evil. Conquer each match, collect trophies, and prove your skills in this addictive, fun-filled soccer adventure.",
+    "vi": "Sút bóng qua hơn 90 màn, vượt chướng ngại vật và những đối thủ kỳ lạ trong trò bóng đá 2D."
+  },
+  "https://play.gamepix.com/street-ball-jam/embed?sid=NNO65": {
+    "source": "Unleash your inner basketball legend in Street Ball Jam! With simple tap-and-hold mechanics, shoot for high scores and unlock exciting bonuses and crystals. Elevate your skills, dominate the court, and aim for MVP status in this addictive, fast-paced basketball challenge playable on any device. Join the action now!",
+    "vi": "Chạm và giữ để ném bóng rổ đường phố, đạt điểm cao và mở khóa phần thưởng cùng pha lê."
+  },
+  "https://play.gamepix.com/night-city-racing/embed?sid=NNO65": {
+    "source": "Experience nocturnal neon thrills with Night City Racing, where daring drivers navigate gleaming streets at breakneck speeds. Master the art of risk-taking with indestructible cars, unlimited nitro, and clearly marked tracks. Race, challenge, or free drive to elevate your skills and conquer the luminous urban playground.",
+    "vi": "Đua xe qua những con phố neon về đêm, thực hiện các pha mạo hiểm và vượt qua đối thủ."
+  },
+  "https://play.gamepix.com/head-the-ball/embed?sid=NNO65": {
+    "source": "Master your headshot skills in Head the Ball, a fast-paced soccer sensation. Navigate intense matches with precision timing and strategic play. Anticipate opponents' moves, create opportunities for teammates, and deliver game-changing headers. Perfect your defense to dominate the field and ensure victory with every precise strike.",
+    "vi": "Căn thời điểm đánh đầu và dự đoán đối thủ trong những trận bóng đá tốc độ cao."
+  },
+  "https://play.gamepix.com/novice-fisher/embed?sid=NNO65": {
+    "source": "Embark on an angling adventure in Novice Fisherman, where your strategy and skill determine your success. Navigate dangerous waters, reel in impressive catches, and outsmart lurking sharks. With addictive action and thrilling challenges, hone your fishing prowess while upgrading gear to dominate the competition. ",
+    "vi": "Thử sức câu cá, lựa chọn chiến thuật và vượt qua các mối nguy trên mặt nước."
+  },
+  "https://play.gamepix.com/drag-racing-club/embed?sid=NNO65": {
+    "source": "Master the art of NOS and gear shifts as you race to become the ultimate drag champion. Engage in thrilling head-to-head challenges, earn cash, upgrade your ride, and aim for that checkered flag. Feel the adrenaline rush in every second. Can you outpace the competition?",
+    "vi": "Sang số và dùng NOS trong những cuộc đua nước rút, kiếm tiền để nâng cấp xe."
+  },
+  "https://play.gamepix.com/grimace-penalty/embed?sid=NNO65": {
+    "source": "Test your precision and timing in Grimace Penalty, a thrilling soccer challenge. Outsmart the elusive Grimace goalkeeper by strategically placing your shots. Sharpen your reflexes to keep the momentum, as three missed goals spell defeat. Can you handle the suspense and score the winning goal?",
+    "vi": "Sút phạt vượt qua thủ môn Grimace; nếu sút hỏng ba lần bạn sẽ thua."
+  },
+  "https://play.gamepix.com/superbike-hero/embed?sid=NNO65": {
+    "source": "Race through dynamic 3D circuits in Superbike Hero, where thrill and strategy collide. Master international tracks, harness boost chevrons for speed surges, and invest in crucial upgrades. Crush the competition and refine your skills as you speed through iconic locations, all while automatically accelerating your way to victory.",
+    "vi": "Đua mô tô trên các đường đua quốc tế 3D, tận dụng tăng tốc và nâng cấp xe."
+  },
+  "https://play.gamepix.com/basket-champs/embed?sid=NNO65": {
+    "source": "Basket Champs delivers thrilling basketball action where height doesn't matter, just skill and strategy. Choose your team, outscore rivals, and ascend through championships. Accessible on any device, this free simulator ensures endless enjoyment for all aspiring ballers. Are you ready to dominate the court?",
+    "vi": "Chọn đội bóng rổ, ghi điểm trước đối thủ và tiến qua các giải vô địch."
+  },
+  "https://play.gamepix.com/stock-car-hero/embed?sid=NNO65": {
+    "source": "Experience the thrill of speed in Stock Car Hero. Master control on diverse tracks, navigating your way through tight gaps, and using boosters strategically. Collect coins for upgrades, avoid obstacles, and race your way from the back to the front to become the ultimate stock car champion.",
+    "vi": "Đua xe trên nhiều đường đua, tránh chướng ngại vật, thu thập xu và nâng cấp để vươn lên dẫn đầu."
+  },
+  "https://play.gamepix.com/penalty-shooters/embed?sid=NNO65": {
+    "source": "Experience the thrill and tension of penalty shootouts in Penalty Shooters. Switch seamlessly between striker and goalie, mastering precision and quick reflexes. Aim wisely and trick your opponent to secure victory in this fast-paced, one-on-one duel, where every goal counts towards clinching the ultimate cup.",
+    "vi": "Luân phiên làm người sút và thủ môn trong các loạt luân lưu để giành cúp."
+  },
+  "https://play.gamepix.com/boxing-stars/embed?sid=NNO65": {
+    "source": "Step into the ring in Boxing Stars, where you'll climb the ranks from underground battles to legendary championships. Master strategic punches, dodges, and blocks in intense matches. Enjoy gritty graphics and a captivating storyline as you evolve from a novice fighter to a boxing legend through skillful play.",
+    "vi": "Bước lên võ đài, luyện đấm, né và đỡ đòn để tiến từ các trận đấu ngầm đến chức vô địch."
+  },
+  "https://play.gamepix.com/football-crash/embed?sid=NNO65": {
+    "source": "Dive into the adrenaline of Football Crash, where you’ll dodge aggressive opponents with intuitive single-finger swipes. Navigate your player to nail elusive touchdowns, battling increasingly tenacious defenders. With captivating graphics and seamless animations, this pulse-pounding game promises a thrilling gridiron challenge at your fingertips.",
+    "vi": "Vuốt để tránh hậu vệ và đưa cầu thủ bóng bầu dục đến vùng ghi điểm."
+  },
+  "https://html5.gamemonetize.co/uilr6dbzdy4dkuxjuhoyzs2lql3usv73/": {
+    "source": "Kids Hospital Doctor is a very educational doctor game. You have been to the airport with Hippo, you have been to the dentist together and you have made beautiful photo albums together. In this game, you can also be an experienced surgeon with Hippo. There are 3 patients who come to the hospital today. They are the giraffe who has his eyes checked, the little raccoon who is a pollen national, and the little hippo who has a bad stomach. Tap into the game and follow the prompts to treat them with Hippo. Want to know more about this game? Invite your good friends to play this game with you and see who is the best doctor!",
+    "vi": "Cùng bác sĩ Hippo chăm sóc bệnh nhân trong trò chơi bệnh viện dành cho trẻ em."
+  },
+  "https://html5.gamemonetize.co/uzcql239agp0yzgix69friib7rb9qkvf/": {
+    "source": "Kids Fun Birthday Party is an educational game that exercises your imagination. This game has a birthday party theme and you can experience the joy and excitement of preparing a birthday party for someone else in every part of this game. You can experience this game, making a birthday cake, making birthday cards and decorating the party scene. In addition to vivid animation effects and vibrant color schemes, we have also prepared beautiful decorations for you, as well as professional kitchenware. In addition, the characters in the game are all cute and energetic little animals. Check it out if you are interested.",
+    "vi": "Chuẩn bị bữa tiệc sinh nhật và khám phá các hoạt động sáng tạo dành cho trẻ em."
+  },
+  "https://html5.gamemonetize.co/ys39bhiz9abysxtch3b2azbexawupjnf/": {
+    "source": "Kids Cleanup House is a very cute cleaning game. If you are interested in doing housework and want to learn how to do it, then this is the perfect game for you. This game consists of a total of 4 parts. You can clean the house of the puppy, the cats cat carrier, the playground, and the swimming pool. Not only do you get to experience cleaning, but you also get to experience decorating. You can get cool and fashionable decorations by watching reward ads. Then decorate the house with your fashion taste by just clicking on the mouse. Want to know more about this game? Come and play it!",
+    "vi": "Dọn dẹp nhà cửa và sân vườn qua các hoạt động giúp trẻ làm quen với việc nhà."
+  },
+  "https://html5.gamemonetize.co/yt598pxpjwptn3rk1yjvyov85hl0te0q/": {
+    "source": "Welcome to Ocean Kids Back to school. It&rsquo;s back-to-school time for these Kids. Can you help them get ready for their first day of classes? They&rsquo;ll need to pick some cool outfits, new hairstyles, accessories, and school supplies too in this online dress-up and design game for girls. After you&rsquo;re all done, help them to repair their Vespa. Play and have fun!",
+    "vi": "Giúp các bạn nhỏ chọn trang phục và chuẩn bị cho ngày đầu trở lại trường."
+  },
+  "https://html5.gamemonetize.co/x6jve4a7h4x3e672io7j8v2lfc266s4k/": {
+    "source": "Are you ready to put on your apron, tie on your chefs hat, and make some mouthwatering dishes in this restaurant game? Become the ultimate mini chef with Cooking Game for Kids! In the kids cooking dinner game, you can create masterpiece pizzas in your virtual kitchen, including your favorite toppings like cheese, pepperoni, and vegetables. You can also cook delicious apple pies and sandwiches. Want to know more about this game? Come and play it.",
+    "vi": "Vào vai đầu bếp nhí, chuẩn bị các món ăn trong trò chơi nấu ăn nhà hàng."
+  },
+  "https://html5.gamemonetize.co/u9v770bnqsjlzx4kynxdil83zbpgtdhw/": {
+    "source": "Are you interested in becoming a great hand doctor? Embrace the opportunity to wear a stethoscope and exude professionalism with this engaging hand doctor game. It offers a perfect blend of fun and educational experiences. Dont miss out, grab it now! Website Developer",
+    "vi": "Vào vai bác sĩ chăm sóc bàn tay, sử dụng dụng cụ để giúp các bệnh nhân nhỏ."
+  },
+  "https://html5.gamemonetize.co/d6jkc4nr6p6xr1jqw4sk1fvdrxtln5dl/": {
+    "source": "Baby Panda Kids Crafts DIY is a very popular game. Come and make crafts with Baby Panda. You can choose to make cool vehicles out of recycled items, a sophisticated Xylophone, and delicious candy canes out of fruits. This is not an unusual DIY game. This is not an ordinary DIY game. It has smooth and beautiful animations and a lively voice-over. Through this game, you will not only know how to make handicrafts but also experience unprecedented relaxation.",
+    "vi": "Cùng gấu trúc làm đồ thủ công, tạo phương tiện từ vật liệu tái chế và các món đồ khác."
+  },
+  "https://html5.gamemonetize.co/z892ltdezy2ykev9141k0suz58fee4kq/": {
+    "source": "Kids Dentist Games is a cute dentist game. In the game, you play as an experienced dentist. You need to rescue the characters who come to need help. Among them, there are cute cats, beautiful princesses, righteous policemen, and kind old grannies. Pick a person you think needs the most help and start working on his or her teeth.",
+    "vi": "Vào vai nha sĩ, sử dụng dụng cụ để chăm sóc răng cho các nhân vật cần giúp đỡ."
+  },
+  "https://html5.gamemonetize.co/71115wvbv61u42l84aiuvfspkxij9cua/": {
+    "source": "Welcome to Kids Pet Hotel &ndash; the addictive and delightful mobile game that allows you to experience the joy of running your own virtual pet hotel! With engaging gameplay, adorable pets, and a wide range of activities, this game guarantees hours of fun and entertainment for players of all ages.",
+    "vi": "Quản lý khách sạn thú cưng ảo và chăm sóc những vị khách động vật."
+  },
+  "https://html5.gamemonetize.co/39929cs0lk7f6tv0jwg7bib4fghhwjrm/": {
+    "source": "Kids Unicorn Slime is an enchanting and immersive game that allows teenagers to explore the world of slime. With its vibrant graphics and captivating gameplay, this game is sure to keep players hooked for hours.",
+    "vi": "Khám phá trò chơi làm slime kỳ lân với nhiều màu sắc và hoạt động sáng tạo."
+  },
+  "https://html5.gamemonetize.co/t2ah9n8wa9hl99d7wrbpyc86q572nzjo/": {
+    "source": "Looking for an engaging and educational game for your kids? Look no further than Professions for Kids! This online game is designed to entertain and educate children while introducing them to various professions. With its interactive gameplay and captivating visuals, Professions for Kids is a great way for kids to learn about different careers and develop essential skills.",
+    "vi": "Khám phá các nghề nghiệp qua những hoạt động vui chơi và học tập dành cho trẻ em."
+  },
+  "https://html5.gamemonetize.co/ims9luyymdruymgjvgqh9d89cfubc4qo/": {
+    "source": "Indulge in the ultimate frozen delight with Kids Summer Ice Desserts! Immerse yourself in a world of deliciousness and have endless hours of fun with this addictive collection of ice cream-themed games. Enjoy a variety of gameplay modes, vibrant graphics, and fantastic challenges that will keep you entertained.",
+    "vi": "Làm những món tráng miệng lạnh mùa hè trong bộ sưu tập trò chơi nấu ăn."
+  },
+  "https://html5.gamemonetize.co/f780395lcx5bjgo9etd3t1qvsvthf8mc/": {
+    "source": "Babysitter Kids Hair Salon is an online game that you can play on Babygames for free. Enjoy free baby games! Becoming a professional nanny is not easy. Parents really love their children and want a crazy and perfect daycare center where they can find perfect spa, hygienic food, hairdresser and hair salon, baby diaper changing without any allergies or infections, newborn Routine check-ups and lots of clothes and toys for their babies to keep them happy and healthy.",
+    "vi": "Vào vai người chăm trẻ và chăm sóc, làm tóc cho các em nhỏ."
+  },
+  "https://html5.gamemonetize.co/w4fz652t1x5kge5l4xztnw4hq7sbnu1x/": {
+    "source": "Kids Happy Kitchen is a very addictive cooking game. In this game, you are an owner of a tiny but popular restaurant. 3 customers are here to taste your cooking. They want to try your specialty, curry rice, fired potato shreds and fried dumplings. As a sophisticated chef, come and show your skills. Have a good time!",
+    "vi": "Quản lý nhà hàng nhỏ, nấu cơm cà ri, khoai tây và bánh bao chiên cho khách."
+  },
+  "https://html5.gamemonetize.co/b6zj7udqxft24ya61b4tk5liym70cvkh/": {
+    "source": "Experience the joy of a captivating coloring and painting adventure now available online. Excitingly designed for young minds, the Kids Glow Paint Game enables kids to unlock their imaginative prowess using an array of vibrant tools. Engagingly, this game not only empowers children to create stunning visuals but also introduces them to important lessons on numbers, letters, colors, and much more.",
+    "vi": "Tô màu và vẽ những bức tranh phát sáng trong trò chơi sáng tạo dành cho trẻ em."
+  },
+  "https://html5.gamemonetize.co/8udkhmcgb2anq3nb9s5gz1t49tuiw0cp/": {
+    "source": "Real Construction Kids Game is a very popular truck game for boys and girls. In this game, you will not only learn the processes of building a mall from 0 to 1, but also learn the usages of various trucks. Want to know what the mall looks like? Come and invite your friends to play this game!",
+    "vi": "Tìm hiểu quá trình xây trung tâm thương mại và điều khiển các xe công trình."
+  },
+  "https://html5.gamemonetize.co/5rwhe1p18vc19nt318vn2eo4nbf4w8pf/": {
+    "source": "Educational games for kindergarten kids are the most popular way of learning today and our train station game will help them in their preschool education. Learn how to build railroads and how to create beautiful and efficient train stations with platforms and passengers, just like toy trains, but better! Fun and useful train station game with cool rail transport, educational games for kids.",
+    "vi": "Khám phá nhà ga và học cách xây đường ray trong trò chơi tàu hỏa dành cho trẻ mẫu giáo."
+  },
+  "https://html5.gamemonetize.co/e6ledljzpcfmoe94nqim6p80bvhrx3v2/": {
+    "source": "Kids Forest Dentist is a very cute game. Mr. Owl opened a dental clinic. And he treats many animals in the forest every day. Today he is so tired and wants you to help him. As a sophisticated dentist, will you be kind enough to help him? Todays patients are little panda, giraffe and raccoon. You can treat them one by one. Have a good time!",
+    "vi": "Giúp bác sĩ cú chăm sóc răng cho các con vật trong phòng khám ở rừng."
+  },
+  "https://html5.gamemonetize.co/dvfgviss8jkhbd3sqeun0obeq3t23j62/": {
+    "source": "Hippo family are going to travel all over the World. They arrive at the aiport and have no idea about the places to go. Come and help them choose a place to go and aboard the plane. In this game, you can help them get through security, repair and clean planes at the airport, and help them retrieve their checked bags etc. Have a good time!",
+    "vi": "Giúp gia đình hà mã chọn điểm đến, làm thủ tục tại sân bay và lên máy bay."
+  },
+  "https://html5.gamemonetize.co/mzfa4j7mqfimiy0w6x10zqiur1xlp2dm/": {
+    "source": "Educational games for kids are quite entertaining and great for the development of children's skills. Animal Dentist For Kids is a learning game for kids especially designed for 2, 3, 4, 5 and 6 year old boys and girls. Toddlers will love its bright graphics, cute animals, and amusing sounds, while the game mechanics will help toddlers train memory, logical thinking, and concentration.",
+    "vi": "Vào vai nha sĩ, chăm sóc răng cho các con vật trong trò chơi học tập dành cho trẻ em."
+  },
+  "https://html5.gamemonetize.co/seul50rv9kmz3us81en37uzbnuuj5yop/": {
+    "source": "Take care of all the little patients in this great Dentist Office game! Now let yourself be a great dentist and take care of your little patient. Don't be a crazy dentist! Features: - 6 Kids Character! - Great effects! - Totally awesome dentist tools! - All funny sound - Great graphics - It'a a great Kids quite game ;) What are you waiting for? Get started playing Little Dentist For Kids 2 NOW!",
+    "vi": "Chăm sóc răng cho các bệnh nhân nhỏ bằng những dụng cụ của phòng khám nha khoa."
+  },
+  "https://html5.gamemonetize.co/9jwxd60m382q51gk717kkmpiqyxydikv/": {
+    "source": "Are you looking for kids games for your baby? Do you want to help your little girl or boy learn the basics of caring for a sibling? This baby boy and girl baby care game is specially developed for toddlers and their parents. This game contains children's toys, girl and boy groups, and is one of the best kids games online. This game will be your best choice.",
+    "vi": "Chăm sóc em bé và học những bước cơ bản để giúp đỡ em nhỏ trong gia đình."
+  },
+  "https://html5.gamemonetize.co/zsm131co8bq7itnho8xpwdp12qcvn1d6/": {
+    "source": "Kids Happy Kitchen is a very addictive cooking game. In this game, you are an owner of a tiny but popular restaurant. 3 customers are here to taste your cooking. They want to try your specialty, curry rice, fired potato shreds and fried dumplings. As a sophisticated chef, come and show your skills. Have a good time!",
+    "vi": "Điều hành nhà hàng nhỏ và nấu các món ăn cho ba vị khách."
+  },
+  "https://html5.gamemonetize.co/qibs1nuq1l9sp3mbpkrc9eawcun8n3bw/": {
+    "source": "Coloring Games For Kids is a very popular coloring game. If you like coloring games too, gave this game a try! 12 carefully selected amazing pictures are here for you to choose. There is also a blank canvas for you to use your talents. Of course there are cute stickers for you. If you are interested in this game, come and play it. Have a good time!",
+    "vi": "Chọn một trong 12 bức tranh để tô màu, hoặc sáng tạo trên trang giấy trắng với nhãn dán."
+  },
+  "https://html5.gamemonetize.co/k3h51tlfp9i17og18m9xdvw64qu40d8j/": {
+    "source": "Ever wondered how supermarkets work? Don’t hesitate anymore! **Kids Go Shopping Games** is a fun supermarket shopping girl game that gives you an idea of how supermarkets and shopping malls work and offers you an unforgettable virtual grocery shopping experience! From food shopping games and clothes shopping, to cleaning games, recycling and slicing food games, there’s just so many fun and creative activities in our “supermarket games with many levels”",
+    "vi": "Khám phá siêu thị và trải nghiệm mua sắm qua trò chơi dành cho trẻ em."
+  },
+  "https://html5.gamemonetize.co/c5p4bszdjsvoz0ta2joxl020ou6qytv5/": {
+    "source": "The Subway Surfers SpaceStation! - Experience unique architecture and dazzling beaches - Team up with Sofia and unlock her brand new Tango outfit - Take a trip through the colorful streets on the cool Roto board - Search for shiny horse shoes to win the Weekly Hunt prizes",
+    "vi": "Khám phá phố xá và bãi biển cùng Sofia, mở khóa trang phục Tango, ván Roto và tìm móng ngựa nhận thưởng hằng tuần."
+  },
+  "https://html5.gamemonetize.co/ya4wsn7zuy2cct6n3l8pn122yq8mihy8/": {
+    "source": "Experience intense rally racing action in this realistic car driving simulator. Race across rugged hill roads, sharp turns, and challenging terrains while mastering drifting, braking, and precision driving. Tune your suspension, improve lap times, and climb the leaderboard in immersive offline rally races. Enjoy dynamic weather, realistic physics, detailed cars, and exciting driving challenges designed for fans of rally racing and car simulation games.",
+    "vi": "Đua rally qua đường đồi và khúc cua, điều chỉnh hệ thống treo, cải thiện thời gian và tranh hạng trong điều kiện thời tiết thay đổi."
+  },
+  "https://html5.gamemonetize.co/nwnzqmvhozo38btrlmyjsqrc4xiztjah/": {
+    "source": "Are you a pony fan ? Do you like pony races ? This game is made for you !!! This game is absolutely amazing ! Play now ! In this game, you will finally be able to ride your own pony and run in epic and marvellous races. You are going to ride the most cute pony in the world. Your pony is not only cute but also one of the best racing pony in the area. Together you will race amongst fantastic landscapes in the middle of moutains and meadows.",
+    "vi": "Cưỡi ngựa pony đua qua phong cảnh núi non và đồng cỏ."
+  },
+  "https://html5.gamemonetize.co/psaxcnaaudnghwtus0rvv9lsb3gczzxv/": {
+    "source": "Highway Drift Car Racing Game is an action-packed car racing game designed for players who love high-speed driving, realistic car simulation, and extreme drifting challenges. This car racing game delivers an immersive experience with smooth controls, stunning 3D graphics, and thrilling gameplay that keeps you engaged for hours. If you are a fan of car games, racing games, drifting games, or driving simulator games, then this highway racing game is perfect for you. In this exciting car driving simulator, you will take control of powerful sports cars and race across busy highways filled with traffic.",
+    "vi": "Lái xe thể thao tốc độ cao trên đường cao tốc đông đúc và thực hiện các cú drift."
+  },
+  "https://html5.gamemonetize.co/vwlxxpvqaxkoz2zmb8l842w1fo0aoafq/": {
+    "source": "Draw a road is an addictive physics puzzle where you draw the road for a car to reach the finish line. The car cannot pass on its own &mdash; you have to draw bridges, ramps and paths to get it across pits, gaps and obstacles. The car drives exactly where you draw! Each level brings a new challenge: holes, cliffs, boxes and hills. Collect nitro along the way for a speed boost, upgrade your wheels and paint your car any color you like. Dozens of levels with rising difficulty keep things fun and tricky. Simple to start, hard to put down. Perfect for short breaks and great for training spatial thinking.",
+    "vi": "Vẽ cầu, dốc và đường để xe vượt hố và chướng ngại vật; thu thập nitro, nâng cấp bánh và đổi màu xe."
+  },
+  "https://html5.gamemonetize.co/k516anavcz2cqqtuee6aa5gjst8m0vxn/": {
+    "source": "Vehicle Masters is a minimalist arcade parking challenge with over 40 increasingly difficult levels. Maneuver your car through tight spaces, avoid obstacles, and park perfectly in the marked spot. Each level introduces new layouts &mdash; narrow alleys, moving barriers, sharp corners, and crowded lots. What makes it unique? Simple controls with realistic physics: steering plus manual gear shifting (forward and reverse). On desktop you control gears manually with keys; on mobile you only steer &mdash; gears switch automatically for smooth gameplay. With clean visuals and progressive difficulty, this game tests precision and patience. Perfect for quick ses",
+    "vi": "Lái và đỗ xe qua hơn 40 màn trong không gian chật hẹp, tránh vật cản và điều khiển số tiến lùi."
+  },
+  "https://html5.gamemonetize.co/s74g69865ye0ps8z2bvoc4cyu7r5iock/": {
+    "source": "Crazy Moto is a fast-paced motorcycle stunt racing game where physics and balance decide everything. Twist the throttle, fly off ramps and blast through 22 hand-crafted levels packed with loops, explosive barrels, spikes, collapsing platforms and deadly drops. Beat the clock to earn up to 3 stars on every level and chain insane mid-air tricks &mdash; Front Flip, Back Flip, Double Flip and Wheelie &mdash; to rack up a higher score and a faster best time. Spend your stars to unlock and ride powerful new bikes, including the Desert Racer, the Martian and the Firehead, each with its own look and feel.",
+    "vi": "Lái mô tô vượt 22 màn đầy bẫy, thực hiện nhào lộn, kiếm sao và mở khóa xe mới."
+  },
+  "https://html5.gamemonetize.co/a3jgsz6mwp6ygkkc79pga3s4k9st3i43/": {
+    "source": "Monster Truck Offroad Racing Game is a rugged arcade racer where massive trucks tear through dirt, mud, and rocky terrain. Crush obstacles, jump over ravines, and smash through destructible objects as you race to the finish. The game features multiple monster trucks with unique stats &mdash; speed, crush power, and suspension. What makes it unique? Unlike standard racers, you earn points for crushing cars and destroying the environment. Bigger trucks can flatten smaller obstacles, while lighter ones climb steeper hills. With bumpy tracks, hidden shortcuts, and realistic weight physics, every race feels powerful and unpredictable. Perfect for deskto",
+    "vi": "Đua xe tải quái vật qua bùn và đá, phá vật cản, nhảy qua vực và kiếm điểm bằng cách phá hủy."
+  },
+  "https://html5.gamemonetize.co/wc1jkzey2mu15um074zx1mgujcp2nc8l/": {
+    "source": "Stylized Car Racing Game is a fast-paced arcade racer with a unique visual flair &mdash; think bold colors, cel-shaded graphics, and exaggerated speed effects. Zoom through winding tracks, drift around corners, and overtake rivals to reach the finish line first. The game features multiple cars to unlock, each with distinct handling. What makes it unique? The stylized art style combines cartoon aesthetics with smooth racing physics, creating a vibrant world that stands out from realistic racers. With responsive controls, boost pads, and tight cornering, every race feels exhilarating. Perfect for quick play sessions on desktop and mobile browsers. No",
+    "vi": "Đua xe phong cách hoạt hình, drift qua khúc cua, dùng ô tăng tốc và mở khóa xe mới."
+  },
+  "https://html5.gamemonetize.co/op8z87x6dltznob1zzs7yu2n3xqxktlg/": {
+    "source": "Go Kart Racing Game is an exciting and fast-paced racing adventure where players compete in thrilling kart battles across dynamic tracks and challenging environments. Drive powerful go-karts, avoid obstacles, collect rewards, and race against skilled opponents to become the ultimate champion. Enjoy smooth controls, colorful graphics, and action-packed gameplay designed for endless fun and entertainment. Unlock new karts, improve your racing skills, and experience the excitement of high-speed competition anytime, anywhere.",
+    "vi": "Đua xe kart, tránh chướng ngại vật, thu thập thưởng và mở khóa những chiếc kart mới."
+  },
+  "https://html5.gamemonetize.co/8bj8ydqwu9vy28zeoa34bvv3sump5adx/": {
+    "source": "Police Bus Simulation puts you behind the wheel of a heavy-duty police bus on a mission to catch criminals on the run. This fast-paced arcade chaser blends pursuit action with vehicle handling. Drive through city streets in both day and night themed levels, chase down thief cars, and ram them to make an arrest. What makes it unique? Youre not in a small police car &mdash; you control a massive bus that requires smart positioning and timing to trap speeding vehicles. Each level brings faster and more aggressive criminals.",
+    "vi": "Lái xe buýt cảnh sát truy đuổi xe trộm qua thành phố ban ngày và ban đêm, chặn và bắt tội phạm."
+  },
+  "https://html5.gamemonetize.co/ai9lo8rruqqnfxpsvk6fveoe6yzs9bfo/": {
+    "source": "Race shiny sports cars on thrilling 3D tracks full of jumps, stunts, and intense battles. Explore exciting locations with unique challenges, perform daring tricks, upgrade and customize your cars, and test your skills in fast-paced arcade races. Enjoy high-speed action, stunning visuals, and nonstop adrenaline right in your browser.",
+    "vi": "Đua xe thể thao trên đường 3D, thực hiện pha mạo hiểm và nâng cấp, tùy chỉnh xe."
+  },
+  "https://html5.gamemonetize.co/0kjcp1ykzydqcuu76bjasns00mmosx97/": {
+    "source": "Touch Down is a fun hyper-casual puzzle game where you draw a path to guide the ball to its goal. Avoid obstacles, solve tricky levels, and test your timing and precision. Easy to play, hard to master, and perfect for quick gameplay sessions.",
+    "vi": "Vẽ đường đưa bóng đến đích, tránh chướng ngại vật và giải các câu đố."
+  },
+  "https://html5.gamemonetize.co/td7r994z5ls02swod3lm0gk9h2jl2jmi/": {
+    "source": "Dead Paradise: Race Shooter is an apocalyptic car game where you have to shoot your enemies. Drive and shoot your enemies at the same time to finish the level! Your goal is not only to finish the race, but to survive it. Your enemies will come after you in all sorts of vehicles. Finish the level and earn coins to upgrade your car in the garage. There are missile upgrades, armor upgrades, engine upgrades and fuel upgrades to unlock that will increase your damage, health and speed. There are even other awesome looking vehicles that you can buy.",
+    "vi": "Vừa lái xe vừa bắn kẻ địch trong thế giới hậu tận thế, kiếm xu nâng cấp xe và mở khóa phương tiện mới."
+  },
+  "https://play.gamepix.com/turbo-dismounting/embed?sid=NNO65": {
+    "source": "Turbo Dismounting is a thrilling physics-based adventure where players create epic crashes. Propel your stickman through chaotic obstacles, earning rewards to unlock diverse vehicles and challenging levels. Revel in the havoc with unique replays, testing your skills in explosive, adrenaline-fueled gameplay.",
+    "vi": "Tạo các vụ va chạm vật lý với người que, kiếm thưởng và mở khóa xe cùng màn chơi mới."
+  },
+  "https://play.gamepix.com/stickman-mega-boss-battles/embed?sid=NNO65": {
+    "source": "Unleash your inner warrior in Stickman Mega Boss Battles! Face relentless mobs, wield epic swords, and unlock powerful armor. Conquer mega-bosses to rise through thrilling modes, all while aiming for supremacy on the leaderboard. Dive into a world where each battle brings you closer to ultimate glory!",
+    "vi": "Chiến đấu với quái vật và trùm, dùng kiếm, mở khóa áo giáp và tranh hạng."
+  },
+  "https://play.gamepix.com/stickman-that-one-level/embed?sid=NNO65": {
+    "source": "Guide your stickman through a wild maze of mind-bending puzzles and perilous spikes in Stickman That One Level. Test your wits while uncovering paths to the golden key, unlocking the door to freedom. Keep your reflexes sharp and your mind sharper in this addictive puzzle adventure!",
+    "vi": "Dẫn người que qua mê cung và gai nhọn, tìm chìa khóa vàng để mở cửa thoát."
+  },
+  "https://play.gamepix.com/stick-rope-hero/embed?sid=NNO65": {
+    "source": "Unleash your inner hero in Stick Rope Hero, a dynamic sandbox adventure where you swing through a vibrant city like a legendary web-slinger. Battle evildoers, complete daring missions, and collect power-ups. Hone your swinging skills to save the day with style and embody the ultimate urban champion.",
+    "vi": "Đu dây qua thành phố, chiến đấu với kẻ xấu, hoàn thành nhiệm vụ và thu thập vật phẩm hỗ trợ."
+  },
+  "https://play.gamepix.com/stick-man-battle-fighting/embed?sid=NNO65": {
+    "source": "Enter the thrilling world of Stick Man Battle Fighting, where every duel is a strategic test. Customize your hero, master diverse fighting techniques, and face waves of foes in engaging modes. Battle solo, survive intense challenges, or clash with friends in epic multiplayer duels for endless fun.",
+    "vi": "Tùy chỉnh nhân vật, luyện kỹ năng chiến đấu và đấu với máy hoặc bạn bè qua nhiều chế độ."
+  },
+  "https://play.gamepix.com/stick-war-saga/embed?sid=NNO65": {
+    "source": "Lead your stickmen to victory in this action-packed strategy adventure. Balance resource mining and tactical warfare as you build your army, defend your territory, and conquer enemy lands. Can you outsmart your foes and dominate the battlefield? Dive into the Stick War Saga and find out!",
+    "vi": "Khai thác tài nguyên, xây đội quân người que, phòng thủ và chiếm lãnh thổ đối phương."
+  },
+  "https://play.gamepix.com/stickman-city-zombie-shooter/embed?sid=NNO65": {
+    "source": "Navigate a stickman wasteland overrun by zombies in this thrilling apocalyptic adventure. Arm yourself with an array of weapons, operate vehicles, and unleash turret fury as you fight to survive. Each encounter quickens the pulse, making every moment a test of skill and strategy in a world gone wild.",
+    "vi": "Dùng vũ khí, phương tiện và tháp pháo để sống sót trước zombie trong thế giới người que 3D."
+  },
+  "https://play.gamepix.com/element-clash-2d/embed?sid=NNO65": {
+    "source": "del gioco completa",
+    "vi": "Nhà cung cấp chưa có mô tả chi tiết cho trò chơi này."
+  },
+  "https://play.gamepix.com/stickman-thief-puzzle/embed?sid=NNO65": {
+    "source": "Embark on a daring escape adventure in Stickman Thief Puzzle. Use your creativity to draw lines and ropes, guiding your stickman through perilous situations. Outsmart prison guards, solve intricate puzzles, and become the ultimate master thief, all while experiencing high-stakes rescues and thrilling suspense.",
+    "vi": "Vẽ đường và dây để giúp người que vượt tình huống nguy hiểm, giải câu đố và tránh lính canh."
+  },
+  "https://play.gamepix.com/stickman-battle-1-4-players/embed?sid=NNO65": {
+    "source": "Dive into fast-paced stickman mayhem where each round offers different thrills, from intense battles with spinning weapons to exciting races and goal-scoring matches. Customize your character, compete against up to three friends or AI, and discover new modes by collecting keys. Endless fun awaits!",
+    "vi": "Tùy chỉnh nhân vật và đấu, đua hoặc ghi bàn cùng tối đa ba bạn bè hay đối thủ máy."
+  },
+  "https://play.gamepix.com/lineguard/embed?sid=NNO65": {
+    "source": "del gioco completa",
+    "vi": "Nhà cung cấp chưa có mô tả chi tiết cho trò chơi này."
+  },
+  "https://play.gamepix.com/dop-stickman/embed?sid=NNO65": {
+    "source": "Embark on a thrilling prison break in DOP Stickman, where your artful drawings pave the path to freedom. Evade ever-watchful guards as you cleverly fill missing parts of images to progress. Balance speed and precision in this captivating escape adventure set in a world full of peril.",
+    "vi": "Vẽ phần còn thiếu trong hình để giúp người que tránh lính canh và trốn khỏi nhà tù."
+  },
+  "https://play.gamepix.com/stickninja-mission/embed?sid=NNO65": {
+    "source": "del gioco completa",
+    "vi": "Nhà cung cấp chưa có mô tả chi tiết cho trò chơi này."
+  },
+  "https://play.gamepix.com/hook-the-star/embed?sid=NNO65": {
+    "source": "del gioco completa",
+    "vi": "Nhà cung cấp chưa có mô tả chi tiết cho trò chơi này."
+  },
+  "https://play.gamepix.com/stickman-guys-defense/embed?sid=NNO65": {
+    "source": "Defend your base against relentless enemy waves in Stickman Guys Defense! Strategically position and upgrade your stickman warriors, from archers to sword fighters, to create an unstoppable defense. Face escalating challenges and master the thrill of fast-paced, strategic combat. Can you lead your team to victory?",
+    "vi": "Bố trí và nâng cấp cung thủ, kiếm sĩ người que để bảo vệ căn cứ trước các đợt tấn công."
+  },
+  "https://play.gamepix.com/obby-stickman-on-swords/embed?sid=NNO65": {
+    "source": "Embark on a thrilling stickman adventure as you engage in intense sword duels! Master the art of combat, dodge enemy attacks, and unleash your warrior potential. Customize your hero, upgrade your arsenal, and become the unrivaled champion in an ever-evolving arena of relentless fun and challenges.",
+    "vi": "Đấu kiếm, né đòn, tùy chỉnh nhân vật và nâng cấp vũ khí trong đấu trường người que."
+  },
+  "https://play.gamepix.com/resuce-escape/embed?sid=NNO65": {
+    "source": "Guide agile stick figures through perilous prison mazes in Rescue Escape. Dodge spike traps and navigate tight corridors with precision. Every calculated move is crucial, as one wrong step could trap your entire group. Master each treacherous level and lead them safely to freedom. Your escape plan awaits!",
+    "vi": "Dẫn nhóm người que qua mê cung nhà tù, tránh gai và hành lang nguy hiểm để trốn thoát."
+  },
+  "https://play.gamepix.com/troll-thief-stickman/embed?sid=NNO65": {
+    "source": "Step into the shoes of a witty thief in Troll Thief - Stickman. Navigate through complex puzzles and evade security with slick strategies. Balance comedy and tension as you outsmart traps, dodge guards, and perfect the art of heisting. Are you cunning enough for this mischievous adventure?",
+    "vi": "Vào vai tên trộm người que, giải câu đố và tránh bảo vệ cùng những chiếc bẫy."
+  },
+  "https://play.gamepix.com/stickman-combat-clash/embed?sid=NNO65": {
+    "source": "del gioco completa",
+    "vi": "Nhà cung cấp chưa có mô tả chi tiết cho trò chơi này."
+  },
+  "https://play.gamepix.com/stickman-count-masters/embed?sid=NNO65": {
+    "source": "Lead your stickman army to victory in a blend of math and strategy! Multiply your forces through clever gate choices, navigate tricky obstacles, and engage in thrilling battles. Outsmart the enemy, choose the smartest path, and watch your stickmen grow as you dominate the battlefield!",
+    "vi": "Chọn cổng để nhân quân số người que, vượt chướng ngại vật và chiến đấu với đối thủ."
+  },
+  "https://play.gamepix.com/stickman-ping-pong-2/embed?sid=NNO65": {
+    "source": "Dive into the thrilling world of Stickman Ping Pong 2, where arcade excitement meets strategic table tennis. With intuitive controls and dynamic stickman animations, every intense match sharpens your reflexes and tests your tactical acumen. Play solo or against friends—every swing captures the unstoppable fun of ping pong triumph.",
+    "vi": "Chơi bóng bàn người que, căn thời điểm và dùng chiến thuật để đánh bại đối thủ."
+  },
+  "https://play.gamepix.com/weapons-and-ragdolls/embed?sid=NNO65": {
+    "source": "Dive into chaotic stickman brawls with endless weaponry. Master slow-motion dodging and unleash explosive tactics as you face diverse foes. With realistic physics and escalating challenges, every randomly generated battle promises thrilling combat and strategic depth. Embrace the action, upgrade your arsenal, and refine your fighting prowess.",
+    "vi": "Chiến đấu với nhiều loại vũ khí, né đòn ở chế độ chuyển động chậm và tận dụng vật lý ragdoll."
+  },
+  "https://play.gamepix.com/stickman-gun-shooter-3d/embed?sid=NNO65": {
+    "source": "Enter the frenetic world of Stickman Gun Shooter 3D, where your reflexes and aim are your best allies. Engage in intense battles, facing waves of enemy stickmen, and utilize a diverse arsenal for thrilling shootouts. Unleash chaos with ragdoll physics and see how long you can survive the relentless onslaught.",
+    "vi": "Ngắm bắn và chiến đấu với các đợt kẻ địch người que trong trò bắn súng 3D."
+  },
+  "https://play.gamepix.com/draw-the-way-infinite/embed?sid=NNO65": {
+    "source": "del gioco completa",
+    "vi": "Nhà cung cấp chưa có mô tả chi tiết cho trò chơi này."
+  },
+  "https://play.gamepix.com/sumi-stickman-ninja/embed?sid=NNO65": {
+    "source": "del gioco completa",
+    "vi": "Nhà cung cấp chưa có mô tả chi tiết cho trò chơi này."
+  },
+  "https://play.gamepix.com/stick-brawl/embed?sid=NNO65": {
+    "source": "del gioco completa",
+    "vi": "Nhà cung cấp chưa có mô tả chi tiết cho trò chơi này."
+  },
+  "https://play.gamepix.com/inkblade/embed?sid=NNO65": {
+    "source": "del gioco completa",
+    "vi": "Nhà cung cấp chưa có mô tả chi tiết cho trò chơi này."
+  },
+  "https://play.gamepix.com/stickjump/embed?sid=NNO65": {
+    "source": "StickJump sends you on a dizzying race around an endless loop, where timing is everything. Navigate unexpected obstacles with precision jumps and quick reflexes. As speed intensifies, so does the thrill, challenging you to survive just a little longer each time. Can you master the circle?",
+    "vi": "Nhảy tránh chướng ngại vật trên vòng chạy bất tận khi tốc độ ngày càng tăng."
+  },
+  "https://play.gamepix.com/stickman-hunter/embed?sid=NNO65": {
+    "source": "Embark on a thrilling journey as a fearless stickman archer! Master precision shooting and inventive strategies by using arrows, balloons, and bombs to vanquish your foes. Every shot and explosion brings you closer to becoming the ultimate Stickman Hunter.",
+    "vi": "Vào vai cung thủ người que, dùng tên, bóng bay và bom để đánh bại kẻ địch."
+  },
+  "https://html5.gamemonetize.co/tsrm1mntua4si64m2i6nx9vzh24t8l7j/": {
+    "source": "Stickman Skybow is a fast-paced 2D archery game with two modes: Duel and Defense. Draw, aim and release to defeat distinctive bosses across changing floors, or hold back waves of enemies. Unlock bows, special arrows, heroes and permanent upgrades with coins earned through play. Day and night scenery alternates through the Duel floors. Play with mouse on desktop or touch in landscape on mobile.",
+    "vi": "Bắn cung 2D trong chế độ đấu tay đôi hoặc phòng thủ, ngắm bắn trùm và ngăn các đợt tấn công."
+  },
+  "https://html5.gamemonetize.co/wngibx4vgc8ssxw714drc45wmfjccsis/": {
+    "source": "Stickman Bow Clash is the action-packed sequel to Stickman Archery Ragdoll! Grab your bow, take aim, and face off against rival stickmen in intense archery battles. Master your shots, use precise timing, and knock your opponents off balance with powerful arrows and hilarious ragdoll physics. Each clash is a test of aim, strategy, and reflexes. Hit the right spot, send enemies flying, and become the ultimate stickman archer! Features: Fast-paced stickman archery battles Precise bow-and-arrow aiming Fun ragdoll physics and chaotic reactions Challenge enemy stickmen in exciting duels Use timing and strategy to win each clash",
+    "vi": "Cầm cung đối đầu người que khác, ngắm và bắn chính xác trong các trận chiến ragdoll."
+  },
+  "https://html5.gamemonetize.co/79tq8bz4t8p6wer1vuwiixv16ocbs42p/": {
+    "source": "Get ready with your arrows! Our Stickman Archer is the cleverest exciting stickman archer defense game. You are all alone, but your enemies aren&rsquo;t. In a creepy archer forest, a battle is going to begin. Let&rsquo;s see how you win these stickman vs. stickman fights. What&rsquo;s Inside + More than 35+ levels (more incoming) + 4 powerful boosters + Chance to earn tons of coins + Enjoyable graphics and gameplay + Exciting sound effects and easy controls + Interesting bow fights with stickmen and Boss Spend Coins to Get Powerful Boosters from the Shop + Shield + 3 Arrow Combos + Arrow Rain + Med Aid Destroy the Stickman Army Each level is full of bow",
+    "vi": "Vào vai cung thủ người que đơn độc, dùng cung tên phòng thủ trước nhiều kẻ địch."
+  },
+  "https://html5.gamemonetize.co/adolichvdk8bzshxae231w1slz5bbual/": {
+    "source": "The most strategic stickman war game is now available. Play now to : \" Stickman Army : Team Battle \". You must lead your stickman army and defeat the enemy ! Up to the victory !!",
+    "vi": "Chỉ huy đội quân người que và dùng chiến thuật để đánh bại đội quân đối phương."
+  },
+  "https://html5.gamemonetize.co/ju0qzw6fpcb0mctu71i85cge96sq47sb/": {
+    "source": "Stickman Kart Hero is a free physics game. See how far you can fling your cart without dying! Its almost like seeing how long you can last at the grocery store without dying, but funner!",
+    "vi": "Dùng vật lý để phóng chiếc xe của người que đi xa nhất có thể mà không bị chết."
+  },
+  "https://html5.gamemonetize.co/zmmsiiwdj6u9fk4x4qu6v9tr40mmtbss/": {
+    "source": "The most epic stickman war game is now available. Enter the arena and contest the fearless army as-sault! Join the campaign bootcamp to fight against foe after foe. Think you can be a challenger or contender in this crusade? Play \"Stickman Army : The Resistance\" now and create your own legacy! Show how fearless you are by defeating the guerrilla crusade by shooting them one by one! Build a base that can be well defended and strike back with a campaign of bloody as-sault!",
+    "vi": "Chỉ huy quân đội người que, tham gia chiến dịch và đối đầu từng đợt quân địch."
+  },
+  "https://html5.gamemonetize.co/rdsntktkho23afsptyo6d05jlet321vt/": {
+    "source": "You like fighting games and stickman games? This game is made for you! Train to be the fastest stickman fighter in the world. Blast away an endless iron column in the fastest game ever. Put your reflexes to the test, unleach your skills and climb the leaderboards for global domination!",
+    "vi": "Luyện phản xạ chiến đấu bằng cách đánh cột sắt liên tục với tốc độ nhanh nhất."
   }
 }
