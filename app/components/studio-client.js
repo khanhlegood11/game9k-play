@@ -5,6 +5,8 @@ import { beginGoogleSignIn } from '../../lib/google-auth';
 import groups from '../../data/categories.json';
 import { pageSlice, prLabel, fetchAllPages } from '../../lib/studio-pagination';
 import './studio.css';
+import { useLanguage } from './language';
+import accountTranslations from '../../data/account-translations.json';
 
 const statusLabels = {pending:'Chờ duyệt', rejected:'Đã từ chối', pr_creating:'Đang tạo PR', pr_open:'PR đang mở', pr_closed:'PR đã đóng', pr_merged:'PR đã merge'};
 const categoryKeys = [...new Set(groups.flatMap(g => g.keys))];
@@ -17,6 +19,9 @@ function PaginatedList({ items, empty, label, children }) {
 }
 
 export default function StudioClient({ mode }) {
+  const { lang } = useLanguage();
+  const accountText = accountTranslations[lang];
+  const [authMessage, setAuthMessage] = useState(null);
   const [user, setUser] = useState(null), [email, setEmail] = useState(''), [password, setPassword] = useState('');
   const [message, setMessage] = useState(''), [items, setItems] = useState([]), [isAdmin, setIsAdmin] = useState(false);
   const [form, setForm] = useState({studio_name:'', titolo:'', url:'', img:'', desc:'', categoria:'puzzle'});
@@ -32,7 +37,7 @@ export default function StudioClient({ mode }) {
       const {data,error} = await fetchAllPages((start,end) => client.from('game9k_funding_rounds').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,end));
       if (error) setMessage('Không tải được các đợt gọi vốn: ' + error.message); else setItems(data || []);
       if (admin) { const result = await fetchAllPages((start,end) => client.from('game9k_funding_interest').select('id,round_id,contact,message,created_at').order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,end)); if (result.error) setMessage('Không tải được đăng ký quan tâm: ' + result.error.message); else setRegistrations(result.data || []); } else setRegistrations([]);
-    } else if (u && (mode !== 'admin' || admin)) {
+    } else if (u && mode !== 'account' && (mode !== 'admin' || admin)) {
       const {data,error} = await fetchAllPages((start,end) => client.from('game9k_submissions').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,end));
       if (error) setMessage('Không tải được hồ sơ: ' + error.message); else setItems(data || []);
     } else setItems([]);
@@ -44,7 +49,7 @@ export default function StudioClient({ mode }) {
     const hash = new URLSearchParams(current.hash.replace(/^#/, ''));
     const oauthError = current.searchParams.get('error_description') || hash.get('error_description');
     if (oauthError) {
-      setMessage('Không thể đăng nhập Google: ' + oauthError);
+      setAuthMessage({ key: 13, detail: oauthError });
       current.searchParams.delete('error'); current.searchParams.delete('error_code'); current.searchParams.delete('error_description');
       current.hash = ''; window.history.replaceState(null, '', current.pathname + current.search);
     }
@@ -53,14 +58,14 @@ export default function StudioClient({ mode }) {
     return () => data.subscription.unsubscribe();
   }, [mode]);
   async function auth(action) {
-    setBusy(true); setMessage('');
+    setBusy(true); setMessage(''); setAuthMessage(null);
     const {error,data} = action === 'signup' ? await client.auth.signUp({email,password}) : await client.auth.signInWithPassword({email,password});
-    setMessage(error ? error.message : action === 'signup' && !data.session ? 'Hãy kiểm tra email để xác nhận tài khoản.' : 'Đã đăng nhập.'); setBusy(false);
+    setAuthMessage(error ? { detail: error.message } : { key: action === 'signup' && !data.session ? 15 : 16 }); setBusy(false);
   }
   async function googleAuth() {
-    setBusy(true); setMessage('');
+    setBusy(true); setMessage(''); setAuthMessage(null);
     try { await beginGoogleSignIn(client, window.location.origin, mode); }
-    catch (error) { setMessage('Không thể đăng nhập Google: ' + (error.message || 'Vui lòng thử lại.')); }
+    catch (error) { setAuthMessage({ key: 13, detail: error.message || null, fallback: 14 }); }
     finally { setBusy(false); }
   }
   async function submit(e) {
@@ -109,9 +114,10 @@ export default function StudioClient({ mode }) {
     setBusy(true); const {error} = await client.from('game9k_funding_interest').insert({round_id:id,user_id:user.id,contact:(contacts[id] || '').trim(),message:interest[id] || ''});
     setMessage(error ? 'Không đăng ký được: ' + error.message : 'Đã ghi nhận sự quan tâm; đây không phải giao dịch đầu tư.'); setBusy(false);
   }
-  if (!client) return <div className="studio-alert" role="status">Chưa cấu hình Supabase. Các chức năng gửi và duyệt chưa hoạt động; xem hướng dẫn cấu hình trong README.</div>;
+  if (!client) return <div className="studio-alert" role="status">{accountText[12]}</div>;
   return <>
-    <section className="studio-panel"><h2>Tài khoản</h2>{user ? <div className="studio-account"><span>Đã đăng nhập: {user.email}</span><button type="button" onClick={() => client.auth.signOut()}>Đăng xuất</button></div> : <><p>Một tài khoản dùng cho game thủ và studio; quyền admin được cấp riêng.</p><button type="button" disabled={busy} onClick={googleAuth}>Tiếp tục với Google</button><p>Hoặc sử dụng email và mật khẩu:</p><div className="studio-auth"><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} /></label><label>Mật khẩu<input type="password" value={password} onChange={e=>setPassword(e.target.value)} /></label><button type="button" disabled={busy || !email || !password} onClick={()=>auth('login')}>Đăng nhập</button><button type="button" disabled={busy || !email || !password} onClick={()=>auth('signup')}>Tạo tài khoản</button></div></>}</section>
+    <section className="studio-panel"><h2>{accountText[2]}</h2>{user ? <div className="studio-account"><span>{accountText[3]} {user.email}</span><button type="button" onClick={() => client.auth.signOut()}>{accountText[4]}</button></div> : <><p>{accountText[5]}</p><button type="button" disabled={busy} onClick={googleAuth}>{accountText[6]}</button><p>{accountText[7]}</p><div className="studio-auth"><label>{accountText[8]}<input type="email" value={email} onChange={e=>setEmail(e.target.value)} /></label><label>{accountText[9]}<input type="password" value={password} onChange={e=>setPassword(e.target.value)} /></label><button type="button" disabled={busy || !email || !password} onClick={()=>auth('login')}>{accountText[10]}</button><button type="button" disabled={busy || !email || !password} onClick={()=>auth('signup')}>{accountText[11]}</button></div></>}</section>
+    {authMessage && <p className="studio-alert" role="status">{authMessage.key != null && accountText[authMessage.key]} {authMessage.detail || (authMessage.fallback != null ? accountText[authMessage.fallback] : '')}</p>}
     {message && <p className="studio-alert" role="status">{message}</p>}
     {mode === 'studio' && user && <><section className="studio-panel"><h2>Thông tin game</h2><p>Studio phải có quyền phân phối và nhúng game. URL phải hỗ trợ HTTPS. Vui lòng nhập mô tả bằng tiếng Việt; nội dung này được dùng cho mục tiếng Việt khi tạo PR. Thông tin hồ sơ được đăng công khai trong PR GitHub.</p><form onSubmit={submit} className="studio-form">{[['studio_name','Tên studio','text'],['titolo','Tên game','text'],['url','URL game nhúng','url'],['img','URL ảnh đại diện','url']].map(([k,label,type])=><label key={k}>{label}<input required type={type} value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})} maxLength={k==='studio_name'?100:k==='titolo'?120:2048} /></label>)}<label>Thể loại<select value={form.categoria} onChange={e=>setForm({...form,categoria:e.target.value})}>{categoryKeys.map(k=><option key={k} value={k}>{k}</option>)}</select></label><label>Mô tả (tiếng Việt)<textarea required maxLength={3000} value={form.desc} onChange={e=>setForm({...form,desc:e.target.value})} /></label><button disabled={busy}>Gửi chờ duyệt</button></form></section><section className="studio-panel"><h2>Hồ sơ của bạn</h2><PaginatedList items={items} empty="Chưa có hồ sơ." label="hồ sơ">{i=><article className="studio-card" key={i.id}><h3>{i.titolo} · {i.studio_name}</h3><p>{i.desc}</p><p>Thể loại: {i.categoria} · Trạng thái: {statusLabels[i.status] || i.status}</p><p><a href={i.url} target="_blank" rel="noreferrer">Kiểm tra game ↗</a> · <a href={i.img} target="_blank" rel="noreferrer">Kiểm tra ảnh ↗</a></p>{i.rejection_reason && <p>Lý do: {i.rejection_reason}</p>}{i.pr_url && <a href={i.pr_url} target="_blank" rel="noreferrer">{prLabel(i.pr_url)}</a>}</article>}</PaginatedList></section></>}
     {mode === 'admin' && user && (isAdmin ? <><section className="studio-panel"><h2>Hàng chờ duyệt</h2><p>Game chưa xuất bản khi gửi hồ sơ. Chỉ merge PR sau khi kiểm tra quyền phân phối, nội dung và bản dịch mới đưa game vào catalog.</p><PaginatedList items={items.filter(i=>!i.pr_url)} empty="Chưa có hồ sơ chờ." label="hàng chờ">{i=><article className="studio-card" key={i.id}><h3>{i.titolo} · {i.studio_name}</h3><p>{i.desc}</p><p>Thể loại: {i.categoria} · Trạng thái: {i.status}</p><p><a href={i.url} target="_blank" rel="noreferrer">Kiểm tra game ↗</a> · <a href={i.img} target="_blank" rel="noreferrer">Kiểm tra ảnh ↗</a></p>{i.status==='pending' && <><label>Lý do từ chối<textarea maxLength={1000} value={reasons[i.id] || ''} onChange={e=>setReasons({...reasons,[i.id]:e.target.value})} /></label><div className="studio-actions"><button disabled={busy || !(reasons[i.id] || '').trim()} type="button" onClick={()=>reject(i.id)}>Từ chối có lý do</button><button disabled={busy} type="button" onClick={()=>createPR(i.id)}>Tạo PR duyệt xuất bản</button></div></>}{i.status==='pr_creating' && <button disabled={busy} type="button" onClick={()=>createPR(i.id)}>Thử lại tạo / đồng bộ PR</button>}{i.pr_url && <p><a href={i.pr_url} target="_blank" rel="noreferrer">{prLabel(i.pr_url)} ↗</a></p>}{i.rejection_reason && <p>Lý do: {i.rejection_reason}</p>}</article>}</PaginatedList></section><section className="studio-panel"><h2>Danh sách PR đã tạo</h2><p>Chỉ hiển thị PR gắn với hồ sơ Studio. Nhấn cập nhật, sau đó xem PR trên GitHub, kiểm tra nội dung, quyền phân phối và bản dịch trước khi quyết định. Trạng thái không tự cập nhật nếu thay đổi trên GitHub.</p><PaginatedList items={items.filter(i=>i.pr_url)} empty="Chưa có PR." label="PR">{i=><article className="studio-card" key={i.id}><h3>{i.titolo} · {i.studio_name}</h3><p>{i.desc}</p><p>Thể loại: {i.categoria} · Trạng thái: {statusLabels[i.status] || i.status}</p><p><a href={i.url} target="_blank" rel="noreferrer">Kiểm tra game ↗</a> · <a href={i.img} target="_blank" rel="noreferrer">Kiểm tra ảnh ↗</a></p><p><a href={i.pr_url} target="_blank" rel="noreferrer">{prLabel(i.pr_url)} trên GitHub ↗</a></p>{i.rejection_reason && <p>Lý do: {i.rejection_reason}</p>}<div className="studio-actions"><button type="button" disabled={busy} onClick={()=>managePR(i,'sync')}>Cập nhật trạng thái PR</button></div>{i.status==='pr_open' && <><p>{prHeads[i.id] ? `Commit đang duyệt: ${prHeads[i.id]}` : 'Cập nhật trạng thái và kiểm tra commit trên GitHub trước khi merge.'}</p><label>Lý do từ chối PR<textarea maxLength={1000} value={reasons[i.id] || ''} onChange={e=>setReasons({...reasons,[i.id]:e.target.value})} /></label><label>Ghi chú duyệt PR (không bắt buộc)<textarea maxLength={1000} value={approvalNotes[i.id] || ''} onChange={e=>setApprovalNotes({...approvalNotes,[i.id]:e.target.value})} /></label><p>Lý do, ghi chú và ID admin sẽ được đăng công khai trong PR GitHub.</p><div className="studio-actions"><button type="button" disabled={busy || !(reasons[i.id] || '').trim()} onClick={()=>managePR(i,'close')}>Từ chối PR</button><button type="button" disabled={busy || !prHeads[i.id]} onClick={()=>managePR(i,'merge')}>Đồng ý Merge PR</button></div></>}</article>}</PaginatedList></section></> : <div className="studio-alert">Tài khoản này không có quyền admin.</div>)}
