@@ -142,3 +142,26 @@
 /* Avoid showing a misleading signed-out form while the session is being restored. */
 .session-loading { display: flex; align-items: center; gap: 12px; max-width: 760px; color: var(--ink-muted); line-height: 1.6; }
 .session-loading-indicator { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--accent); }
+
+/* Feedback uses the actual message text as well as an appropriate visual treatment. */
+.studio-empty {
+  margin: 20px 0 0;
+  padding: 20px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-field);
+}
+.studio-message {
+  margin: 16px 0;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  color: var(--ink);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.studio-message--success { border-inline-start-color: var(--accent); }
+.studio-message--error { border-color: #df8f84; background: #3a2424; color: #ffe3de; }
+.studio-message--info { border-inline-start-color: var(--ink-muted); }
