@@ -120,3 +120,21 @@
   .studio-actions { align-items: stretch; }
   .studio-actions button { flex: 1 1 150px; }
 }
+
+/* On working pages the signed-in identity is context, not the main action. */
+.account-panel-signed-in:not(.account-panel-page) {
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 14px 20px;
+}
+.account-panel-signed-in:not(.account-panel-page) h2 { margin: 0; font-size: 15px; letter-spacing: normal; }
+.account-panel-signed-in:not(.account-panel-page) .studio-account { flex: 1 1 280px; min-width: 0; margin: 0; }
+.studio-page .account-signout:not(:disabled) { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--border); }
+.studio-page .account-signout:not(:disabled):hover { background: var(--surface-muted); }
+@media (max-width: 650px) {
+  .account-panel-signed-in:not(.account-panel-page) { padding: 16px; }
+  .account-panel-signed-in:not(.account-panel-page) .studio-account { flex-basis: 100%; }
+}
