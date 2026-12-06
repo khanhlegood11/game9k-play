@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../components/language';
 import SiteHeader from '../components/site-header';
 import translations from '../../data/whitepaper-intro-translations.json';
@@ -22,6 +22,16 @@ const contents = [
 export default function WhitepaperContent() {
   const { lang } = useLanguage();
   const [activeSection, setActiveSection] = useState(null);
+  const contentsRef = useRef(null);
+  useEffect(() => {
+    const details = contentsRef.current;
+    if (!details) return;
+    const smallScreen = window.matchMedia('(max-width: 600px)');
+    const setLayout = () => { details.open = !smallScreen.matches; };
+    setLayout();
+    smallScreen.addEventListener('change', setLayout);
+    return () => smallScreen.removeEventListener('change', setLayout);
+  }, []);
   useEffect(() => {
     const sections = contents.map(([id]) => document.getElementById(id)).filter(Boolean);
     let frame;
@@ -65,7 +75,7 @@ export default function WhitepaperContent() {
     </section>
     <div className="wp-notice"><strong>{w[7]}</strong><p>{w[8]}</p></div>
     <div className="wp-layout">
-      <aside className="wp-sidebar" aria-label={w[9]}><p>{w[10]}</p><nav>{contents.map(([id, number], index) => <a key={id} href={`#${id}`} aria-current={activeSection === id ? 'location' : undefined}><span>{number}</span>{w[11 + index]}</a>)}</nav><Link className="wp-about-link" href="/about/">{w[20]}</Link></aside>
+      <aside className="wp-sidebar" aria-label={w[9]}><details ref={contentsRef} open><summary><span>{w[10]}</span><span className="wp-contents-current">{activeSection && w[11 + contents.findIndex(([id]) => id === activeSection)]}</span><span className="wp-contents-chevron" aria-hidden="true">⌄</span></summary><nav>{contents.map(([id, number], index) => <a key={id} href={`#${id}`} aria-current={activeSection === id ? 'location' : undefined}><span>{number}</span>{w[11 + index]}</a>)}</nav><Link className="wp-about-link" href="/about/">{w[20]}</Link></details></aside>
       <article className="wp-content">
         <section id="tong-quan"><p className="wp-eyebrow">01 / {w[21]}</p><h2>{w[22]}</h2><p>{w[23]}</p><div className="wp-callout"><b>{w[24]}</b><p>{w[25]}</p></div></section>
         <section id="van-de"><p className="wp-eyebrow">02 / {e[0]}</p><h2>{e[1]}</h2><p>{e[2]}</p><div className="wp-three"><div><b>01</b><h3>{e[3]}</h3><p>{e[4]}</p></div><div><b>02</b><h3>{e[5]}</h3><p>{e[6]}</p></div><div><b>03</b><h3>{e[7]}</h3><p>{e[8]}</p></div></div></section>

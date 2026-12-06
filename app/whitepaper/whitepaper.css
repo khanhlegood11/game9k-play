@@ -13,7 +13,11 @@
 .wp-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 64px; margin-top: 60px; }
 .wp-layout, .wp-content, .wp-sidebar, .wp-three > div, .wp-architecture > div, .wp-pillars > div { min-width: 0; overflow-wrap: anywhere; }
 .wp-sidebar { position: sticky; top: 24px; align-self: start; }
-.wp-sidebar > p { margin: 0; color: var(--accent); font-size: 12px; font-weight: 700; }
+.wp-sidebar summary { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer; list-style: none; }
+.wp-sidebar summary::-webkit-details-marker { display: none; }
+.wp-contents-current { display: none; }
+.wp-contents-chevron { margin-inline-start: auto; font-size: 20px; line-height: 1; transition: transform .18s ease; }
+.wp-sidebar details[open] .wp-contents-chevron { transform: rotate(180deg); }
 .wp-sidebar nav { display: flex; flex-direction: column; margin-top: 16px; }
 .wp-sidebar nav a { display: flex; align-items: baseline; gap: 12px; min-width: 0; padding: 9px 0; color: var(--ink-muted); font-size: 13px; line-height: 1.4; text-decoration: none; }
 .wp-sidebar nav a:hover, .wp-about-link:hover, .wp-text-link:hover { color: var(--accent-hover); }
@@ -76,4 +80,12 @@
   background: var(--surface-raised);
   color: var(--ink);
   font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .wp-sidebar { padding: 4px 16px; }
+  .wp-sidebar summary { min-height: 52px; }
+  .wp-sidebar details[open] { padding-bottom: 16px; }
+  .wp-sidebar details:not([open]) .wp-contents-current { display: block; overflow: hidden; color: var(--ink-muted); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+  .wp-sidebar nav { grid-template-columns: 1fr; }
 }

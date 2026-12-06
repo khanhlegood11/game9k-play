@@ -63,3 +63,10 @@ test('document navigation exposes reading position and task heroes avoid untrans
     assert.match(hero, /<h1>\{t\[0\]\}<\/h1>/);
   }
 });
+
+test('White Paper contents use a native disclosure that adapts to phone widths', () => {
+  const paper = fs.readFileSync('app/whitepaper/whitepaper-content.js', 'utf8');
+  assert.match(paper, /<details ref=\{contentsRef\} open><summary>/);
+  assert.match(paper, /matchMedia\('\(max-width: 600px\)'\)/);
+  assert.match(paper, /removeEventListener\('change', setLayout\)/);
+});
