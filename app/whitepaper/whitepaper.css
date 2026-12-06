@@ -16,3 +16,24 @@
 @media (max-width: 360px) {
   .wp-sidebar nav { grid-template-columns: 1fr; }
 }
+
+/* A readable document surface with the same visual language as the catalog. */
+.wp-hero h1 em { color: inherit; background: none; }
+.wp-hero > p:not(.about-kicker), .wp-content p, .wp-architecture span,
+.wp-meta span, .wp-sidebar nav a { color: var(--ink-muted); }
+.wp-hero-mark { color: #c8f36b16; }
+.wp-meta b, .wp-sidebar > p, .wp-eyebrow, .wp-three b, .wp-architecture b,
+.wp-list > div > span, .wp-timeline span { color: var(--accent); letter-spacing: normal; }
+.wp-notice { background: var(--surface-raised); border-color: var(--border); color: var(--ink-muted); border-radius: var(--radius-panel); }
+.wp-notice strong, .wp-callout b { color: var(--ink); }
+.wp-sidebar nav a:hover, .wp-text-link:hover, .wp-about-link:hover { color: var(--accent-hover); }
+.wp-sidebar nav span, .wp-about-link, .wp-text-link { color: var(--accent); }
+.wp-callout { border-inline-start: 3px solid var(--accent); border-inline-end: 0; background: var(--surface-raised); }
+.wp-three > div, .wp-architecture > div { background: var(--surface-raised); border-color: var(--border); border-radius: var(--radius-panel); }
+.wp-pillars > div { background: #243f35; }
+.wp-pillars > div:nth-child(2) { background: #34422c; }
+.wp-pillars > div:nth-child(3) { background: #343a43; }
+.wp-pillars span { color: var(--ink); }
+.wp-timeline { border-left: 0; border-inline-start: 1px solid var(--border); padding-left: 0; padding-inline-start: 24px; margin-left: 0; margin-inline-start: 5px; }
+.wp-timeline > div:before { left: auto; inset-inline-start: -29px; background: var(--accent); }
+@media (max-width: 900px) { .wp-sidebar { border-color: var(--border); background: var(--surface-raised); } }
