@@ -108,3 +108,21 @@ test('white paper sections provide a responsive return to the contents', () => {
   assert.match(css, /\.wp-back-to-contents \{ display: none; \}/);
   assert.match(css, /@media \(max-width: 900px\) \{\s*\.wp-back-to-contents/);
 });
+
+test('menu decision and 3K colours use shared semantic tokens', () => {
+  const css = fs.readFileSync('app/globals.css', 'utf8');
+  for (const token of ['surface-know','surface-kinship','surface-kreate','surface-pillar-value','surface-danger','surface-danger-hover','border-danger','ink-danger','ink-danger-strong']) {
+    assert.match(css, new RegExp(`--${token}:`));
+  }
+  for (const path of ['app/about/about.css', 'app/whitepaper/whitepaper.css', 'app/components/studio.css']) {
+    const styles = fs.readFileSync(path, 'utf8');
+    assert.doesNotMatch(styles, /#(?:243f35|34422c|343a43|ffffff18|3a2424|4c2827|df8f84|ffcbc3|ffe3de)\b/i, path);
+  }
+});
+
+test('3K value text remains readable in both overview and white paper', () => {
+  const about = fs.readFileSync('app/about/about.css', 'utf8');
+  const whitepaper = fs.readFileSync('app/whitepaper/whitepaper.css', 'utf8');
+  assert.match(about, /\.pillar-values span \{[^}]*font-size:\s*13px/);
+  assert.match(whitepaper, /\.wp-pillars span \{[^}]*font-size:\s*14px/);
+});
