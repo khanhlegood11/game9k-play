@@ -12,7 +12,8 @@ apply it to a live project without the design, privacy and security work below.
 - Participation is separate from verified completion: iframe game starts are
   not wins, completed games, active playtime, or evidence of learning. A start
   can award at most one participation point per game per UTC day, up to ten per
-  day. No completion points are implemented: no trusted completion integration
+  day. The cumulative participation total is separate from detailed play-start
+  history and is deleted when progress is disabled. No completion points are implemented: no trusted completion integration
   has yet been identified. Rewards are not money, investments or benefits.
 - Either side may start pairing: a random, one-use bearer code expires in 24
   hours; the other signed-in participant must opt in and accept. Pairing shares
@@ -42,11 +43,19 @@ apply it to a live project without the design, privacy and security work below.
 ## What the isolated prototype covers
 
 `supabase/drafts/family_progress.sql` defines opt-in rows, bounded participation
-starts, hashed invitation codes, relationships and explicit recommendations.
+starts and cumulative totals, a restricted game registry, hashed invitation
+codes, relationships and explicit recommendations. Detailed activity older than
+90 days is hidden by RLS; the service-only purge function must be scheduled to
+actually delete it. No scheduler is installed yet.
 RLS limits reads to owners and linked participants; writes go through RPCs.
 `tests/family-progress.test.js` applies the draft only in isolated PGlite and
-checks basic owner/stranger access, duplicate and daily caps, both pairing
-orders, one-use codes, recommendations, unlink and opt-out deletion.
+checks basic owner/stranger access, unknown game IDs, duplicate and daily caps,
+both pairing orders, one-use/cancelled codes, recommendations, unlink, opt-out
+deletion and the service-only purge. `lib/progress-game-key.js` computes exact
+URL SHA-256 keys and deduplicated registry payloads: 111 catalog entries lack
+an ID, so the existing `id` field alone cannot identify every game. The hash is
+not secret. URL changes create a new key; resolving that requires a deliberate
+identity migration plan.
 
 ## Blocking work before applying or enabling
 
@@ -54,14 +63,16 @@ orders, one-use codes, recommendations, unlink and opt-out deletion.
    informed sharing consent, invitation role and expiry, confirmation of both
    participants, revocation, deletion, and accessible parent/player dashboards.
    Test switching users and invitation acceptance after either account is created.
-2. Choose and publish a retention period; implement and test automated deletion
-   rather than retaining start history indefinitely. Assess lawful basis, age
+2. Confirm and publish a retention period (the draft proposes 90 days); install,
+   monitor and test an automated service-only purge rather than retaining start
+   history indefinitely. Assess lawful basis, age
    assurance, guardian verification where required, parental rights, account
    deletion, notices, and the embedded providers' data practices before release.
-3. Current draft RPC accepts a syntactically valid game ID from an authenticated
-   browser, not a trusted catalog event. It can be fabricated and cannot prove
-   actual play. Before release, validate IDs against an authoritative catalog,
-   rate-limit and abuse-test invitations and calls, and label participation as
+3. Implement a secure, monitored registry sync from the deployed catalog and
+   handle URL changes, failed sync and deployment races; the draft accepts only
+   registry IDs but no registry sync is deployed. Even a registered game ID
+   can be fabricated by an authenticated browser and cannot prove actual play.
+   Rate-limit and abuse-test invitations and calls, and label participation as
    unverified. Restrict arbitrary direct RPC use as appropriate. No completion
    points should be introduced without an authenticated provider integration.
 4. Threat-model and test simultaneous invite acceptance, unlink/opt-out races,
