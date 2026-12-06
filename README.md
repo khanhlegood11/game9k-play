@@ -84,7 +84,7 @@ Google OAuth requires configuration before it works: in Google Cloud, set up the
 
 ### GitHub App for admin review PRs
 
-This integration is server-side only, and targets `khanhlegood2/giochi-playcombo` and `main`. An admin must review the PR on GitHub and explicitly confirm before merging it from the admin page. The source catalog and a Vietnamese placeholder are included in the PR. Manually translate the new description before merging.
+This integration is server-side only, and targets `khanhlegood2/giochi-playcombo` and `main`. An admin must review the PR on GitHub and explicitly confirm before merging it from the admin page. The studio description is copied to both the source catalog and Vietnamese description. Studios should provide Vietnamese; admins must check and manually correct the text before merging.
 
 1. Create a GitHub App in the owner's GitHub settings (GitHub Apps → New GitHub App). Set the homepage to the Game9K site, disable webhook if not used, and choose **Only on this account**. Grant repository permissions **Contents: Read and write**, **Pull requests: Read and write** (Metadata read-only is automatic). No other permissions are required.
 2. Install the app on **only** `khanhlegood2/giochi-playcombo`. Record its App ID from the App settings and installation ID from the installation settings URL. Generate a private key in the App settings.
