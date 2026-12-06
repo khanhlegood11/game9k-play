@@ -55,3 +55,9 @@
   .family-demo-game { flex-wrap: wrap; }
   .family-demo-game .family-demo-secondary { flex: 1 1 100%; }
 }
+.family-demo-invite { display: grid; gap: 14px; }
+.family-demo-invite p { margin: 0; }
+.family-demo-invite label { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
+.family-demo-invite input { flex: none; width: 20px; height: 20px; margin-top: 3px; accent-color: var(--accent); }
+.family-demo-invite-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.family-demo-invite-buttons button { flex: 1 1 140px; }

@@ -66,6 +66,12 @@ Players can dismiss and restore mock suggestions; the parent view shows a generi
 unavailable message when a dismissed game is suggested and does not resend a
 pending suggestion. These mock choices reset on reload. The three mock games do
 not exercise the database's 20-per-link limit or multiple-parent behavior.
+The link panel now simulates unlinking, both initiation orders, sender and
+recipient checkboxes, acceptance, refusal, cancellation and expiry. Sample names
+are fictional and no actual invitation code, account, timer or sharing exists.
+Unlink clears sample suggestions but preserves the sample dismissed list until
+reload. No conclusions about age assurance, identity or legal consent can be
+drawn from these interactions.
 
 ## What the isolated prototype covers
 
