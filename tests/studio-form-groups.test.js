@@ -15,5 +15,5 @@ test('studio form keeps its fields and validation in semantic groups', () => {
   assert.match(form, /<legend>\{formGroups\[0\]\}<\/legend>/);
   assert.match(form, /<legend>\{formGroups\[1\]\}<\/legend>/);
   for (const field of ['studio_name','titolo','url','img','form.categoria','form.desc']) assert.ok(form.includes(field), field);
-  assert.match(form, /<textarea required maxLength=\{3000\}/);
+  assert.match(form, /<LimitedTextarea label=\{st\[9\]\} lang=\{lang\} required maxLength=\{3000\}/);
 });

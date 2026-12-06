@@ -1,0 +1,14 @@
+{
+  "vi": "{used} / {max} ký tự",
+  "en": "{used} / {max} characters",
+  "zh": "{used} / {max} 个字符",
+  "es": "{used} / {max} caracteres",
+  "hi": "{used} / {max} वर्ण",
+  "ar": "{used} / {max} حرفًا",
+  "fr": "{used} / {max} caractères",
+  "pt": "{used} / {max} caracteres",
+  "ru": "{used} / {max} символов",
+  "ja": "{used} / {max} 文字",
+  "ko": "{used} / {max}자",
+  "it": "{used} / {max} caratteri"
+}
