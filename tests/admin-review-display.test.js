@@ -47,3 +47,15 @@ test('open PR merge and rejection remain distinct and preserve the safeguards', 
   assert.match(text, /window\.confirm\(at\[22\]/);
   assert.match(text, /window\.confirm\(at\[23\]/);
 });
+
+test('studio feedback is shown beside its relevant form or submission list', () => {
+  const text = fs.readFileSync('app/components/studio-client.js','utf8');
+  const studio = text.split("mode === 'studio' && user &&")[1].split("mode === 'admin' && user &&")[0];
+  const form = studio.split('<form onSubmit={submit}')[1].split('</form>')[0];
+  const list = studio.split('<h2>{st[11]}</h2>')[1];
+  assert.match(form, /studioMessage && !studioMessage\.loadError/);
+  assert.match(form, /studioNoticeTone\(studioMessage\)/);
+  assert.match(form, /role="status"/);
+  assert.match(list, /studioMessage\?\.loadError/);
+  assert.match(list, /role="status"/);
+});
