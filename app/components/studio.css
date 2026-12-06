@@ -341,3 +341,8 @@
   .studio-submission-heading h3 { flex-basis: 100%; }
   .studio-submission-links { gap: 0 20px; }
 }
+
+/* Match the browser's field limit with a quiet, associated count. */
+.studio-page .field-counter { justify-self: end; color: var(--ink-muted); font-size: 13px; font-weight: 400; line-height: 1.4; }
+/* Submitted descriptions are user-authored text; preserve paragraphs in review. */
+.studio-card > p:not(.studio-submission-links):not(.studio-pr-link) { white-space: pre-wrap; overflow-wrap: anywhere; }

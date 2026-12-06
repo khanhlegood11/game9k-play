@@ -158,3 +158,16 @@ test('submission form guidance is localized and its list shortcut targets the li
   assert.match(client, /className="required-mark" aria-hidden="true"/);
   assert.match(client, /formGuidance\[lang\]\[0\]/);
 });
+
+test('long text fields have localized, accessible counts matching browser limits', () => {
+  const labels = require('../data/character-count-translations.json');
+  assert.deepEqual(Object.keys(labels).sort(), Object.keys(require('../data/translations.json')).sort());
+  for (const text of Object.values(labels)) assert.ok(text.includes('{used}') && text.includes('{max}'));
+  const client = fs.readFileSync('app/components/studio-client.js', 'utf8');
+  assert.match(client, /aria-describedby=\{hintId\}/);
+  assert.match(client, /value\.length/);
+  assert.match(client, /maxLength=\{maxLength\}/);
+  assert.equal((client.match(/<LimitedTextarea /g) || []).length, 6);
+  const css = fs.readFileSync('app/components/studio.css', 'utf8');
+  assert.match(css, /\.studio-card > p:not\(\.studio-submission-links\):not\(\.studio-pr-link\) \{ white-space: pre-wrap/);
+});
