@@ -232,3 +232,6 @@
 .studio-submission-heading p { margin: 0; }
 .studio-submission-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .studio-submission-links a { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Give the review links enough space for touch without competing with actions. */
+.studio-pr-link a { display: inline-flex; min-height: 44px; align-items: center; }
