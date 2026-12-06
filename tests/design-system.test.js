@@ -45,3 +45,10 @@ test('forms retain both authentication methods and wider description fields', ()
   assert.match(source, /className="studio-form-wide">\{st\[9\]\}/);
   assert.match(source, /className="studio-form-wide">\{ft\[17\]\}/);
 });
+
+test('menu documents support compact wide-screen and reachable document navigation', () => {
+  const about = fs.readFileSync('app/about/about.css', 'utf8');
+  const whitepaper = fs.readFileSync('app/whitepaper/whitepaper.css', 'utf8');
+  assert.match(about, /\.philosophy-stack, \.logic-stack\s*\{\s*display:\s*grid/);
+  assert.match(whitepaper, /\.wp-sidebar\s*\{[^}]*max-height:[^}]*overflow-y:\s*auto/);
+});
