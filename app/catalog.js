@@ -7,7 +7,8 @@ import games from '../data/games.json';
 import translations from '../data/translations.json';
 import viDescriptions from '../data/descriptions-vi.json';
 import { pageSizeForGrid } from '../lib/catalog-pagination';
-import { useLanguage, LanguageSelector } from './components/language';
+import { useLanguage } from './components/language';
+import SiteHeader from './components/site-header';
 
 
 
@@ -96,7 +97,7 @@ export default function Catalog({ categoryIndex = '' }) {
     </button>;
   }
   return <main>
-    <header className="toolbar language-toolbar"><LanguageSelector /></header>
+    <SiteHeader />
     <section className="intro"><p className="eyebrow">PLAY · DISCOVER · REPEAT</p><h1>{t[0]}</h1><p>{t[1]}</p></section>
     <section className="controls" aria-label={t[4]}>
       <input value={query} onChange={e => setQuery(e.target.value)} placeholder={t[2]} aria-label={t[2]} type="search" />
