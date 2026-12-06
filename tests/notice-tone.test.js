@@ -18,3 +18,14 @@ test('authentication and studio notices distinguish errors, confirmation and suc
   assert.equal(studioNoticeTone({ loadError: 'failed' }), 'error');
   assert.equal(studioNoticeTone({ success: true }), 'success');
 });
+
+test('authentication feedback stays inside the account panel across task pages', () => {
+  const fs = require('node:fs');
+  const text = fs.readFileSync('app/components/studio-client.js', 'utf8');
+  const panel = text.split('<section className={`studio-panel account-panel')[1].split('</section>')[0];
+  assert.match(panel, /authMessage && <p className=\{`studio-message auth-message/);
+  assert.match(panel, /authNoticeTone\(authMessage\)/);
+  assert.match(panel, /role="status"/);
+  assert.match(panel, /onClick=\{googleAuth\}/);
+  assert.match(panel, /client\.auth\.signOut\(\)/);
+});
