@@ -89,3 +89,12 @@
   .wp-sidebar details:not([open]) .wp-contents-current { display: block; overflow: hidden; color: var(--ink-muted); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
   .wp-sidebar nav { grid-template-columns: 1fr; }
 }
+
+/* On smaller screens the contents are above the article rather than sticky. */
+.wp-sidebar { scroll-margin-top: 24px; }
+.wp-back-to-contents { display: none; }
+@media (max-width: 900px) {
+  .wp-back-to-contents { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 16px; color: var(--ink-muted); font-size: 13px; font-weight: 600; text-decoration: none; }
+  .wp-back-to-contents span { color: var(--accent); font-size: 16px; }
+  .wp-back-to-contents:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+}

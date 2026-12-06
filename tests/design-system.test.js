@@ -97,3 +97,14 @@ test('task page forms isolate left-to-right identifiers in right-to-left languag
   assert.match(client, /dir=\{type === 'url' \? 'ltr' : undefined\}/);
   assert.match(client, /<bdi>\{i\.version\}<\/bdi>/);
 });
+
+test('white paper sections provide a responsive return to the contents', () => {
+  const paper = fs.readFileSync('app/whitepaper/whitepaper-content.js', 'utf8');
+  const css = fs.readFileSync('app/whitepaper/whitepaper.css', 'utf8');
+  assert.match(paper, /id="wp-contents"/);
+  assert.equal((paper.match(/<BackToContents label=\{w\[9\]\} contentsRef=\{contentsRef\} \/>/g) || []).length, 9);
+  assert.match(paper, /contentsRef\.current\.open = true/);
+  assert.match(paper, /href="#wp-contents"/);
+  assert.match(css, /\.wp-back-to-contents \{ display: none; \}/);
+  assert.match(css, /@media \(max-width: 900px\) \{\s*\.wp-back-to-contents/);
+});
