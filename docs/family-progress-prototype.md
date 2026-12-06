@@ -15,6 +15,9 @@ apply it to a live project without the design, privacy and security work below.
   day. The cumulative participation total is separate from detailed play-start
   history and is deleted when progress is disabled. No completion points are implemented: no trusted completion integration
   has yet been identified. Rewards are not money, investments or benefits.
+  Each opt-in creates an epoch; the draft start RPC requires the current epoch
+  after locking the profile. A request queued before opt-out cannot record
+  against a later opt-in, even if the same account re-enables progress.
 - Either side may start pairing: a random, one-use bearer code expires in 24
   hours; the other signed-in participant must opt in and accept. Both parties
   explicitly confirm sharing in the prototype. A recipient can preview the
@@ -175,7 +178,8 @@ is absent. It observes actual lock waits for cancellation, competing acceptance,
 changed preview, expiry, unlink, opt-out, the daily points cap, and both orderings of a suggestion
 racing with dismissal. Other
 interleavings, transaction isolation levels, load and operational behavior still
-need review. Invitation issuance and UTC participation day now use wall-clock time
+need review. A real concurrent PostgreSQL test also checks an old-epoch start
+waiting through opt-out and re-enable. Invitation issuance and UTC participation day now use wall-clock time
 after lock acquisition, not the potentially stale transaction-start timestamp;
 a midnight rollover has not been simulated in this test.
 
@@ -234,3 +238,25 @@ A secure writer, reconciliation strategy and security review are still needed.
 
 References: [Vercel alias API](https://vercel.com/docs/rest-api/aliases/get-an-alias),
 [Vercel deployment API](https://vercel.com/docs/rest-api/deployments/get-a-deployment-by-id-or-url).
+
+
+### Experimental play-start coordinator
+
+`lib/progress-play-dispatch.js` is not imported by the real catalog and has no
+network, login, consent or storage implementation. It snapshots the local context,
+launches synchronously, then asynchronously hashes the exact URL and conditionally requests an
+unverified participation event. It requires a trusted context adapter that tracks
+identity, consent and a monotonically changing revision, a change subscription,
+and a sender bound to the original authenticated account. Changing context
+before sending prevents the call; changing it in flight aborts the client request
+and suppresses its success result. An abort cannot undo a request already
+committed by the server. The draft SQL's opt-in epoch prevents requests from an
+old opt-in recording after a later opt-in, but does not invalidate a request from
+a still-valid old session merely because the browser switched accounts.
+
+The adapters must be implemented and independently reviewed before connecting
+this to `playGame`; the UI must not imply a start is verified gameplay or a
+completion. The result statuses must be localized and explained without blocking
+play; failure handling, authentication refresh, consent revocation and server
+rate limits still need end-to-end tests. No telemetry or real play data is
+collected by this helper.

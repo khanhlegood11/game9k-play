@@ -1,0 +1,50 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {webcrypto,createHash}=require('node:crypto');
+const {startGameAndTrack}=require('../lib/progress-play-dispatch');
+const user='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',epoch='33333333-3333-4333-8333-333333333333';
+const gameUrl='https://example.invalid/game?variant=1';
+const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}};
+function harness() {
+ let context={enabled:true,userId:user,epoch,revision:1}, listener, removed=0; const sent=[]; let launches=0;
+ const opts={gameUrl,cryptoApi:webcrypto,launch:()=>{launches++;return 'game opened'},getContext:()=>context,
+  subscribe:fn=>{listener=fn;return ()=>{removed++;listener=null}},send:async args=>{sent.push(args);return true}};
+ return {opts,sent,get launches(){return launches},get removed(){return removed},setContext(value,notify=true){context=value;if(notify)listener?.()}};
+}
+test('game launch is immediate; optional result contains only hashed game identity',async()=>{
+ const h=harness();const wait=deferred();h.opts.send=async args=>{h.sent.push(args);return wait.promise};
+ const {launchResult,tracking}=startGameAndTrack(h.opts);
+ assert.equal(launchResult,'game opened');assert.equal(h.launches,1);assert.equal(h.sent.length,0);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(h.sent.length,1);const req=h.sent[0];
+ assert.equal(req.gameKey,createHash('sha256').update(gameUrl).digest('hex'));
+ assert.equal(req.expectedUserId,user);assert.equal(req.epoch,epoch);assert.ok(req.signal instanceof AbortSignal);
+ assert.ok(!JSON.stringify(req).includes(gameUrl));wait.resolve(true);assert.equal(await tracking,'recorded');assert.equal(h.removed,1);
+});
+test('opt-out and missing context skip tracking and never block launch',async()=>{
+ for(const c of [null,{enabled:false,userId:user,epoch,revision:1},{enabled:true,userId:user,epoch:'',revision:1}]) {
+  const h=harness();h.setContext(c);const result=startGameAndTrack(h.opts);assert.equal(result.launchResult,'game opened');assert.equal(await result.tracking,'skipped');assert.equal(h.sent.length,0);
+ }
+ const h=harness();h.opts.getContext=()=>{throw Error('bad session')};const r=startGameAndTrack(h.opts);assert.equal(r.launchResult,'game opened');assert.equal(await r.tracking,'skipped');
+});
+test('session switches or opt-out before or during hashing prevent the send',async()=>{
+ const h=harness(); const hashWait=deferred();h.opts.cryptoApi={subtle:{digest:()=>hashWait.promise}};
+ const pending=startGameAndTrack(h.opts);await new Promise(resolve=>setImmediate(resolve));
+ h.setContext({enabled:true,userId:other,epoch,revision:2});hashWait.resolve(new Uint8Array(32).buffer);
+ assert.equal(await pending.tracking,'cancelled');assert.equal(h.sent.length,0);assert.equal(h.removed,1);
+ const h2=harness();const pending2=startGameAndTrack(h2.opts);h2.setContext({enabled:true,userId:user,epoch,revision:3},false);
+ assert.equal(await pending2.tracking,'cancelled');assert.equal(h2.sent.length,0);
+});
+test('in-flight account change aborts request and suppresses a success result',async()=>{
+ const h=harness();const wait=deferred();h.opts.send=async args=>{h.sent.push(args);return wait.promise};
+ const r=startGameAndTrack(h.opts);await new Promise(resolve=>setImmediate(resolve));
+ h.setContext({enabled:false,userId:user,epoch,revision:2});assert.equal(h.sent[0].signal.aborted,true);wait.resolve(true);
+ assert.equal(await r.tracking,'cancelled');assert.equal(h.removed,1);
+});
+test('recording, hashing and subscription failures are private and never stop play',async()=>{
+ for(const modify of [h=>h.opts.send=async()=>{throw Error('sensitive')},h=>h.opts.cryptoApi={},h=>h.opts.subscribe=()=>{throw Error('sensitive')},h=>h.opts.subscribe=()=>null]) {
+  const h=harness();modify(h);const r=startGameAndTrack(h.opts);assert.equal(r.launchResult,'game opened');assert.equal(await r.tracking,'unavailable');
+ }
+ const h=harness();h.opts.send=async()=>false;assert.equal(await startGameAndTrack(h.opts).tracking,'not-awarded');
+ const bad=harness();bad.opts.launch=()=>{throw Error('launch failed')};assert.throws(()=>startGameAndTrack(bad.opts),/launch failed/);assert.equal(bad.sent.length,0);
+});

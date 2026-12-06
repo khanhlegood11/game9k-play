@@ -3,6 +3,7 @@
 create table public.game9k_progress_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   enabled_at timestamptz not null default now(),
+  progress_epoch uuid not null default gen_random_uuid(),
   nickname text not null check (char_length(nickname) between 1 and 40 and nickname = btrim(nickname) and nickname !~ '[[:cntrl:]]'),
   participation_points bigint not null default 0 check (participation_points >= 0)
 );
@@ -107,13 +108,15 @@ begin
 end $$;
 -- Participation points are unverified. At most one event per game/day and ten
 -- games/day, serialized by a profile-row lock. The aggregate survives history pruning.
-create function public.game9k_record_play_start(p_game_id text) returns boolean language plpgsql security definer set search_path = '' as $$
+create function public.game9k_record_play_start(p_game_id text, p_progress_epoch uuid) returns boolean language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); today date; wrote integer;
 begin
  if uid is null then raise exception 'Authentication required'; end if;
  if p_game_id is null or char_length(p_game_id) not between 1 and 80 or p_game_id !~ '^[a-zA-Z0-9_-]+$' then raise exception 'Invalid game'; end if;
- perform 1 from public.game9k_progress_profiles where user_id=uid for update;
- if not found then raise exception 'Progress not enabled'; end if;
+ -- An opt-out and later opt-in creates a new epoch. Old queued requests must
+ -- not record activity against the new opt-in. Epoch is not a secret.
+ perform 1 from public.game9k_progress_profiles where user_id=uid and progress_epoch=p_progress_epoch for update;
+ if not found then raise exception 'Progress not enabled or changed'; end if;
  perform 1 from public.game9k_progress_catalog where game_id=p_game_id and active for share;
  if not found then raise exception 'Unknown game'; end if;
  -- Compute the day after waiting for locks; transaction start may be before midnight.
@@ -315,5 +318,5 @@ begin
 end $$;
 revoke all on function public.game9k_purge_old_play_starts(date) from public, anon, authenticated;
 grant execute on function public.game9k_purge_old_play_starts(date) to service_role;
-revoke all on function public.game9k_enable_progress(boolean,text), public.game9k_set_progress_nickname(text), public.game9k_disable_progress(), public.game9k_record_play_start(text), public.game9k_create_family_invite(text,boolean), public.game9k_accept_family_invite(text,text,text,boolean), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_dismiss_recommendation(uuid), public.game9k_restore_suppressed_game(text), public.game9k_remove_recommendation(uuid) from public, anon;
-grant execute on function public.game9k_enable_progress(boolean,text), public.game9k_set_progress_nickname(text), public.game9k_disable_progress(), public.game9k_record_play_start(text), public.game9k_create_family_invite(text,boolean), public.game9k_accept_family_invite(text,text,text,boolean), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_dismiss_recommendation(uuid), public.game9k_restore_suppressed_game(text), public.game9k_remove_recommendation(uuid) to authenticated;
+revoke all on function public.game9k_enable_progress(boolean,text), public.game9k_set_progress_nickname(text), public.game9k_disable_progress(), public.game9k_record_play_start(text,uuid), public.game9k_create_family_invite(text,boolean), public.game9k_accept_family_invite(text,text,text,boolean), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_dismiss_recommendation(uuid), public.game9k_restore_suppressed_game(text), public.game9k_remove_recommendation(uuid) from public, anon;
+grant execute on function public.game9k_enable_progress(boolean,text), public.game9k_set_progress_nickname(text), public.game9k_disable_progress(), public.game9k_record_play_start(text,uuid), public.game9k_create_family_invite(text,boolean), public.game9k_accept_family_invite(text,text,text,boolean), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_dismiss_recommendation(uuid), public.game9k_restore_suppressed_game(text), public.game9k_remove_recommendation(uuid) to authenticated;
