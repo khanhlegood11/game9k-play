@@ -40,6 +40,15 @@ apply it to a live project without the design, privacy and security work below.
   under-13 collection has specific notice and verifiable parental-consent rules.
   Other countries and ages can have different requirements. This is not legal advice.
 
+## Local visual demo
+
+`FAMILY_PROGRESS_DEMO=1 npm run dev`, then open `/family-demo/`. The route is
+unavailable in production builds even with the flag set. It is not linked from
+navigation. All points, activities, connections and suggestions are in-memory
+examples; no login, game launch, invitation, database call or storage of family
+information occurs. Switching between the player and parent views is simulated.
+The demo is translated into 12 languages and is not an implementation of consent.
+
 ## What the isolated prototype covers
 
 `supabase/drafts/family_progress.sql` defines opt-in rows, bounded participation
@@ -64,7 +73,7 @@ identity migration plan.
 
 ## Blocking work before applying or enabling
 
-1. Design and implement 12-language UI, including clear opt-in, 13+ declaration,
+1. Implement the real 12-language UI (the visual demo is not integrated), including clear opt-in, 13+ declaration,
    informed sharing consent, invitation role and expiry, confirmation of both
    participants, revocation, deletion, and accessible parent/player dashboards.
    Test switching users and invitation acceptance after either account is created.
