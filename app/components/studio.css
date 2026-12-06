@@ -323,3 +323,21 @@
   .studio-hero { gap: 16px; margin-top: 24px; padding: 28px 24px; }
 }
 @media (max-width: 360px) { .studio-hero { padding: 24px 16px; } }
+
+/* The submission list remains easy to reach below the longer mobile form. */
+.studio-jump-link { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin: 0 0 4px; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.studio-jump-link:hover { color: var(--accent-hover); }
+#studio-submissions { scroll-margin-top: 20px; }
+.studio-panel .form-guidance { margin: 16px 0; color: var(--ink-muted); font-size: 13px; line-height: 1.5; }
+.required-mark { color: var(--accent); }
+
+/* Distinguish records and their actions without nesting another card in each panel. */
+.studio-card h3 { overflow-wrap: anywhere; }
+.studio-submission-links a, .studio-pr-link a { text-underline-offset: 4px; }
+.studio-submission-links a:hover, .studio-pr-link a:hover { color: var(--accent-hover); }
+.studio-page textarea { line-height: 1.5; }
+@media (max-width: 650px) {
+  .studio-submission-heading { gap: 8px; }
+  .studio-submission-heading h3 { flex-basis: 100%; }
+  .studio-submission-links { gap: 0 20px; }
+}
