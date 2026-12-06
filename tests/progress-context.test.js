@@ -69,15 +69,15 @@ test('context, sender and draft SQL cooperate in an isolated database',async()=>
   await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));await db.query('insert into auth.users(id) values($1),($2)',[alice,bob]);
   const url='https://example.invalid/game',key=await progressGameKey(url,webcrypto);await db.query('insert into public.game9k_progress_catalog(game_id) values($1)',[key]);await db.exec('set role authenticated');
   const as=async user=>{id=user;await db.query("select set_config('request.jwt.claim.sub',$1,false)",[user]);};
-  await as(alice);await db.query("select public.game9k_enable_progress(true,'Sample')");
-  await as(bob);await db.query("select public.game9k_enable_progress(true,'Sample')");await as(alice);
+  await as(alice);await db.query("select public.game9k_enable_progress(true,'Sample',auth.uid())");
+  await as(bob);await db.query("select public.game9k_enable_progress(true,'Sample',auth.uid())");await as(alice);
   const client={auth:{onAuthStateChange:fn=>{callback=fn;return {data:{subscription:{unsubscribe(){}}}}},getUser:async()=>({data:{user:{id}},error:null})},
    from:()=>({select:()=>({eq:(_,user)=>({maybeSingle:async()=>{const p=await db.query('select user_id,progress_epoch from public.game9k_progress_profiles where user_id=$1',[user]);return {data:p.rows[0]||null,error:null}}})})}),
    rpc:(_,p)=>({abortSignal:async()=>{try {const result=await db.query('select public.game9k_record_play_start($1,$2,$3) data',[p.p_game_id,p.p_progress_epoch,p.p_expected_user_id]);return {data:result.rows[0].data,error:null}}catch(error){return {data:null,error}}}})};
   store=createProgressContext(client);assert.equal(store.start(),true);assert.equal(await store.refresh(),true);
   const start=()=>startGameAndTrack({launch:()=>true,gameUrl:url,cryptoApi:webcrypto,getContext:store.getContext,subscribe:store.subscribe,send:args=>sendProgressStart(client,args)});
   assert.equal(await start().tracking,'recorded');assert.equal(await start().tracking,'not-awarded');
-  const release=store.beginConsentChange();assert.equal(await start().tracking,'skipped');await db.query('select public.game9k_disable_progress()');release();assert.equal(await store.refresh(),false);assert.equal(store.getContext(),null);
+  const release=store.beginConsentChange();assert.equal(await start().tracking,'skipped');await db.query('select public.game9k_disable_progress(auth.uid(),(select progress_epoch from public.game9k_progress_profiles))');release();assert.equal(await store.refresh(),false);assert.equal(store.getContext(),null);
   await as(bob);callback('SIGNED_IN');assert.equal(store.getContext(),null);assert.equal(await store.refresh(),true);assert.equal(store.getContext().userId,bob);assert.equal(await start().tracking,'recorded');
   assert.equal((await db.query('select participation_points from public.game9k_progress_profiles')).rows[0].participation_points,1);
  } finally {store?.dispose();await db.close();}

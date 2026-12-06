@@ -288,3 +288,21 @@ cannot reverse an already committed start. Mocked auth tests and an isolated
 PGlite integration exercise this flow; actual Supabase auth, timing, client
 lifecycle and security still require end-to-end review. It is not connected to
 `playGame` or a production account.
+
+
+### Consent mutation race: release blocker
+
+The draft enable, disable and nickname RPCs now verify the captured account against
+`auth.uid()`. Disable and nickname changes also require the current opt-in epoch;
+a stale disable cannot erase a newer opt-in. A concurrent PostgreSQL test covers
+that ordering. No real database change was applied.
+
+**An older enable request from the same still-authenticated account can still
+arrive after a newer opt-out and re-enable progress.** The profile and epoch are
+deleted on opt-out, so they cannot distinguish that delayed request. Do not wire
+or deploy these consent RPCs until a durable, minimally retained revocation
+version or equivalent protocol is designed, privacy-reviewed, and tested across
+concurrent sessions, retries, timeouts and account deletion. Invites, unlink and
+other mutations also need their account-switch and stale-intent semantics reviewed.
+A timeout is not evidence an RPC failed; do not report a definite outcome until
+it has been reconciled. This limitation is intentionally tracked as a TODO test.

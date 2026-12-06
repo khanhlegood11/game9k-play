@@ -32,7 +32,7 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await admin.query('insert into auth.users(id) values ($1),($2),($3)',[parent,player,other]);
   for(let i=0;i<12;i++) await admin.query('insert into public.game9k_progress_catalog(game_id) values($1)',[`game${i}`]);
   const as=async(c,id)=>{await c.query('set role authenticated'); await c.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);};
-  for(const id of [parent,player,other]) { await as(a,id); await a.query("select public.game9k_enable_progress(true,'Sample')"); }
+  for(const id of [parent,player,other]) { await as(a,id); await a.query("select public.game9k_enable_progress(true,'Sample',auth.uid())"); }
   await as(a,parent); await as(b,player);
   const invite=async(c,role)=> (await c.query('select public.game9k_create_family_invite($1,true) code',[role])).rows[0].code;
   const accept=(c,code,role)=>c.query("select public.game9k_accept_family_invite($1,$2,'Sample',true) id",[code,role]);
@@ -58,15 +58,15 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
 
   // A nickname change committed while acceptance waits invalidates the preview.
   code=await invite(a,'parent');
-  await a.query('begin'); await a.query("select public.game9k_set_progress_nickname('Changed')");
+  await a.query('begin'); await a.query("select public.game9k_set_progress_nickname('Changed',auth.uid(),(select progress_epoch from public.game9k_progress_profiles))");
   pending=accept(b,code,'parent'); pending.catch(()=>{}); await blocked(b);
   await a.query('commit'); await assert.rejects(pending,/Invalid invitation/);
-  await a.query("select public.game9k_set_progress_nickname('Sample')");
+  await a.query("select public.game9k_set_progress_nickname('Sample',auth.uid(),(select progress_epoch from public.game9k_progress_profiles))");
   await a.query('select public.game9k_cancel_family_invites()');
 
   // Expiry is rechecked after the lock wait, rather than at transaction start.
   code=await invite(a,'parent');
-  await a.query('begin'); await a.query("select public.game9k_set_progress_nickname('Sample')");
+  await a.query('begin'); await a.query("select public.game9k_set_progress_nickname('Sample',auth.uid(),(select progress_epoch from public.game9k_progress_profiles))");
   pending=accept(b,code,'parent'); pending.catch(()=>{}); await blocked(b);
   await admin.query("update public.game9k_family_invites set expires_at=clock_timestamp() - interval '1 second' where code_hash=encode(sha256(convert_to($1,'UTF8')),'hex')",[code]);
   await a.query('commit'); await assert.rejects(pending,/Invalid invitation/);
@@ -87,13 +87,13 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
 
   // An in-flight acceptance waits for opt-out and then fails.
   await as(a,parent); code=await invite(a,'parent'); await as(c,player);
-  await b.query('begin'); await b.query('select public.game9k_disable_progress()');
+  await b.query('begin'); await b.query('select public.game9k_disable_progress(auth.uid(),(select progress_epoch from public.game9k_progress_profiles))');
   pending=accept(c,code,'parent'); pending.catch(()=>{}); await blocked(c);
   await b.query('commit'); await assert.rejects(pending,/Invalid invitation/);
   assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links')).rows[0].n,0);
 
   // Concurrent starts are serialized, including the tenth-event daily limit.
-  await b.query("select public.game9k_enable_progress(true,'Sample')");
+  await b.query("select public.game9k_enable_progress(true,'Sample',auth.uid())");
   for(let i=0;i<9;i++) await b.query('select public.game9k_record_play_start($1,(select progress_epoch from public.game9k_progress_profiles),auth.uid())',[`game${i}`]);
   await as(a,player); await b.query('begin');
   assert.equal((await b.query("select public.game9k_record_play_start('game9',(select progress_epoch from public.game9k_progress_profiles),auth.uid()) ok")).rows[0].ok,true);
@@ -103,13 +103,21 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
 
   // A queued start from the previous opt-in cannot record after opt-out/re-enable.
   const oldEpoch=(await b.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
-  await b.query('begin'); await b.query('select public.game9k_disable_progress()');
-  await b.query("select public.game9k_enable_progress(true,'Sample')");
+  await b.query('begin'); await b.query('select public.game9k_disable_progress(auth.uid(),(select progress_epoch from public.game9k_progress_profiles))');
+  await b.query("select public.game9k_enable_progress(true,'Sample',auth.uid())");
   pending=a.query("select public.game9k_record_play_start('game11',$1,auth.uid())",[oldEpoch]); pending.catch(()=>{}); await blocked(a);
   await b.query('commit'); await assert.rejects(pending,/Progress not enabled or changed/);
   const newEpoch=(await b.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
   assert.notEqual(newEpoch,oldEpoch);
   assert.equal((await b.query("select public.game9k_record_play_start('game11',$1,auth.uid()) ok",[newEpoch])).rows[0].ok,true);
+
+  // A delayed opt-out cannot delete a newer opt-in after the lock is released.
+  await b.query('begin');
+  await b.query('select public.game9k_disable_progress(auth.uid(),$1)',[newEpoch]);
+  await b.query("select public.game9k_enable_progress(true,'Sample',auth.uid())");
+  pending=a.query('select public.game9k_disable_progress(auth.uid(),$1)',[newEpoch]); pending.catch(()=>{}); await blocked(a);
+  await b.query('commit'); await assert.rejects(pending,/Progress changed|Progress unavailable/);
+  assert.notEqual((await b.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch,newEpoch);
 
   // Dismissal holds the player's lock; a racing suggestion cannot recreate it.
   await as(a,parent); code=await invite(a,'parent');
