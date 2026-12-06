@@ -1,0 +1,36 @@
+import { createClient } from '@supabase/supabase-js';
+import { configFromEnv, manageSubmissionPR } from '../../../../lib/github-app-pr';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+export async function POST(request) {
+  const auth = request.headers.get('authorization') || '';
+  if (!/^Bearer [^\s]+$/.test(auth)) return Response.json({error:'Bạn cần đăng nhập.'},{status:401});
+  let body;
+  try { body = await request.json(); } catch { return Response.json({error:'Yêu cầu không hợp lệ.'},{status:400}); }
+  if (!body || typeof body.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id) || !['sync','merge','close'].includes(body.action)) return Response.json({error:'Yêu cầu không hợp lệ.'},{status:400});
+  if (body.action === 'close' && (typeof body.reason !== 'string' || !body.reason.trim() || body.reason.trim().length > 1000)) return Response.json({error:'Cần nhập lý do từ chối.'},{status:400});
+  if (body.action === 'merge' && (typeof body.sha !== 'string' || !/^[0-9a-f]{40}$/i.test(body.sha))) return Response.json({error:'Hãy cập nhật và kiểm tra PR trước khi merge.'},{status:400});
+  let config;
+  try { config = configFromEnv(process.env); } catch { return Response.json({error:'GitHub App chưa được cấu hình.'},{status:503}); }
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return Response.json({error:'Supabase chưa được cấu hình.'},{status:503});
+  const token=auth.slice(7);
+  const client=createClient(url,key,{global:{headers:{Authorization:`Bearer ${token}`}},auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const {data:identity,error:authError}=await client.auth.getUser(token);
+  if (authError || !identity.user) return Response.json({error:'Phiên đăng nhập không hợp lệ.'},{status:401});
+  const {data:admin,error:adminError}=await client.rpc('game9k_is_admin');
+  if (adminError || admin !== true) return Response.json({error:'Không có quyền admin.'},{status:403});
+  const {data:submission,error:readError}=await client.from('game9k_submissions').select('id,status,pr_url').eq('id',body.id).maybeSingle();
+  if (readError || !submission?.pr_url || !['pr_open','pr_merged','pr_closed'].includes(submission.status)) return Response.json({error:'Không tìm thấy PR của hồ sơ.'},{status:404});
+  try {
+    const result=await manageSubmissionPR(submission,config,body.action,body.sha);
+    const reason = body.action === 'close' && result.status === 'pr_closed' ? body.reason.trim() : null;
+    const {error}=await client.rpc('game9k_sync_submission_pr',{submission_id:body.id,pull_url:result.url,new_status:result.status,reason});
+    if (error) throw new Error('Could not synchronize PR status');
+    return Response.json(result);
+  } catch (error) {
+    console.error('Submission PR management failed:',error.message);
+    return Response.json({error:'Không thể thực hiện hoặc đồng bộ PR. Hãy kiểm tra PR trên GitHub và cập nhật trạng thái trước khi thử lại.'},{status:502});
+  }
+}
