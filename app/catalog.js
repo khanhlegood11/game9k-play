@@ -6,6 +6,7 @@ import groups from '../data/categories.json';
 import games from '../data/games.json';
 import translations from '../data/translations.json';
 import viDescriptions from '../data/descriptions-vi.json';
+import englishDescriptions from '../data/descriptions-en.json';
 import multilingualDescriptions from '../data/descriptions-multilingual.json';
 import fallbackNotices from '../data/description-fallback-notices.json';
 import emptyMessages from '../data/catalog-empty-translations.json';
@@ -111,7 +112,7 @@ export default function Catalog({ categoryIndex = '' }) {
     const group = groups.find(item => String(item.index) === String(index));
     router.push(group ? `/${group.slug}/` : '/');
   }
-  const translatedDescription = translatedGameDescription(game, lang, viDescriptions, multilingualDescriptions);
+  const translatedDescription = translatedGameDescription(game, lang, viDescriptions, multilingualDescriptions, englishDescriptions);
   function openGame(g) { setGame(g); setPlaying(false); }
   function playGame() {
     const updated = [game.url, ...recent.filter(url => url !== game.url)].slice(0, 10);
