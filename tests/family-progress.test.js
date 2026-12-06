@@ -14,15 +14,15 @@ test('opt-in, bounded participation, two-way pairing, private suggestions and un
   await db.query('insert into auth.users(id) values ($1),($2),($3)',[parent,child,stranger]);
   for(let i=1;i<=11;i++) await db.query('insert into public.game9k_progress_catalog(game_id) values ($1)',['game'+i]);
   await db.exec('set role authenticated'); await as(child);
-  await assert.rejects(db.query("select public.game9k_record_play_start('game1')"));
+  await assert.rejects(db.query("select public.game9k_record_play_start('game1',(select progress_epoch from public.game9k_progress_profiles))"));
   await assert.rejects(db.query("select public.game9k_enable_progress(false,'Sample')"));
   await db.query("select public.game9k_enable_progress(true,'Sample')");
-  await assert.rejects(db.query("select public.game9k_record_play_start('unknown-game')"));
+  await assert.rejects(db.query("select public.game9k_record_play_start('unknown-game',(select progress_epoch from public.game9k_progress_profiles))"));
   await assert.rejects(db.query("insert into public.game9k_progress_catalog(game_id) values ('unknown-game')"));
-  assert.equal((await db.query("select public.game9k_record_play_start('game1') as ok")).rows[0].ok,true);
-  assert.equal((await db.query("select public.game9k_record_play_start('game1') as ok")).rows[0].ok,false);
-  for(let i=2;i<=10;i++) assert.equal((await db.query('select public.game9k_record_play_start($1) as ok',['game'+i])).rows[0].ok,true);
-  assert.equal((await db.query("select public.game9k_record_play_start('game11') as ok")).rows[0].ok,false);
+  assert.equal((await db.query("select public.game9k_record_play_start('game1',(select progress_epoch from public.game9k_progress_profiles)) as ok")).rows[0].ok,true);
+  assert.equal((await db.query("select public.game9k_record_play_start('game1',(select progress_epoch from public.game9k_progress_profiles)) as ok")).rows[0].ok,false);
+  for(let i=2;i<=10;i++) assert.equal((await db.query('select public.game9k_record_play_start($1,(select progress_epoch from public.game9k_progress_profiles)) as ok',['game'+i])).rows[0].ok,true);
+  assert.equal((await db.query("select public.game9k_record_play_start('game11',(select progress_epoch from public.game9k_progress_profiles)) as ok")).rows[0].ok,false);
   assert.equal((await db.query('select participation_points from public.game9k_progress_profiles')).rows[0].participation_points,10);
   await assert.rejects(db.query("select public.game9k_purge_old_play_starts(current_date)"));
   await assert.rejects(db.query("insert into public.game9k_play_starts(user_id,game_id) values ($1,'forged')",[child]));
@@ -147,7 +147,7 @@ test('isolated service sync supports every current game including records withou
   await db.exec('reset role; set role authenticated');
   await db.query("select set_config('request.jwt.claim.sub',$1,false)",[child]);
   await db.query("select public.game9k_enable_progress(true,'Sample')");
-  assert.equal((await db.query('select public.game9k_record_play_start($1) as ok',[key])).rows[0].ok,true);
+  assert.equal((await db.query('select public.game9k_record_play_start($1,(select progress_epoch from public.game9k_progress_profiles)) as ok',[key])).rows[0].ok,true);
   assert.equal((await db.query('select participation_points from public.game9k_progress_profiles')).rows[0].participation_points,1);
  } finally { await db.close(); }
 });
@@ -234,4 +234,24 @@ test('player dismisses suggestions across links, controls restoration, and paren
   await db.query("select public.game9k_enable_progress(true,'Sample')");
   assert.equal((await db.query('select * from public.game9k_family_suppressed_games')).rows.length,0);
  } finally { await db.close(); }
+});
+
+test('old opt-in epochs cannot record after opting out and in or for another account',async()=>{
+ const db=new PGlite();const as=async id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+ try {
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));
+  await db.query('insert into auth.users(id) values ($1),($2)',[child,parent]);
+  await db.exec("insert into public.game9k_progress_catalog(game_id) values('game1'); set role authenticated");
+  await as(child);await db.query("select public.game9k_enable_progress(true,'Sample')");
+  const old=(await db.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  await assert.rejects(db.query("select public.game9k_record_play_start('game1',null)"));
+  await db.query('select public.game9k_disable_progress()'); await db.query("select public.game9k_enable_progress(true,'Sample')");
+  const current=(await db.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  assert.notEqual(old,current);
+  await assert.rejects(db.query("select public.game9k_record_play_start('game1',$1)",[old]));
+  await as(parent);await db.query("select public.game9k_enable_progress(true,'Sample')");
+  await assert.rejects(db.query("select public.game9k_record_play_start('game1',$1)",[current]));
+  await as(child);assert.equal((await db.query("select public.game9k_record_play_start('game1',$1) ok",[current])).rows[0].ok,true);
+ } finally {await db.close();}
 });

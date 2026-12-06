@@ -94,12 +94,22 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
 
   // Concurrent starts are serialized, including the tenth-event daily limit.
   await b.query("select public.game9k_enable_progress(true,'Sample')");
-  for(let i=0;i<9;i++) await b.query('select public.game9k_record_play_start($1)',[`game${i}`]);
+  for(let i=0;i<9;i++) await b.query('select public.game9k_record_play_start($1,(select progress_epoch from public.game9k_progress_profiles))',[`game${i}`]);
   await as(a,player); await b.query('begin');
-  assert.equal((await b.query("select public.game9k_record_play_start('game9') ok")).rows[0].ok,true);
-  pending=a.query("select public.game9k_record_play_start('game10') ok"); await blocked(a);
+  assert.equal((await b.query("select public.game9k_record_play_start('game9',(select progress_epoch from public.game9k_progress_profiles)) ok")).rows[0].ok,true);
+  pending=a.query("select public.game9k_record_play_start('game10',(select progress_epoch from public.game9k_progress_profiles)) ok"); await blocked(a);
   await b.query('commit'); assert.equal((await pending).rows[0].ok,false);
   assert.equal((await admin.query('select participation_points::int n from public.game9k_progress_profiles where user_id=$1',[player])).rows[0].n,10);
+
+  // A queued start from the previous opt-in cannot record after opt-out/re-enable.
+  const oldEpoch=(await b.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  await b.query('begin'); await b.query('select public.game9k_disable_progress()');
+  await b.query("select public.game9k_enable_progress(true,'Sample')");
+  pending=a.query("select public.game9k_record_play_start('game11',$1)",[oldEpoch]); pending.catch(()=>{}); await blocked(a);
+  await b.query('commit'); await assert.rejects(pending,/Progress not enabled or changed/);
+  const newEpoch=(await b.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  assert.notEqual(newEpoch,oldEpoch);
+  assert.equal((await b.query("select public.game9k_record_play_start('game11',$1) ok",[newEpoch])).rows[0].ok,true);
 
   // Dismissal holds the player's lock; a racing suggestion cannot recreate it.
   await as(a,parent); code=await invite(a,'parent');
