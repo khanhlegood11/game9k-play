@@ -52,3 +52,14 @@ test('menu documents support compact wide-screen and reachable document navigati
   assert.match(about, /\.philosophy-stack, \.logic-stack\s*\{\s*display:\s*grid/);
   assert.match(whitepaper, /\.wp-sidebar\s*\{[^}]*max-height:[^}]*overflow-y:\s*auto/);
 });
+
+test('document navigation exposes reading position and task heroes avoid untranslated labels', () => {
+  const paper = fs.readFileSync('app/whitepaper/whitepaper-content.js', 'utf8');
+  assert.match(paper, /aria-current=\{activeSection === id \? 'location' : undefined\}/);
+  assert.match(paper, /removeEventListener\('scroll', schedule\)/);
+  for (const name of ['studio', 'funding', 'admin', 'account']) {
+    const hero = fs.readFileSync(`app/components/${name}-hero.js`, 'utf8');
+    assert.doesNotMatch(hero, /GAME9K ·/);
+    assert.match(hero, /<h1>\{t\[0\]\}<\/h1>/);
+  }
+});

@@ -7,7 +7,6 @@
   overflow-wrap: anywhere;
 }
 .studio-hero { max-width: 820px; min-width: 0; padding: 54px 0 30px; }
-.studio-hero .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: normal; }
 .studio-hero h1 { font-size: clamp(2.3rem, 6vw, 4.5rem); line-height: 1.05; margin: 12px 0; }
 .studio-hero p, .studio-panel p { color: var(--ink-muted); line-height: 1.7; }
 .studio-panel {
@@ -56,7 +55,6 @@
 
 /* Give task pages a clear starting point without competing with their forms. */
 .studio-hero { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); gap: 12px 48px; align-items: end; padding: 64px 0 36px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 24px; }
-.studio-hero .eyebrow { grid-column: 1 / -1; margin: 0; font-size: 12px; }
 .studio-hero h1 { margin: 0; font-size: clamp(36px, 4vw, 56px); letter-spacing: -.035em; }
 .studio-hero p:last-child { max-width: 440px; margin: 0; padding-bottom: 4px; }
 .studio-panel { padding: clamp(20px, 2.5vw, 32px); margin: 20px 0; }
@@ -70,7 +68,6 @@
 .studio-alert { line-height: 1.6; }
 @media (max-width: 750px) {
   .studio-hero { grid-template-columns: 1fr; padding: 40px 0 28px; gap: 12px; }
-  .studio-hero .eyebrow { grid-column: auto; }
 }
 @media (max-width: 650px) { .studio-panel { padding: 20px; } }
 /* The shared language picker is navigation, not a form field. */
