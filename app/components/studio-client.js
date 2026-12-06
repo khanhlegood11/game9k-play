@@ -8,6 +8,7 @@ import { pageSlice, prLabel, fetchAllPages } from '../../lib/studio-pagination';
 import './studio.css';
 import { useLanguage } from './language';
 import accountTranslations from '../../data/account-translations.json';
+import sessionLoading from '../../data/session-loading-translations.json';
 import studioTranslations from '../../data/studio-translations.json';
 import fundingTranslations from '../../data/funding-translations.json';
 import adminTranslations from '../../data/admin-translations.json';
@@ -39,6 +40,7 @@ export default function StudioClient({ mode }) {
   const categoryLabel = key => { const group = groups.find(g => g.keys.includes(key)); return group ? catalogTranslations[lang][13][group.index] : key; };
   const [studioMessage, setStudioMessage] = useState(null);
   const [authMessage, setAuthMessage] = useState(null);
+  const [sessionReady, setSessionReady] = useState(false);
   const [user, setUser] = useState(null), [email, setEmail] = useState(''), [password, setPassword] = useState('');
   const [message, setMessage] = useState(''), [items, setItems] = useState([]), [isAdmin, setIsAdmin] = useState(false);
   const [form, setForm] = useState({studio_name:'', titolo:'', url:'', img:'', desc:'', categoria:'puzzle'});
@@ -70,9 +72,21 @@ export default function StudioClient({ mode }) {
       current.searchParams.delete('error'); current.searchParams.delete('error_code'); current.searchParams.delete('error_description');
       current.hash = ''; window.history.replaceState(null, '', current.pathname + current.search);
     }
-    client.auth.getSession().then(({data}) => { setUser(data.session?.user || null); load(data.session?.user || null); });
-    const {data} = client.auth.onAuthStateChange((_event, session) => { const next = session?.user || null; setUser(next); setTimeout(() => load(next), 0); });
-    return () => data.subscription.unsubscribe();
+    let mounted = true;
+    client.auth.getSession().then(({data}) => {
+      if (!mounted) return;
+      const next = data.session?.user || null;
+      setUser(next); setSessionReady(true); load(next);
+    }).catch(error => {
+      if (!mounted) return;
+      setAuthMessage({ detail: error.message }); setSessionReady(true);
+    });
+    const {data} = client.auth.onAuthStateChange((_event, session) => {
+      if (!mounted) return;
+      const next = session?.user || null;
+      setUser(next); setSessionReady(true); setTimeout(() => { if (mounted) load(next); }, 0);
+    });
+    return () => { mounted = false; data.subscription.unsubscribe(); };
   }, [mode]);
   async function auth(action) {
     setBusy(true); setMessage(''); setAuthMessage(null);
@@ -132,6 +146,7 @@ export default function StudioClient({ mode }) {
     setFundingMessage(error ? { key: 30, detail: error.message } : { key: 31 }); setBusy(false);
   }
   if (!client) return <div className="studio-alert" role="status">{accountText[12]}</div>;
+  if (!sessionReady) return <section className="studio-panel session-loading" role="status" aria-live="polite"><span className="session-loading-indicator" aria-hidden="true" />{sessionLoading[lang]}</section>;
   return <>
     <section className={`studio-panel account-panel${user ? ' account-panel-signed-in' : ''}${mode === 'account' ? ' account-panel-page' : ''}`}><h2>{accountText[2]}</h2>{user ? <div className="studio-account"><span>{accountText[3]} {user.email}</span><button className="account-signout" type="button" onClick={() => client.auth.signOut()}>{accountText[4]}</button></div> : <><p>{accountText[5]}</p><button className="auth-google" type="button" disabled={busy} onClick={googleAuth}>{accountText[6]}</button><p className="auth-divider">{accountText[7]}</p><div className="studio-auth"><label>{accountText[8]}<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} /></label><label>{accountText[9]}<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} /></label><button type="button" disabled={busy || !email || !password} onClick={()=>auth('login')}>{accountText[10]}</button><button className="auth-secondary" type="button" disabled={busy || !email || !password} onClick={()=>auth('signup')}>{accountText[11]}</button></div></>}</section>
     {authMessage && <p className="studio-alert" role="status">{authMessage.key != null && accountText[authMessage.key]} {authMessage.detail || (authMessage.fallback != null ? accountText[authMessage.fallback] : '')}</p>}
