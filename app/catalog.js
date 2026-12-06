@@ -8,6 +8,7 @@ import translations from '../data/translations.json';
 import viDescriptions from '../data/descriptions-vi.json';
 import multilingualDescriptions from '../data/descriptions-multilingual.json';
 import fallbackNotices from '../data/description-fallback-notices.json';
+import emptyMessages from '../data/catalog-empty-translations.json';
 import { pageSizeForGrid } from '../lib/catalog-pagination';
 import { translatedGameDescription } from '../lib/game-description';
 import { useLanguage } from './components/language';
@@ -42,6 +43,7 @@ export default function Catalog({ categoryIndex = '' }) {
   const category = String(categoryIndex || '');
   const [pageSize, setPageSize] = useState(4);
   const gridRef = useRef(null);
+  const dialogRef = useRef(null);
   const [page, setPage] = useState(1);
   const [game, setGame] = useState(null);
   const [playing, setPlaying] = useState(false);
@@ -69,9 +71,34 @@ export default function Catalog({ categoryIndex = '' }) {
   }, [showGrid]);
   useEffect(() => {
     if (!game) return;
-    const onKey = event => { if (event.key === 'Escape') { setGame(null); setPlaying(false); } };
+    const previouslyFocused = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const dialog = dialogRef.current;
+    dialog?.querySelector('button')?.focus();
+    const onKey = event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setGame(null);
+        setPlaying(false);
+      } else if (event.key === 'Tab' && dialog) {
+        const controls = Array.from(dialog.querySelectorAll('button:not(:disabled), iframe, a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'));
+        if (!controls.length) { event.preventDefault(); return; }
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+          event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+          event.preventDefault(); first.focus();
+        }
+      }
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) previouslyFocused.focus();
+    };
   }, [game]);
   const filtered = useMemo(() => {
     const group = groups.find(x => String(x.index) === category);
@@ -110,12 +137,13 @@ export default function Catalog({ categoryIndex = '' }) {
     {recentGames.length > 0 && !query && !category && <section className="recent"><h2>{t[5]}</h2><div className="recent-list">{recentGames.map(card)}</div></section>}
     {showGrid ? <section className="catalog" aria-label={t[0]}><div className="catalog-header"><h2>{category ? t[13][Number(category)] : t[0]}</h2><span>{filtered.length}</span></div>
       <div className="game-grid" ref={gridRef}>{filtered.slice((page - 1) * pageSize, page * pageSize).map(card)}</div>
+      {filtered.length === 0 && <p className="catalog-empty" role="status">{emptyMessages[lang]}</p>}
       {pages > 1 && <nav className="pagination"><button type="button" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1} aria-label={t[11]}>‹</button><span>{page} / {pages}</span><button type="button" onClick={() => setPage(p => Math.min(pages, p + 1))} disabled={page >= pages} aria-label={t[12]}>›</button></nav>}
     </section> : <div className="category-list">
       {groups.filter(group => !category || String(group.index) === category).map(group => <CategoryRow key={group.index} title={t[13][group.index]} labels={t}
         items={games.filter(g => group.keys.includes((g.categoria || '').toLowerCase()))} card={card}
         onShowAll={() => selectCategory(group.index)} />)}
     </div>}
-    {game && <div className="overlay" onClick={() => { setGame(null); setPlaying(false); }}><section className="dialog" role="dialog" aria-modal="true" aria-label={game.titolo} onClick={e => e.stopPropagation()}><button className="close" onClick={() => { setGame(null); setPlaying(false); }} aria-label={t[8]}>×</button>{playing ? <iframe title={game.titolo} src={game.url} allowFullScreen referrerPolicy="no-referrer" /> : <div className="game-info"><img className="game-info-art" src={game.img} alt="" /><h2>{game.titolo}</h2>{!translatedDescription && <p className="translation-notice">{fallbackNotices[lang]}</p>}<p lang={translatedDescription ? lang : undefined}>{translatedDescription || game.desc}</p><button className="play" onClick={playGame}>{t[6]}</button></div>}</section></div>}
+    {game && <div className="overlay" onClick={() => { setGame(null); setPlaying(false); }}><section ref={dialogRef} className="dialog" role="dialog" aria-modal="true" aria-label={game.titolo} onClick={e => e.stopPropagation()}><button className="close" onClick={() => { setGame(null); setPlaying(false); }} aria-label={t[8]}>×</button>{playing ? <iframe title={game.titolo} src={game.url} allowFullScreen referrerPolicy="no-referrer" /> : <div className="game-info"><img className="game-info-art" src={game.img} alt="" /><h2>{game.titolo}</h2>{!translatedDescription && <p className="translation-notice">{fallbackNotices[lang]}</p>}<p lang={translatedDescription ? lang : undefined}>{translatedDescription || game.desc}</p><button className="play" onClick={playGame}>{t[6]}</button></div>}</section></div>}
   </main>;
 }
