@@ -11,6 +11,7 @@ import accountTranslations from '../../data/account-translations.json';
 import studioTranslations from '../../data/studio-translations.json';
 import fundingTranslations from '../../data/funding-translations.json';
 import adminTranslations from '../../data/admin-translations.json';
+import adminMessages from '../../data/admin-messages.json';
 
 const categoryKeys = [...new Set(groups.flatMap(g => g.keys))];
 
@@ -27,6 +28,8 @@ export default function StudioClient({ mode }) {
   const st = studioTranslations[lang];
   const ft = fundingTranslations[lang];
   const at = adminTranslations[lang];
+  const am = adminMessages[lang];
+  const [adminMessage, setAdminMessage] = useState(null);
   const statusLabels = {pending:st[20], rejected:st[21], pr_creating:st[22], pr_open:st[23], pr_closed:st[24], pr_merged:st[25]};
   const [fundingMessage, setFundingMessage] = useState(null);
   const categoryLabel = key => { const group = groups.find(g => g.keys.includes(key)); return group ? catalogTranslations[lang][13][group.index] : key; };
@@ -49,7 +52,7 @@ export default function StudioClient({ mode }) {
       if (admin) { const result = await fetchAllPages((start,end) => client.from('game9k_funding_interest').select('id,round_id,contact,message,created_at').order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,end)); if (result.error) setFundingMessage({ key: 27, detail: result.error.message }); else setRegistrations(result.data || []); } else setRegistrations([]);
     } else if (u && mode !== 'account' && (mode !== 'admin' || admin)) {
       const {data,error} = await fetchAllPages((start,end) => client.from('game9k_submissions').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,end));
-      if (error) { if (mode === 'studio') setStudioMessage({ loadError: error.message }); else setMessage('Không tải được hồ sơ: ' + error.message); } else { if (mode === 'studio') setStudioMessage(prev => prev?.loadError ? null : prev); setItems(data || []); }
+      if (error) { if (mode === 'studio') setStudioMessage({ loadError: error.message }); else setAdminMessage({ key: 0, detail: error.message }); } else { if (mode === 'studio') setStudioMessage(prev => prev?.loadError ? null : prev); setItems(data || []); }
     } else setItems([]);
   }
   useEffect(() => {
@@ -85,35 +88,35 @@ export default function StudioClient({ mode }) {
     if (!error) { setForm({studio_name:'',titolo:'',url:'',img:'',desc:'',categoria:'puzzle'}); await load(user); } setBusy(false);
   }
   async function reject(id) {
-    setBusy(true); const {error} = await client.rpc('game9k_reject_submission',{submission_id:id,reason:reasons[id] || ''});
-    setMessage(error ? 'Không thể từ chối: ' + error.message : 'Đã từ chối và lưu lý do.'); if (!error) await load(user); setBusy(false);
+    setBusy(true); setAdminMessage(null); const {error} = await client.rpc('game9k_reject_submission',{submission_id:id,reason:reasons[id] || ''});
+    setAdminMessage(error ? { key: 1, detail: error.message } : { key: 2 }); if (!error) await load(user); setBusy(false);
   }
   async function createPR(id) {
-    setBusy(true); setMessage('');
+    setBusy(true); setAdminMessage(null);
     try {
       const {data} = await client.auth.getSession();
-      if (!data.session?.access_token) throw new Error('Bạn cần đăng nhập lại.');
+      if (!data.session?.access_token) { setAdminMessage({ key: 3 }); return; }
       const response = await fetch('/api/admin/create-pr/', {method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${data.session.access_token}`}, body:JSON.stringify({id})});
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Không thể tạo PR.');
-      setMessage('Đã tạo hoặc đồng bộ PR; chỉ merge PR sau khi kiểm tra mới xuất bản game.');
-    } catch (error) { setMessage(error.message || 'Không thể tạo PR.'); }
+      if (!response.ok) { setAdminMessage({ key: 4, detail: result.error }); return; }
+      setAdminMessage({ key: 5 });
+    } catch (error) { setAdminMessage({ key: 4, detail: error.message }); }
     finally { await load(user); setBusy(false); }
   }
   async function managePR(item, action) {
     const reason = (reasons[item.id] || '').trim(), sha = prHeads[item.id];
     if (action === 'close' && (!reason || !window.confirm(at[22].replace('{game}', item.titolo)))) return;
     if (action === 'merge' && (!sha || !window.confirm(at[23].replace('{game}', item.titolo)))) return;
-    setBusy(true); setMessage('');
+    setBusy(true); setAdminMessage(null);
     try {
       const {data} = await client.auth.getSession();
-      if (!data.session?.access_token) throw new Error('Bạn cần đăng nhập lại.');
+      if (!data.session?.access_token) { setAdminMessage({ key: 3 }); return; }
       const response = await fetch('/api/admin/manage-pr/', {method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${data.session.access_token}`},body:JSON.stringify({id:item.id,action,reason,sha,note:approvalNotes[item.id] || ''})});
       const result = await response.json();
-      if (!response.ok) { setPrHeads(prev=>({...prev,[item.id]:null})); throw new Error(result.error || 'Không thể xử lý PR.'); }
+      if (!response.ok) { setPrHeads(prev=>({...prev,[item.id]:null})); setAdminMessage({ key: 6, detail: result.error }); return; }
       setPrHeads(prev=>({...prev,[item.id]:result.status === 'pr_open' ? result.sha : null}));
-      setMessage(action === 'sync' ? 'Đã cập nhật trạng thái PR từ GitHub.' : result.status === 'pr_merged' ? 'PR đã được merge trên GitHub. Game sẽ xuất bản sau khi triển khai.' : result.status === 'pr_closed' ? 'PR đã đóng trên GitHub.' : 'PR vẫn đang mở; hãy kiểm tra trên GitHub.');
-    } catch (error) { setMessage(error.message || 'Không thể xử lý PR.'); }
+      setAdminMessage({ key: action === 'sync' ? 7 : result.status === 'pr_merged' ? 8 : result.status === 'pr_closed' ? 9 : 10 });
+    } catch (error) { setAdminMessage({ key: 6, detail: error.message }); }
     finally { await load(user); setBusy(false); }
   }
   async function addRound(e) {
@@ -129,6 +132,7 @@ export default function StudioClient({ mode }) {
     <section className="studio-panel"><h2>{accountText[2]}</h2>{user ? <div className="studio-account"><span>{accountText[3]} {user.email}</span><button type="button" onClick={() => client.auth.signOut()}>{accountText[4]}</button></div> : <><p>{accountText[5]}</p><button type="button" disabled={busy} onClick={googleAuth}>{accountText[6]}</button><p>{accountText[7]}</p><div className="studio-auth"><label>{accountText[8]}<input type="email" value={email} onChange={e=>setEmail(e.target.value)} /></label><label>{accountText[9]}<input type="password" value={password} onChange={e=>setPassword(e.target.value)} /></label><button type="button" disabled={busy || !email || !password} onClick={()=>auth('login')}>{accountText[10]}</button><button type="button" disabled={busy || !email || !password} onClick={()=>auth('signup')}>{accountText[11]}</button></div></>}</section>
     {authMessage && <p className="studio-alert" role="status">{authMessage.key != null && accountText[authMessage.key]} {authMessage.detail || (authMessage.fallback != null ? accountText[authMessage.fallback] : '')}</p>}
     {message && <p className="studio-alert" role="status">{message}</p>}
+    {adminMessage && <p className="studio-alert" role="status">{am[adminMessage.key]} {adminMessage.detail}</p>}
     {fundingMessage && <p className="studio-alert" role="status">{ft[fundingMessage.key]} {fundingMessage.detail}</p>}
     {studioMessage && <p className="studio-alert" role="status">{studioMessage.loadError ? `${st[31]} ${studioMessage.loadError}` : studioMessage.error ? `${st[18]} ${studioMessage.error}` : st[19]}</p>}
     {mode === 'studio' && user && <><section className="studio-panel"><h2>{st[2]}</h2><p>{st[3]}</p><form onSubmit={submit} className="studio-form">{[['studio_name',st[4],'text'],['titolo',st[5],'text'],['url',st[6],'url'],['img',st[7],'url']].map(([k,label,type])=><label key={k}>{label}<input required type={type} value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})} maxLength={k==='studio_name'?100:k==='titolo'?120:2048} /></label>)}<label>{st[8]}<select value={form.categoria} onChange={e=>setForm({...form,categoria:e.target.value})}>{categoryKeys.map(k=><option key={k} value={k}>{categoryLabel(k)}</option>)}</select></label><label>{st[9]}<textarea required maxLength={3000} value={form.desc} onChange={e=>setForm({...form,desc:e.target.value})} /></label><button disabled={busy}>{st[10]}</button></form></section><section className="studio-panel"><h2>{st[11]}</h2><PaginatedList items={items} empty={st[12]} label="hồ sơ" studioText={st}>{i=><article className="studio-card" key={i.id}><h3>{i.titolo} · {i.studio_name}</h3><p>{i.desc}</p><p>{st[13]} {categoryLabel(i.categoria)} · {st[14]} {({pending:st[20],rejected:st[21],pr_creating:st[22],pr_open:st[23],pr_closed:st[24],pr_merged:st[25]})[i.status] || i.status}</p><p><a href={i.url} target="_blank" rel="noreferrer">{st[15]}</a> · <a href={i.img} target="_blank" rel="noreferrer">{st[16]}</a></p>{i.rejection_reason && <p>{st[17]} {i.rejection_reason}</p>}{i.pr_url && <a href={i.pr_url} target="_blank" rel="noreferrer">{prLabel(i.pr_url)}</a>}</article>}</PaginatedList></section></>}
