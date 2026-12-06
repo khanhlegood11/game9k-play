@@ -102,6 +102,20 @@ begin
  select p.progress_epoch into e from public.game9k_progress_profiles p where p.user_id=auth.uid();
  return query select v,e;
 end $$;
+-- Reconciliation fence: serialize with consent mutations and invalidate their
+-- previously issued versions, then return the state observed under that lock.
+-- A timeout of this RPC is still ambiguous; repeating the fence is safe.
+create function public.game9k_fence_progress_consent(p_expected_user_id uuid)
+returns table(consent_version uuid, progress_epoch uuid) language plpgsql security definer set search_path = '' as $$
+declare v uuid; e uuid;
+begin
+ if auth.uid() is null then raise exception 'Authentication required'; end if;
+ if p_expected_user_id is distinct from auth.uid() then raise exception 'Account changed'; end if;
+ insert into public.game9k_progress_consent_versions(user_id) values(auth.uid()) on conflict do nothing;
+ update public.game9k_progress_consent_versions c set consent_version=gen_random_uuid() where c.user_id=auth.uid() returning c.consent_version into v;
+ select p.progress_epoch into e from public.game9k_progress_profiles p where p.user_id=auth.uid();
+ return query select v,e;
+end $$;
 -- The nickname is self-chosen, not verified identity or proof of guardianship.
 create function public.game9k_enable_progress(p_confirm_13_plus boolean, p_nickname text, p_expected_user_id uuid, p_consent_version uuid) returns void language plpgsql security definer set search_path = '' as $$
 declare current_version uuid;
@@ -359,5 +373,5 @@ begin
 end $$;
 revoke all on function public.game9k_purge_old_play_starts(date) from public, anon, authenticated;
 grant execute on function public.game9k_purge_old_play_starts(date) to service_role;
-revoke all on function public.game9k_prepare_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean), public.game9k_accept_family_invite(text,text,text,boolean), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_dismiss_recommendation(uuid), public.game9k_restore_suppressed_game(text), public.game9k_remove_recommendation(uuid) from public, anon;
-grant execute on function public.game9k_prepare_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean), public.game9k_accept_family_invite(text,text,text,boolean), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_dismiss_recommendation(uuid), public.game9k_restore_suppressed_game(text), public.game9k_remove_recommendation(uuid) to authenticated;
+revoke all on function public.game9k_prepare_progress_consent(uuid), public.game9k_fence_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean), public.game9k_accept_family_invite(text,text,text,boolean), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_dismiss_recommendation(uuid), public.game9k_restore_suppressed_game(text), public.game9k_remove_recommendation(uuid) from public, anon;
+grant execute on function public.game9k_prepare_progress_consent(uuid), public.game9k_fence_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean), public.game9k_accept_family_invite(text,text,text,boolean), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_dismiss_recommendation(uuid), public.game9k_restore_suppressed_game(text), public.game9k_remove_recommendation(uuid) to authenticated;

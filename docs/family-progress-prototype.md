@@ -282,7 +282,8 @@ the play-start coordinator. It has no access to invitation or family data and
 must never be given a service-role client.
 
 Callers of future opt-in/out mutations must call `beginConsentChange` before the
-RPC and release its returned function only after the mutation settles. Refreshes
+RPC and release its returned function only after a confirmed result or successful
+reconciliation fence. Refreshes
 remain paused even if auth events occur during the mutation. If an RPC times out,
 its result may be unknown: reconcile the database and explain the outcome rather
 than claiming success. The cache does not observe consent changes on another
@@ -310,9 +311,22 @@ An isolated PostgreSQL test covers a previously confirmed enable waiting behind
 a successful opt-out. In the opposite order, an opt-out based on an older version
 fails instead of pretending success; the user must be told and a fresh action
 confirmed against reconciled state. Timeouts are ambiguous and can commit after a
-client stops waiting. Reconciliation, challenge freshness, double-click handling,
-cross-device UI and real network failures still need end-to-end design and testing.
-There is no UI or live RPC integration for this protocol.
+client stops waiting. The draft `game9k_fence_progress_consent` serializes on the
+same marker, rotates it, and returns the profile state seen under that lock. An
+older request that committed first is reflected; one arriving after the fence
+with an old version is rejected. A timeout of the fence itself is still ambiguous;
+repeating it rotates the marker again and invalidates other pending confirmations.
+The returned state is only a point-in-time observation and can change again.
+
+`lib/progress-consent-actions.js` is an unwired user-scoped adapter: it pauses
+tracking for a confirmed mutation and retains that pause when the result is
+unknown; only a successful fence reconciliation releases it. A returned result
+is tagged with the captured user ID. A future UI must recheck the active account
+and revision before showing it and must never display one account's state in
+another session. Tests simulate lost responses, the real Supabase RPC builder
+with a mocked transport, and both PostgreSQL lock orderings; no live RPC or UI
+is connected. Challenge freshness, double-click handling, cross-device UI and
+real network failures still need end-to-end design and testing.
 
 The marker itself is personal data, is created when consent preparation is called,
 and remains until account deletion. Privacy/legal review of whether it may be

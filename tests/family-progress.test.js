@@ -310,3 +310,23 @@ test('consent versions reject stale confirmations and persist only a minimal mar
   assert.equal((await db.query('select * from public.game9k_progress_consent_versions where user_id=$1',[child])).rows.length,0);
  }finally {await db.close();}
 });
+
+test('consent reconciliation fences old requests and returns only the owner state',async()=>{
+ const db=new PGlite();const as=async id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+ try {
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));await db.query('insert into auth.users(id) values ($1),($2)',[child,parent]);await db.exec('set role authenticated');await as(child);
+  await assert.rejects(db.query('select * from public.game9k_fence_progress_consent($1)',[parent]),/Account changed/);
+  const prepared=(await db.query('select * from public.game9k_prepare_progress_consent($1)',[child])).rows[0];
+  const fenced=(await db.query('select * from public.game9k_fence_progress_consent($1)',[child])).rows[0];
+  assert.equal(fenced.progress_epoch,null);assert.notEqual(fenced.consent_version,prepared.consent_version);
+  await assert.rejects(db.query("select public.game9k_enable_progress(true,'Sample',$1,$2)",[child,prepared.consent_version]),/Consent changed/);
+  // A new explicit confirmation can use a fresh version after reconciliation.
+  await db.query("select public.game9k_enable_progress(true,'Sample',$1,$2)",[child,fenced.consent_version]);
+  const next=(await db.query('select * from public.game9k_fence_progress_consent($1)',[child])).rows[0];
+  assert.ok(next.progress_epoch);assert.notEqual(next.consent_version,fenced.consent_version);
+  const repeated=(await db.query('select * from public.game9k_fence_progress_consent($1)',[child])).rows[0];
+  assert.equal(repeated.progress_epoch,next.progress_epoch);assert.notEqual(repeated.consent_version,next.consent_version);
+  await db.exec('reset role; set role anon');await assert.rejects(db.query('select public.game9k_fence_progress_consent($1)',[child]));
+ }finally {await db.close();}
+});
