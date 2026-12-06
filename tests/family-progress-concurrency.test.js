@@ -144,6 +144,23 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   freshView=(await b.query('select * from public.game9k_prepare_progress_consent(auth.uid())')).rows[0];
   await b.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),$1)",[freshView.consent_version]);
 
+  // A fence waits for an earlier in-flight enable, then observes its commit.
+  let fenceView=(await b.query('select * from public.game9k_prepare_progress_consent(auth.uid())')).rows[0];
+  await b.query('select public.game9k_disable_progress(auth.uid(),$1,$2)',[fenceView.progress_epoch,fenceView.consent_version]);
+  fenceView=(await b.query('select * from public.game9k_prepare_progress_consent(auth.uid())')).rows[0];
+  await b.query('begin'); await b.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),$1)",[fenceView.consent_version]);
+  pending=a.query('select * from public.game9k_fence_progress_consent(auth.uid())'); await blocked(a);
+  await b.query('commit'); const observed=(await pending).rows[0]; assert.ok(observed.progress_epoch);
+  assert.notEqual(observed.consent_version,fenceView.consent_version);
+
+  // A fence that wins first invalidates a delayed old enable.
+  await b.query('select public.game9k_disable_progress(auth.uid(),$1,$2)',[observed.progress_epoch,observed.consent_version]);
+  fenceView=(await b.query('select * from public.game9k_prepare_progress_consent(auth.uid())')).rows[0];
+  await b.query('begin');const fence=(await b.query('select * from public.game9k_fence_progress_consent(auth.uid())')).rows[0];
+  pending=a.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),$1)",[fenceView.consent_version]); pending.catch(()=>{}); await blocked(a);
+  await b.query('commit');await assert.rejects(pending,/Consent changed/);assert.equal(fence.progress_epoch,null);
+  await b.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),$1)",[fence.consent_version]);
+
   // Dismissal holds the player's lock; a racing suggestion cannot recreate it.
   await as(a,parent); code=await invite(a,'parent');
   const newLink=(await accept(b,code,'parent')).rows[0].id;
