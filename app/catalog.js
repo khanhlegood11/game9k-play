@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import groups from '../data/categories.json';
 import games from '../data/games.json';
 import translations from '../data/translations.json';
@@ -97,11 +96,7 @@ export default function Catalog({ categoryIndex = '' }) {
     </button>;
   }
   return <main>
-    <header className="toolbar">
-      <a className="brand" href="/" aria-label="Game9K"><span>▶</span> GAME<span>9K</span></a>
-      <nav className="site-nav" aria-label="Main navigation"><Link href="/about/">About Us</Link><Link href="/whitepaper/">White Paper</Link><Link href="/funding/">Funding for Game Studio</Link><Link href="/studio/">Publish your game</Link><Link href="/account/">Đăng nhập</Link></nav>
-      <LanguageSelector />
-    </header>
+    <header className="toolbar language-toolbar"><LanguageSelector /></header>
     <section className="intro"><p className="eyebrow">PLAY · DISCOVER · REPEAT</p><h1>{t[0]}</h1><p>{t[1]}</p></section>
     <section className="controls" aria-label={t[4]}>
       <input value={query} onChange={e => setQuery(e.target.value)} placeholder={t[2]} aria-label={t[2]} type="search" />

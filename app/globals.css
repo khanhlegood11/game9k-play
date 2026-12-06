@@ -6,3 +6,12 @@
 .toolbar{gap:12px}.site-nav{flex-wrap:wrap}.about-toolbar .site-nav{margin-inline-end:14px}.language{flex-shrink:0}.language select{max-width:155px}.game-card span{text-align:start}.strategy-content img{max-width:100%;height:auto}@media(max-width:850px){.toolbar{height:auto;min-height:64px;flex-wrap:wrap;padding:12px 0}.toolbar .brand{margin-inline-end:auto}.toolbar .site-nav,.about-toolbar .site-nav{order:3;width:100%;margin:0;justify-content:flex-start}.toolbar .language{margin-inline-start:auto}.language select{max-width:145px}.about-hero{overflow:hidden}.whitepaper-page,.about-page{min-width:0}.strategy-content{min-width:0;overflow-wrap:anywhere}}@media(max-width:360px){main{padding-inline:12px}.game-grid{gap:14px 8px}.category-scroll .game-card,.show-all{flex-basis:90px}.show-all{min-height:90px}.wp-sidebar nav{grid-template-columns:1fr}}
 .language-notice{margin:18px 0 0;padding:12px 16px;border:1px solid #df9b6855;border-radius:10px;background:#df9b6815;color:#f4d9bd;font-size:13px;line-height:1.5}
 .game-info .translation-notice{font-size:12px;color:#d7b9dc;margin:0}
+/* Primary navigation sits at the end of the page; the language selector stays above content. */
+.language-toolbar{justify-content:flex-end}
+.language-toolbar .language{margin-inline-start:auto}
+.site-footer{border-top:1px solid #ffffff1f;background:#0d071b;padding:32px}
+.site-footer-inner{max-width:1376px;margin:auto;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.footer-nav{display:flex;flex-wrap:wrap;align-items:center;gap:16px 22px}
+.footer-nav a{font-size:13px;font-weight:700;color:#d3c8df;text-decoration:none}
+.footer-nav a:hover,.footer-nav a:focus-visible{color:#ff70d4;text-decoration:underline}
+@media(max-width:600px){.site-footer{padding:26px 16px}.site-footer-inner{flex-direction:column}.footer-nav{gap:14px 18px}}
