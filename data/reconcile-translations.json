@@ -1,0 +1,14 @@
+{
+ "vi": ["Cập nhật trạng thái duyệt", "Đang cập nhật…", "Đã đối soát trạng thái từ GitHub.", "Không thể cập nhật trạng thái. Hãy thử lại sau."],
+ "en": ["Refresh review status", "Updating…", "Review status reconciled with GitHub.", "Could not update the status. Try again later."],
+ "zh": ["更新审核状态", "正在更新…", "已与 GitHub 核对审核状态。", "无法更新状态，请稍后重试。"],
+ "es": ["Actualizar estado de revisión", "Actualizando…", "Estado de revisión conciliado con GitHub.", "No se pudo actualizar el estado. Inténtalo más tarde."],
+ "hi": ["समीक्षा स्थिति अपडेट करें", "अपडेट हो रहा है…", "समीक्षा स्थिति GitHub से मिलाई गई।", "स्थिति अपडेट नहीं हो सकी। बाद में फिर कोशिश करें।"],
+ "ar": ["تحديث حالة المراجعة", "جارٍ التحديث…", "تمت مطابقة حالة المراجعة مع GitHub.", "تعذر تحديث الحالة. حاول لاحقاً."],
+ "fr": ["Actualiser le statut de vérification", "Actualisation…", "Statut de vérification rapproché de GitHub.", "Impossible d’actualiser le statut. Réessayez plus tard."],
+ "pt": ["Atualizar status da revisão", "Atualizando…", "Status da revisão conciliado com o GitHub.", "Não foi possível atualizar o status. Tente novamente mais tarde."],
+ "ru": ["Обновить статус проверки", "Обновление…", "Статус проверки сверён с GitHub.", "Не удалось обновить статус. Повторите позже."],
+ "ja": ["審査状態を更新", "更新中…", "GitHub と審査状態を照合しました。", "状態を更新できませんでした。後でもう一度お試しください。"],
+ "ko": ["검토 상태 새로고침", "업데이트 중…", "GitHub와 검토 상태를 대조했습니다.", "상태를 업데이트하지 못했습니다. 나중에 다시 시도하세요."],
+ "it": ["Aggiorna stato della revisione", "Aggiornamento…", "Stato della revisione riconciliato con GitHub.", "Impossibile aggiornare lo stato. Riprova più tardi."]
+}
