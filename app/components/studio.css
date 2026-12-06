@@ -296,3 +296,5 @@
 .submission-history li { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid var(--border-subtle); overflow-wrap: anywhere; }
 .submission-history time { color: var(--ink-muted); font-size: 13px; }
 .studio-panel .submission-history li p { margin: 0; color: var(--ink); white-space: pre-wrap; }
+.publication-check { margin-top: 14px; }
+.studio-panel .publication-check p { margin: 8px 0 0; color: var(--ink); }
