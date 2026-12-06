@@ -1,12 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { supabase as client } from './supabase-client';
+import { beginGoogleSignIn } from '../../lib/google-auth';
 import groups from '../../data/categories.json';
 import './studio.css';
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const client = url && key ? createClient(url, key) : null;
 const categoryKeys = [...new Set(groups.flatMap(g => g.keys))];
 
 export default function StudioClient({ mode }) {
@@ -32,6 +30,15 @@ export default function StudioClient({ mode }) {
   }
   useEffect(() => {
     if (!client) return;
+    // OAuth providers can redirect back with an error rather than returning it to the initial call.
+    const current = new URL(window.location.href);
+    const hash = new URLSearchParams(current.hash.replace(/^#/, ''));
+    const oauthError = current.searchParams.get('error_description') || hash.get('error_description');
+    if (oauthError) {
+      setMessage('Không thể đăng nhập Google: ' + oauthError);
+      current.searchParams.delete('error'); current.searchParams.delete('error_code'); current.searchParams.delete('error_description');
+      current.hash = ''; window.history.replaceState(null, '', current.pathname + current.search);
+    }
     client.auth.getSession().then(({data}) => { setUser(data.session?.user || null); load(data.session?.user || null); });
     const {data} = client.auth.onAuthStateChange((_event, session) => { const next = session?.user || null; setUser(next); setTimeout(() => load(next), 0); });
     return () => data.subscription.unsubscribe();
@@ -40,6 +47,12 @@ export default function StudioClient({ mode }) {
     setBusy(true); setMessage('');
     const {error,data} = action === 'signup' ? await client.auth.signUp({email,password}) : await client.auth.signInWithPassword({email,password});
     setMessage(error ? error.message : action === 'signup' && !data.session ? 'Hãy kiểm tra email để xác nhận tài khoản.' : 'Đã đăng nhập.'); setBusy(false);
+  }
+  async function googleAuth() {
+    setBusy(true); setMessage('');
+    try { await beginGoogleSignIn(client, window.location.origin, mode); }
+    catch (error) { setMessage('Không thể đăng nhập Google: ' + (error.message || 'Vui lòng thử lại.')); }
+    finally { setBusy(false); }
   }
   async function submit(e) {
     e.preventDefault(); setBusy(true); setMessage('');
@@ -61,7 +74,7 @@ export default function StudioClient({ mode }) {
   }
   if (!client) return <div className="studio-alert" role="status">Chưa cấu hình Supabase. Các chức năng gửi và duyệt chưa hoạt động; xem hướng dẫn cấu hình trong README.</div>;
   return <>
-    <section className="studio-panel"><h2>Tài khoản</h2>{user ? <div className="studio-account"><span>Đã đăng nhập: {user.email}</span><button type="button" onClick={() => client.auth.signOut()}>Đăng xuất</button></div> : <><p>Đăng nhập hoặc tạo tài khoản để gửi hồ sơ và đăng ký quan tâm.</p><div className="studio-auth"><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} /></label><label>Mật khẩu<input type="password" value={password} onChange={e=>setPassword(e.target.value)} /></label><button type="button" disabled={busy || !email || !password} onClick={()=>auth('login')}>Đăng nhập</button><button type="button" disabled={busy || !email || !password} onClick={()=>auth('signup')}>Tạo tài khoản</button></div></>}</section>
+    <section className="studio-panel"><h2>Tài khoản</h2>{user ? <div className="studio-account"><span>Đã đăng nhập: {user.email}</span><button type="button" onClick={() => client.auth.signOut()}>Đăng xuất</button></div> : <><p>Một tài khoản dùng cho game thủ và studio; quyền admin được cấp riêng.</p><button type="button" disabled={busy} onClick={googleAuth}>Tiếp tục với Google</button><p>Hoặc sử dụng email và mật khẩu:</p><div className="studio-auth"><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} /></label><label>Mật khẩu<input type="password" value={password} onChange={e=>setPassword(e.target.value)} /></label><button type="button" disabled={busy || !email || !password} onClick={()=>auth('login')}>Đăng nhập</button><button type="button" disabled={busy || !email || !password} onClick={()=>auth('signup')}>Tạo tài khoản</button></div></>}</section>
     {message && <p className="studio-alert" role="status">{message}</p>}
     {mode === 'studio' && user && <><section className="studio-panel"><h2>Thông tin game</h2><p>Studio phải có quyền phân phối và nhúng game. URL phải hỗ trợ HTTPS.</p><form onSubmit={submit} className="studio-form">{[['studio_name','Tên studio','text'],['titolo','Tên game','text'],['url','URL game nhúng','url'],['img','URL ảnh đại diện','url']].map(([k,label,type])=><label key={k}>{label}<input required type={type} value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})} maxLength={k==='studio_name'?100:k==='titolo'?120:2048} /></label>)}<label>Thể loại<select value={form.categoria} onChange={e=>setForm({...form,categoria:e.target.value})}>{categoryKeys.map(k=><option key={k} value={k}>{k}</option>)}</select></label><label>Mô tả<textarea required maxLength={3000} value={form.desc} onChange={e=>setForm({...form,desc:e.target.value})} /></label><button disabled={busy}>Gửi chờ duyệt</button></form></section><section className="studio-panel"><h2>Hồ sơ của bạn</h2>{items.length===0 && <p>Chưa có hồ sơ.</p>}{items.map(i=><article className="studio-card" key={i.id}><h3>{i.titolo}</h3><p>Trạng thái: {i.status === 'pending' ? 'Chờ duyệt' : i.status === 'rejected' ? 'Đã từ chối' : 'Đã mở PR'}</p>{i.rejection_reason && <p>Lý do: {i.rejection_reason}</p>}{i.pr_url && <a href={i.pr_url} target="_blank" rel="noreferrer">Xem PR</a>}</article>)}</section></>}
     {mode === 'admin' && user && (isAdmin ? <section className="studio-panel"><h2>Hàng chờ duyệt</h2><p>Tạo PR từ admin chưa được kết nối. Game chưa xuất bản khi gửi hồ sơ; chỉ merge PR sau kiểm tra mới đưa game vào catalog.</p>{items.length===0 && <p>Chưa có hồ sơ.</p>}{items.map(i=><article className="studio-card" key={i.id}><h3>{i.titolo} · {i.studio_name}</h3><p>{i.desc}</p><p>Thể loại: {i.categoria} · Trạng thái: {i.status}</p><p><a href={i.url} target="_blank" rel="noreferrer">Kiểm tra game ↗</a> · <a href={i.img} target="_blank" rel="noreferrer">Kiểm tra ảnh ↗</a></p>{i.status==='pending' && <><label>Lý do từ chối<textarea maxLength={1000} value={reasons[i.id] || ''} onChange={e=>setReasons({...reasons,[i.id]:e.target.value})} /></label><div className="studio-actions"><button disabled={busy || !(reasons[i.id] || '').trim()} type="button" onClick={()=>reject(i.id)}>Từ chối có lý do</button><button disabled title="Chưa kết nối tích hợp GitHub">Tạo PR duyệt xuất bản — chưa kết nối</button></div></>}{i.rejection_reason && <p>Lý do: {i.rejection_reason}</p>}</article>)}</section> : <div className="studio-alert">Tài khoản này không có quyền admin.</div>)}
