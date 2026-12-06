@@ -266,3 +266,25 @@ completion. The result statuses must be localized and explained without blocking
 play; failure handling, authentication refresh, consent revocation and server
 rate limits still need end-to-end tests. No telemetry or real play data is
 collected by this helper.
+
+
+### Experimental account/consent context
+
+`lib/progress-context.js` is an unwired, in-memory context for a user-scoped
+Supabase client. It invalidates synchronously on every auth event and defers the
+network refresh outside the auth callback. It calls `getUser` and reads only the
+verified user's own opt-in epoch; stale asynchronous responses cannot restore a
+prior account. The context exposes a revision and invalidation subscription to
+the play-start coordinator. It has no access to invitation or family data and
+must never be given a service-role client.
+
+Callers of future opt-in/out mutations must call `beginConsentChange` before the
+RPC and release its returned function only after the mutation settles. Refreshes
+remain paused even if auth events occur during the mutation. If an RPC times out,
+its result may be unknown: reconcile the database and explain the outcome rather
+than claiming success. The cache does not observe consent changes on another
+device; SQL verifies the epoch and authenticated account on each event. An abort
+cannot reverse an already committed start. Mocked auth tests and an isolated
+PGlite integration exercise this flow; actual Supabase auth, timing, client
+lifecycle and security still require end-to-end review. It is not connected to
+`playGame` or a production account.
