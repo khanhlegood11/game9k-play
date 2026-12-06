@@ -107,3 +107,11 @@ test('review feedback follows its submission while remaining available if it dis
   assert.match(text, /itemId: id/);
   assert.match(text, /itemId: item\.id/);
 });
+
+test('review reasons are clearly labelled and preserve mixed-direction text', () => {
+  const text = fs.readFileSync('app/components/studio-client.js','utf8');
+  assert.equal((text.match(/className="review-reason"/g) || []).length, 3);
+  assert.equal((text.match(/<strong>\{st\[17\]\}<\/strong><p dir="auto">\{i\.rejection_reason\}<\/p>/g) || []).length, 3);
+  const css = fs.readFileSync('app/components/studio.css','utf8');
+  assert.match(css, /\.review-reason p \{[^}]*white-space:\s*pre-wrap/);
+});
