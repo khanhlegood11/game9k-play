@@ -23,7 +23,7 @@ export async function POST(request) {
   if (claimError || !submission) return Response.json({error:'Không thể chọn hồ sơ; hồ sơ có thể đã bị từ chối hoặc migration chưa được áp dụng.'}, {status:409});
   if (submission.status === 'pr_open' && submission.pr_url) return Response.json({url:submission.pr_url});
   try {
-    const prUrl = await createSubmissionPR(submission, config);
+    const prUrl = await createSubmissionPR(submission, config, identity.user.id);
     const {error} = await client.rpc('game9k_finish_submission_pr',{submission_id:body.id,pull_url:prUrl});
     if (error) throw new Error('Could not update submission');
     return Response.json({url:prUrl});

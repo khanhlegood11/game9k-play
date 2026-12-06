@@ -10,6 +10,7 @@ export async function POST(request) {
   try { body = await request.json(); } catch { return Response.json({error:'Yêu cầu không hợp lệ.'},{status:400}); }
   if (!body || typeof body.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id) || !['sync','merge','close'].includes(body.action)) return Response.json({error:'Yêu cầu không hợp lệ.'},{status:400});
   if (body.action === 'close' && (typeof body.reason !== 'string' || !body.reason.trim() || body.reason.trim().length > 1000)) return Response.json({error:'Cần nhập lý do từ chối.'},{status:400});
+  if (body.action === 'merge' && body.note != null && (typeof body.note !== 'string' || body.note.trim().length > 1000)) return Response.json({error:'Ghi chú duyệt không hợp lệ.'},{status:400});
   if (body.action === 'merge' && (typeof body.sha !== 'string' || !/^[0-9a-f]{40}$/i.test(body.sha))) return Response.json({error:'Hãy cập nhật và kiểm tra PR trước khi merge.'},{status:400});
   let config;
   try { config = configFromEnv(process.env); } catch { return Response.json({error:'GitHub App chưa được cấu hình.'},{status:503}); }
@@ -28,7 +29,7 @@ export async function POST(request) {
   const {error:preflightError}=await client.rpc('game9k_sync_submission_pr',{submission_id:body.id,pull_url:submission.pr_url,new_status:submission.status,reason:null});
   if (preflightError) return Response.json({error:'Chưa thể đồng bộ Supabase; PR chưa được thay đổi. Kiểm tra migration và thử lại.'},{status:503});
   try {
-    const result=await manageSubmissionPR(submission,config,body.action,body.sha);
+    const result=await manageSubmissionPR(submission,config,body.action,body.sha,identity.user.id,body.action === 'close' ? body.reason.trim() : (body.note || '').trim());
     const reason = body.action === 'close' && result.status === 'pr_closed' ? body.reason.trim() : null;
     const {error}=await client.rpc('game9k_sync_submission_pr',{submission_id:body.id,pull_url:result.url,new_status:result.status,reason});
     if (error) throw new Error('Could not synchronize PR status');

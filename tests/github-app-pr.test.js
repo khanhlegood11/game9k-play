@@ -4,7 +4,8 @@ const { generateKeyPairSync, verify } = require('node:crypto');
 const { configFromEnv, appJwt, createSubmissionPR } = require('../lib/github-app-pr');
 const keys = generateKeyPairSync('rsa', {modulusLength:2048});
 const config = {appId:'123', installationId:'456', key:keys.privateKey.export({type:'pkcs8',format:'pem'})};
-const submission = {id:'1fc7e244-83b1-4008-a81f-88ef9f62abb1',titolo:'New game',url:'https://example.com/game',img:'https://example.com/img',desc:'Description',categoria:'arcade'};
+const adminId = 'e6f31c37-a500-42c7-9d7a-d55fe6cd3310';
+const submission = {studio_name:'Test Studio',id:'1fc7e244-83b1-4008-a81f-88ef9f62abb1',titolo:'New game',url:'https://example.com/game',img:'https://example.com/img',desc:'Description',categoria:'arcade'};
 const original = '<script>var listaGiochi = [{"titolo":"Old","url":"https://example.com/old","img":"https://example.com/old.png","desc":"Old","categoria":"arcade","id":"old"}];</script>';
 const answer = (obj,status=200) => new Response(JSON.stringify(obj),{status,headers:{'content-type':'application/json'}});
 
@@ -17,7 +18,7 @@ test('GitHub App JWT is signed and configuration is validated', () => {
 });
 
 test('creates catalog and translation commits and a review PR, then recovers idempotently', async () => {
-  const previous = global.fetch; let branch = false, pr = null, files = {}, writes = 0;
+  const previous = global.fetch; let branch = false, pr = null, files = {}, writes = 0, createdBody = '';
   global.fetch = async (url, options) => {
     const u = new URL(url), path = u.pathname, method = options.method;
     if (path === '/app/installations/456/access_tokens') return answer({token:'installation-token'});
@@ -31,15 +32,18 @@ test('creates catalog and translation commits and a review PR, then recovers ide
     if (path.endsWith('/git/commits') && method==='POST') return answer({sha:'new-commit'});
     if (path.endsWith('/git/refs') && method==='POST') { branch=true; return answer({},201); }
     if (path.endsWith('/pulls') && method==='GET') return answer(pr ? [pr] : []);
-    if (path.endsWith('/pulls') && method==='POST') { writes++; pr={html_url:'https://github.com/khanhlegood2/giochi-playcombo/pull/999',state:'open'}; return answer(pr,201); }
+    if (path.endsWith('/pulls') && method==='POST') { writes++; createdBody=JSON.parse(options.body).body; pr={html_url:'https://github.com/khanhlegood2/giochi-playcombo/pull/999',state:'open'}; return answer(pr,201); }
     throw new Error(`Unexpected ${method} ${url}`);
   };
   try {
-    const url = await createSubmissionPR(submission,config);
+    const url = await createSubmissionPR(submission,config,adminId);
     assert.equal(url, 'https://github.com/khanhlegood2/giochi-playcombo/pull/999');
     assert.deepEqual(JSON.parse(files['data/descriptions-vi.json'])[submission.url], {source:submission.desc, vi:submission.desc});
-    assert.equal(await createSubmissionPR(submission,config), url);
+    assert.equal(await createSubmissionPR(submission,config,adminId), url);
     assert.equal(writes,1);
+    assert.match(createdBody, /Test Studio/);
+    assert.match(createdBody, new RegExp(adminId));
+    assert.ok(createdBody.includes(submission.url));
   } finally { global.fetch = previous; }
 });
 
@@ -48,11 +52,13 @@ test('PR management syncs, requires matching reviewed SHA for merge, and closes 
   const previous = global.fetch;
   const sha = 'a'.repeat(40), newer = 'b'.repeat(40);
   const s = {...submission,pr_url:'https://github.com/khanhlegood2/giochi-playcombo/pull/24'};
-  let state='open', head=sha, merged=false, writes=[];
+  let state='open', head=sha, merged=false, writes=[], comments=[];
   const pr = () => ({html_url:s.pr_url,state,merged_at:merged ? '2026-12-06T00:00:00Z':null,head:{sha:head,ref:`studio/submission-${s.id}`,repo:{full_name:'khanhlegood2/giochi-playcombo'}},base:{ref:'main',repo:{full_name:'khanhlegood2/giochi-playcombo'}}});
   global.fetch = async (url, options) => {
     const path=new URL(url).pathname;
     if (path === '/app/installations/456/access_tokens') return answer({token:'installation-token'});
+    if (path.endsWith('/issues/24/comments') && options.method === 'GET') return answer(comments);
+    if (path.endsWith('/issues/24/comments') && options.method === 'POST') { comments.push({user:{login:'game9k-pr[bot]'},body:JSON.parse(options.body).body}); return answer({},201); }
     if (path.endsWith('/pulls/24') && options.method === 'GET') return answer(pr());
     if (path.endsWith('/pulls/24') && options.method === 'PATCH') { writes.push('close'); state='closed'; return answer(pr()); }
     if (path.endsWith('/pulls/24/merge') && options.method === 'PUT') { writes.push(JSON.parse(options.body)); merged=true; state='closed'; return answer({merged:true}); }
@@ -63,13 +69,18 @@ test('PR management syncs, requires matching reviewed SHA for merge, and closes 
     head=newer;
     await assert.rejects(manageSubmissionPR(s,config,'merge',sha),/changed/);
     assert.equal(writes.length,0);
-    assert.equal((await manageSubmissionPR(s,config,'close')).status,'pr_closed');
+    assert.equal((await manageSubmissionPR(s,config,'close',undefined,adminId,'Lý do thử nghiệm')).status,'pr_closed');
     assert.deepEqual(writes,['close']);
-    assert.equal((await manageSubmissionPR(s,config,'merge',newer)).status,'pr_closed');
+    assert.match(comments[0].body, /Lý do thử nghiệm/);
+    await manageSubmissionPR(s,config,'close',undefined,adminId,'Lý do thử nghiệm');
+    assert.equal(comments.length,1);
+    assert.equal((await manageSubmissionPR(s,config,'merge',newer,adminId,'Đã duyệt')).status,'pr_closed');
     state='open'; writes=[];
-    assert.equal((await manageSubmissionPR(s,config,'merge',newer)).status,'pr_merged');
+    assert.equal((await manageSubmissionPR(s,config,'merge',newer,adminId,'Đã duyệt')).status,'pr_merged');
     assert.deepEqual(writes,[{sha:newer,merge_method:'merge'}]);
-    assert.equal((await manageSubmissionPR(s,config,'close')).status,'pr_merged');
+    assert.match(comments[1].body, /Đã duyệt/);
+    assert.match(comments[1].body, new RegExp(adminId));
+    assert.equal((await manageSubmissionPR(s,config,'close',undefined,adminId,'Lý do thử nghiệm')).status,'pr_merged');
   } finally { global.fetch=previous; }
 });
 
@@ -86,4 +97,16 @@ test('PR management refuses unrelated PRs before mutation', async () => {
     await assert.rejects(manageSubmissionPR({...submission,pr_url:'https://github.com/khanhlegood2/giochi-playcombo/pull/24'},config,'close'),/does not match/);
     assert.equal(writes,0);
   } finally { global.fetch=previous; }
+});
+
+test('public PR body includes studio data and verified admin ID within safe fenced JSON', () => {
+  const { submissionBody, decisionBody } = require('../lib/github-app-pr');
+  const s = {...submission,desc:'Nội dung ```\n@someone <script>'};
+  const text = submissionBody(s,adminId);
+  assert.match(text, /Test Studio/);
+  assert.match(text, /Nội dung/);
+  assert.match(text, /````json/);
+  assert.match(text, new RegExp(adminId));
+  for (const key of ['titolo','url','img','desc','categoria','submission_id']) assert.ok(text.includes('"'+key+'"'));
+  assert.match(decisionBody(s.id,adminId,'close','Không phù hợp').toString(), /Không phù hợp/);
 });
