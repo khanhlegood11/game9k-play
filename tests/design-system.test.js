@@ -19,3 +19,10 @@ test('document and form styles use shared design tokens', () => {
     assert.match(css, /var\(--accent\)/, path);
   }
 });
+
+test('empty catalog state is translated for every supported language', () => {
+  const messages = require('../data/catalog-empty-translations.json');
+  const languages = Object.keys(require('../data/translations.json'));
+  assert.deepEqual(Object.keys(messages).sort(), languages.sort());
+  for (const lang of languages) assert.ok(messages[lang].trim(), lang);
+});
