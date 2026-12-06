@@ -1,10 +1,6 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import Link from 'next/link';
 import { VietnameseContentNotice } from '../components/language';
 import SiteHeader from '../components/site-header';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import '../about/about.css';
 import './whitepaper.css';
 
@@ -21,7 +17,6 @@ const contents = [
 ];
 
 export default async function WhitePaper() {
-  const strategy = await readFile(path.join(process.cwd(), 'data/game9k-strategy.md'), 'utf8');
   return <main className="whitepaper-page">
     <SiteHeader />
     <VietnameseContentNotice />
@@ -44,7 +39,7 @@ export default async function WhitePaper() {
         <section id="kinh-doanh"><p className="wp-eyebrow">06 / BUSINESS MODEL</p><h2>Mô hình kinh doanh đề xuất</h2><p>Đề án xem xét ba hướng: hợp tác B2B2C với trường học và đối tác giáo dục; trải nghiệm freemium hoặc thuê bao B2C; và dịch vụ dành cho studio. Các giả định về giá, chi phí, chia sẻ doanh thu và tăng trưởng cần được kiểm chứng bằng nghiên cứu và dữ liệu vận hành.</p><div className="wp-callout"><b>Minh bạch về số liệu</b><p>Các con số mô phỏng trong đề án gốc không phải doanh thu, hiệu quả hay cam kết của Game9K. Tài liệu chưa công bố mức huy động, định giá hoặc điều khoản đầu tư.</p></div></section>
         <section id="lo-trinh"><p className="wp-eyebrow">07 / ROADMAP</p><h2>Lộ trình tham khảo</h2><p>Phác thảo 24 tháng trong đề án nhằm định hướng ưu tiên; mốc thời gian và phạm vi có thể thay đổi theo nguồn lực, kết quả thử nghiệm và yêu cầu pháp lý.</p><div className="wp-timeline"><div><span>THÁNG 01–06</span><h3>Xây nền tảng</h3><p>Chuẩn bị pháp lý, thiết kế hệ thống lõi và thử nghiệm danh mục giáo dục.</p></div><div><span>THÁNG 07–12</span><h3>Thử nghiệm & kết nối</h3><p>Đánh giá mô hình thí điểm với trường học và đề xuất Launchpad theo phiên bản.</p></div><div><span>THÁNG 13–24</span><h3>Mở rộng có trách nhiệm</h3><p>Đánh giá cơ hội hợp tác, mở rộng sản phẩm và tuân thủ tại các thị trường phù hợp.</p></div></div></section>
         <section id="rui-ro"><p className="wp-eyebrow">08 / RISKS & RESPONSIBILITY</p><h2>Rủi ro, an toàn & tuân thủ</h2><p>Thực hiện tầm nhìn phụ thuộc vào kiểm định nội dung, quyền sử dụng game, chất lượng tích hợp bên thứ ba, bảo vệ dữ liệu và an toàn trẻ em. Các sản phẩm và cơ chế huy động được đề xuất cần được chuyên gia độc lập thẩm định về pháp lý và bảo mật trước khi triển khai.</p><p>Danh mục nhúng có thể thay đổi theo nhà cung cấp; việc một game xuất hiện trên website không đồng nghĩa nội dung hoặc quảng cáo của game đã được Game9K kiểm duyệt.</p></section>
-        <section id="tai-lieu"><p className="wp-eyebrow">09 / REFERENCES</p><h2>Nguồn & tài liệu gốc</h2><p>Bản tóm tắt này dựa trên đề án do người dùng cung cấp. Đề án có chứa nguồn trích dẫn, số liệu và nhận định pháp lý chưa được xác minh trong trang này; một số tham chiếu có thể thiếu hoặc không còn khả dụng. Đọc tài liệu gốc để xem ngữ cảnh và kiểm tra từng nguồn trước khi sử dụng.</p><details className="strategy-details"><summary>Đọc đề án gốc đầy đủ <span aria-hidden="true">＋</span></summary><div className="strategy-content"><ReactMarkdown remarkPlugins={[remarkGfm]}>{strategy}</ReactMarkdown></div></details></section>
+        <section id="tai-lieu"><p className="wp-eyebrow">09 / REFERENCES</p><h2>Nguồn & tài liệu gốc</h2><p>Bản tóm tắt này dựa trên đề án do người dùng cung cấp. Đề án có chứa nguồn trích dẫn, số liệu và nhận định pháp lý chưa được xác minh trong trang này; một số tham chiếu có thể thiếu hoặc không còn khả dụng. Các thông tin này cần được kiểm tra độc lập trước khi sử dụng.</p></section>
       </article>
     </div>
     <footer className="about-footer"><span>GAME<span>9K</span> <small>· White Paper / Bản dự thảo</small></span><Link href="/">← Trở về trang chủ</Link></footer>
