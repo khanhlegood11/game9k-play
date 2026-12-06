@@ -1,10 +1,11 @@
 'use client';
 import Link from 'next/link';
-import { VietnameseContentNotice, useLanguage } from '../components/language';
+import { useLanguage } from '../components/language';
 import SiteHeader from '../components/site-header';
 import translations from '../../data/whitepaper-intro-translations.json';
 import ecosystemTranslations from '../../data/whitepaper-ecosystem-translations.json';
 import architectureTranslations from '../../data/whitepaper-architecture-translations.json';
+import finalTranslations from '../../data/whitepaper-final-translations.json';
 import foundationTranslations from '../../data/about-foundation-translations.json';
 import aboutIntro from '../../data/about-intro-translations.json';
 import aboutRoadmap from '../../data/about-roadmap-translations.json';
@@ -22,12 +23,12 @@ export default function WhitepaperContent() {
   const w = translations[lang];
   const e = ecosystemTranslations[lang];
   const a = architectureTranslations[lang];
+  const end = finalTranslations[lang];
   const f = foundationTranslations[lang];
   const intro = aboutIntro[lang];
   const roadmap = aboutRoadmap[lang];
   return <main className="whitepaper-page">
     <SiteHeader />
-    <VietnameseContentNotice />
     <section className="wp-hero">
       <p className="about-kicker"><span /> GAME9K / {w[0]}</p>
       <h1>{intro[1]}<br /><em>{intro[2]}</em></h1>
@@ -44,10 +45,10 @@ export default function WhitepaperContent() {
         <section id="he-sinh-thai"><p className="wp-eyebrow">03 / {e[9]}</p><h2>{e[10]}</h2><div className="wp-list"><div><span>01</span><div><h3>{e[11]}</h3><p>{e[12]}</p></div></div><div><span>02</span><div><h3>{e[13]}</h3><p>{e[14]}</p></div></div><div><span>03</span><div><h3>Game9K Launchpad</h3><p>{e[15]}</p></div></div></div></section>
         <section id="kien-truc"><p className="wp-eyebrow">04 / {a[0]}</p><h2>{a[1]}</h2><p>{a[2]}</p><div className="wp-architecture"><div><b>01</b><strong>{a[3]}</strong><span>{a[4]}</span></div><div><b>02</b><strong>{a[5]}</strong><span>{a[6]}</span></div><div><b>03</b><strong>{a[7]}</strong><span>{a[8]}</span></div><div><b>04</b><strong>Loyalty & Launchpad</strong><span>{a[9]}</span></div></div></section>
         <section id="van-hanh"><p className="wp-eyebrow">05 / {a[10]}</p><h2>{a[11]}</h2><p>{a[12]}</p><div className="wp-pillars"><div><strong>K1 · KNOW</strong><span>Knowledge · Kreativity · Kuriosity<br />{f[3]} · {f[4]} · {f[5]}</span></div><div><strong>K2 · KINSHIP</strong><span>Kindness · Keep Promises · Kaizen<br />{f[6]} · {f[7]} · {f[8]}</span></div><div><strong>K3 · KREATE</strong><span>Kinetic · Katalyst · Kingdom<br />{f[9]} · {f[10]} · {f[11]}</span></div></div><p>{a[13]}</p><Link href="/about/#tri-ly" className="wp-text-link">{a[14]}</Link></section>
-        <section id="kinh-doanh"><p className="wp-eyebrow">06 / BUSINESS MODEL</p><h2>Mô hình kinh doanh đề xuất</h2><p>Đề án xem xét ba hướng: hợp tác B2B2C với trường học và đối tác giáo dục; trải nghiệm freemium hoặc thuê bao B2C; và dịch vụ dành cho studio. Các giả định về giá, chi phí, chia sẻ doanh thu và tăng trưởng cần được kiểm chứng bằng nghiên cứu và dữ liệu vận hành.</p><div className="wp-callout"><b>Minh bạch về số liệu</b><p>Các con số mô phỏng trong đề án gốc không phải doanh thu, hiệu quả hay cam kết của Game9K. Tài liệu chưa công bố mức huy động, định giá hoặc điều khoản đầu tư.</p></div></section>
-        <section id="lo-trinh"><p className="wp-eyebrow">07 / ROADMAP</p><h2>Lộ trình tham khảo</h2><p>Phác thảo 24 tháng trong đề án nhằm định hướng ưu tiên; mốc thời gian và phạm vi có thể thay đổi theo nguồn lực, kết quả thử nghiệm và yêu cầu pháp lý.</p><div className="wp-timeline"><div><span>THÁNG 01–06</span><h3>Xây nền tảng</h3><p>Chuẩn bị pháp lý, thiết kế hệ thống lõi và thử nghiệm danh mục giáo dục.</p></div><div><span>THÁNG 07–12</span><h3>Thử nghiệm & kết nối</h3><p>Đánh giá mô hình thí điểm với trường học và đề xuất Launchpad theo phiên bản.</p></div><div><span>THÁNG 13–24</span><h3>Mở rộng có trách nhiệm</h3><p>Đánh giá cơ hội hợp tác, mở rộng sản phẩm và tuân thủ tại các thị trường phù hợp.</p></div></div></section>
-        <section id="rui-ro"><p className="wp-eyebrow">08 / RISKS & RESPONSIBILITY</p><h2>Rủi ro, an toàn & tuân thủ</h2><p>Thực hiện tầm nhìn phụ thuộc vào kiểm định nội dung, quyền sử dụng game, chất lượng tích hợp bên thứ ba, bảo vệ dữ liệu và an toàn trẻ em. Các sản phẩm và cơ chế huy động được đề xuất cần được chuyên gia độc lập thẩm định về pháp lý và bảo mật trước khi triển khai.</p><p>Danh mục nhúng có thể thay đổi theo nhà cung cấp; việc một game xuất hiện trên website không đồng nghĩa nội dung hoặc quảng cáo của game đã được Game9K kiểm duyệt.</p></section>
-        <section id="tai-lieu"><p className="wp-eyebrow">09 / REFERENCES</p><h2>Nguồn & tài liệu gốc</h2><p>Bản tóm tắt này dựa trên đề án do người dùng cung cấp. Đề án có chứa nguồn trích dẫn, số liệu và nhận định pháp lý chưa được xác minh trong trang này; một số tham chiếu có thể thiếu hoặc không còn khả dụng. Các thông tin này cần được kiểm tra độc lập trước khi sử dụng.</p></section>
+        <section id="kinh-doanh"><p className="wp-eyebrow">06 / {end[0]}</p><h2>{end[1]}</h2><p>{end[2]}</p><div className="wp-callout"><b>{end[3]}</b><p>{end[4]}</p></div></section>
+        <section id="lo-trinh"><p className="wp-eyebrow">07 / {end[5]}</p><h2>{end[6]}</h2><p>{end[7]}</p><div className="wp-timeline"><div><span>{roadmap[4]}</span><h3>{roadmap[5]}</h3><p>{end[8]}</p></div><div><span>{roadmap[7]}</span><h3>{roadmap[8]}</h3><p>{end[9]}</p></div><div><span>{roadmap[10]}</span><h3>{roadmap[11]}</h3><p>{end[10]}</p></div></div></section>
+        <section id="rui-ro"><p className="wp-eyebrow">08 / {end[11]}</p><h2>{end[12]}</h2><p>{end[13]}</p><p>{end[14]}</p></section>
+        <section id="tai-lieu"><p className="wp-eyebrow">09 / {end[15]}</p><h2>{end[16]}</h2><p>{end[17]}</p></section>
       </article>
     </div>
     <footer className="about-footer"><span>GAME<span>9K</span> <small>· {w[26]}</small></span><Link href="/">← {roadmap[22]}</Link></footer>
