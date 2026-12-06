@@ -59,3 +59,13 @@ test('studio feedback is shown beside its relevant form or submission list', () 
   assert.match(list, /studioMessage\?\.loadError/);
   assert.match(list, /role="status"/);
 });
+
+test('studio list distinguishes a failed load from an empty list and groups status and links', () => {
+  const text = fs.readFileSync('app/components/studio-client.js','utf8');
+  const list = text.split('<h2>{st[11]}</h2>')[1].split('</section></>')[0];
+  assert.match(list, /!studioMessage\?\.loadError \|\| items\.length > 0/);
+  assert.match(list, /className="studio-submission-heading"/);
+  assert.match(list, /className="studio-submission-links"/);
+  assert.match(list, /<StatusLabel status=\{i\.status\}>/);
+  assert.match(list, /i\.rejection_reason/);
+});
