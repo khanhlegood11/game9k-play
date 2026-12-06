@@ -1,0 +1,70 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { createClient } from '@supabase/supabase-js';
+import groups from '../../data/categories.json';
+import './studio.css';
+
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const client = url && key ? createClient(url, key) : null;
+const categoryKeys = [...new Set(groups.flatMap(g => g.keys))];
+
+export default function StudioClient({ mode }) {
+  const [user, setUser] = useState(null), [email, setEmail] = useState(''), [password, setPassword] = useState('');
+  const [message, setMessage] = useState(''), [items, setItems] = useState([]), [isAdmin, setIsAdmin] = useState(false);
+  const [form, setForm] = useState({studio_name:'', titolo:'', url:'', img:'', desc:'', categoria:'puzzle'});
+  const [round, setRound] = useState({studio_name:'', game_title:'', version:'', description:'', status:'draft'});
+  const [reasons, setReasons] = useState({}), [interest, setInterest] = useState({}), [contacts, setContacts] = useState({}), [registrations, setRegistrations] = useState([]);
+  const [busy, setBusy] = useState(false);
+  async function load(u) {
+    if (!client) return;
+    let admin = false;
+    if (u) { const result = await client.rpc('game9k_is_admin'); admin = result.data === true; }
+    setIsAdmin(admin);
+    if (mode === 'funding') {
+      const {data,error} = await client.from('game9k_funding_rounds').select('*').order('created_at',{ascending:false});
+      if (error) setMessage('Không tải được các đợt gọi vốn: ' + error.message); else setItems(data || []);
+      if (admin) { const result = await client.from('game9k_funding_interest').select('id,round_id,contact,message,created_at').order('created_at',{ascending:false}); if (result.error) setMessage('Không tải được đăng ký quan tâm: ' + result.error.message); else setRegistrations(result.data || []); } else setRegistrations([]);
+    } else if (u && (mode !== 'admin' || admin)) {
+      const {data,error} = await client.from('game9k_submissions').select('*').order('created_at',{ascending:false});
+      if (error) setMessage('Không tải được hồ sơ: ' + error.message); else setItems(data || []);
+    } else setItems([]);
+  }
+  useEffect(() => {
+    if (!client) return;
+    client.auth.getSession().then(({data}) => { setUser(data.session?.user || null); load(data.session?.user || null); });
+    const {data} = client.auth.onAuthStateChange((_event, session) => { const next = session?.user || null; setUser(next); setTimeout(() => load(next), 0); });
+    return () => data.subscription.unsubscribe();
+  }, [mode]);
+  async function auth(action) {
+    setBusy(true); setMessage('');
+    const {error,data} = action === 'signup' ? await client.auth.signUp({email,password}) : await client.auth.signInWithPassword({email,password});
+    setMessage(error ? error.message : action === 'signup' && !data.session ? 'Hãy kiểm tra email để xác nhận tài khoản.' : 'Đã đăng nhập.'); setBusy(false);
+  }
+  async function submit(e) {
+    e.preventDefault(); setBusy(true); setMessage('');
+    const {error} = await client.from('game9k_submissions').insert({...form, studio_user_id:user.id});
+    setMessage(error ? 'Không gửi được hồ sơ: ' + error.message : 'Đã gửi hồ sơ chờ admin duyệt.');
+    if (!error) { setForm({studio_name:'',titolo:'',url:'',img:'',desc:'',categoria:'puzzle'}); await load(user); } setBusy(false);
+  }
+  async function reject(id) {
+    setBusy(true); const {error} = await client.rpc('game9k_reject_submission',{submission_id:id,reason:reasons[id] || ''});
+    setMessage(error ? 'Không thể từ chối: ' + error.message : 'Đã từ chối và lưu lý do.'); if (!error) await load(user); setBusy(false);
+  }
+  async function addRound(e) {
+    e.preventDefault(); setBusy(true); const {error} = await client.from('game9k_funding_rounds').insert(round);
+    setMessage(error ? 'Không tạo được đợt: ' + error.message : 'Đã lưu đợt gọi vốn.'); if (!error) { setRound({studio_name:'',game_title:'',version:'',description:'',status:'draft'}); await load(user); } setBusy(false);
+  }
+  async function register(id) {
+    setBusy(true); const {error} = await client.from('game9k_funding_interest').insert({round_id:id,user_id:user.id,contact:(contacts[id] || '').trim(),message:interest[id] || ''});
+    setMessage(error ? 'Không đăng ký được: ' + error.message : 'Đã ghi nhận sự quan tâm; đây không phải giao dịch đầu tư.'); setBusy(false);
+  }
+  if (!client) return <div className="studio-alert" role="status">Chưa cấu hình Supabase. Các chức năng gửi và duyệt chưa hoạt động; xem hướng dẫn cấu hình trong README.</div>;
+  return <>
+    <section className="studio-panel"><h2>Tài khoản</h2>{user ? <div className="studio-account"><span>Đã đăng nhập: {user.email}</span><button type="button" onClick={() => client.auth.signOut()}>Đăng xuất</button></div> : <><p>Đăng nhập hoặc tạo tài khoản để gửi hồ sơ và đăng ký quan tâm.</p><div className="studio-auth"><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} /></label><label>Mật khẩu<input type="password" value={password} onChange={e=>setPassword(e.target.value)} /></label><button type="button" disabled={busy || !email || !password} onClick={()=>auth('login')}>Đăng nhập</button><button type="button" disabled={busy || !email || !password} onClick={()=>auth('signup')}>Tạo tài khoản</button></div></>}</section>
+    {message && <p className="studio-alert" role="status">{message}</p>}
+    {mode === 'studio' && user && <><section className="studio-panel"><h2>Thông tin game</h2><p>Studio phải có quyền phân phối và nhúng game. URL phải hỗ trợ HTTPS.</p><form onSubmit={submit} className="studio-form">{[['studio_name','Tên studio','text'],['titolo','Tên game','text'],['url','URL game nhúng','url'],['img','URL ảnh đại diện','url']].map(([k,label,type])=><label key={k}>{label}<input required type={type} value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})} maxLength={k==='studio_name'?100:k==='titolo'?120:2048} /></label>)}<label>Thể loại<select value={form.categoria} onChange={e=>setForm({...form,categoria:e.target.value})}>{categoryKeys.map(k=><option key={k} value={k}>{k}</option>)}</select></label><label>Mô tả<textarea required maxLength={3000} value={form.desc} onChange={e=>setForm({...form,desc:e.target.value})} /></label><button disabled={busy}>Gửi chờ duyệt</button></form></section><section className="studio-panel"><h2>Hồ sơ của bạn</h2>{items.length===0 && <p>Chưa có hồ sơ.</p>}{items.map(i=><article className="studio-card" key={i.id}><h3>{i.titolo}</h3><p>Trạng thái: {i.status === 'pending' ? 'Chờ duyệt' : i.status === 'rejected' ? 'Đã từ chối' : 'Đã mở PR'}</p>{i.rejection_reason && <p>Lý do: {i.rejection_reason}</p>}{i.pr_url && <a href={i.pr_url} target="_blank" rel="noreferrer">Xem PR</a>}</article>)}</section></>}
+    {mode === 'admin' && user && (isAdmin ? <section className="studio-panel"><h2>Hàng chờ duyệt</h2><p>Tạo PR từ admin chưa được kết nối. Game chưa xuất bản khi gửi hồ sơ; chỉ merge PR sau kiểm tra mới đưa game vào catalog.</p>{items.length===0 && <p>Chưa có hồ sơ.</p>}{items.map(i=><article className="studio-card" key={i.id}><h3>{i.titolo} · {i.studio_name}</h3><p>{i.desc}</p><p>Thể loại: {i.categoria} · Trạng thái: {i.status}</p><p><a href={i.url} target="_blank" rel="noreferrer">Kiểm tra game ↗</a> · <a href={i.img} target="_blank" rel="noreferrer">Kiểm tra ảnh ↗</a></p>{i.status==='pending' && <><label>Lý do từ chối<textarea maxLength={1000} value={reasons[i.id] || ''} onChange={e=>setReasons({...reasons,[i.id]:e.target.value})} /></label><div className="studio-actions"><button disabled={busy || !(reasons[i.id] || '').trim()} type="button" onClick={()=>reject(i.id)}>Từ chối có lý do</button><button disabled title="Chưa kết nối tích hợp GitHub">Tạo PR duyệt xuất bản — chưa kết nối</button></div></>}{i.rejection_reason && <p>Lý do: {i.rejection_reason}</p>}</article>)}</section> : <div className="studio-alert">Tài khoản này không có quyền admin.</div>)}
+    {mode === 'funding' && <><section className="studio-panel"><h2>Các đợt gọi vốn theo phiên bản</h2><p>Đăng ký quan tâm chỉ nhằm kết nối thông tin, không phải cam kết đầu tư; không thu tiền hoặc xử lý thanh toán.</p>{items.length===0 && <p>Chưa có đợt gọi vốn được công bố.</p>}{items.map(i=><article className="studio-card" key={i.id}><h3>{i.game_title} · {i.version}</h3><p>Studio: {i.studio_name} · {i.status === 'open' ? 'Đang mở' : i.status === 'draft' ? 'Bản nháp' : 'Đã đóng'}</p><p>{i.description}</p>{i.status==='open' && (user ? <><label>Email liên hệ<input type="email" required maxLength={254} value={contacts[i.id] || ''} onChange={e=>setContacts({...contacts,[i.id]:e.target.value})} /></label><p>Thông tin này được chia sẻ với admin để liên hệ về đợt này.</p><label>Lời nhắn (không bắt buộc)<textarea maxLength={1000} value={interest[i.id] || ''} onChange={e=>setInterest({...interest,[i.id]:e.target.value})} /></label><button disabled={busy || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contacts[i.id] || '')} type="button" onClick={()=>register(i.id)}>Đăng ký quan tâm</button></> : <p>Đăng nhập để đăng ký quan tâm.</p>)}</article>)}</section>{isAdmin && <section className="studio-panel"><h2>Admin · Tạo đợt</h2><form className="studio-form" onSubmit={addRound}>{[['studio_name','Tên studio'],['game_title','Tên game'],['version','Phiên bản']].map(([k,label])=><label key={k}>{label}<input required maxLength={120} value={round[k]} onChange={e=>setRound({...round,[k]:e.target.value})} /></label>)}<label>Mô tả<textarea required maxLength={3000} value={round.description} onChange={e=>setRound({...round,description:e.target.value})} /></label><label>Trạng thái<select value={round.status} onChange={e=>setRound({...round,status:e.target.value})}><option value="draft">Nháp</option><option value="open">Mở đăng ký</option><option value="closed">Đóng</option></select></label><button disabled={busy}>Lưu đợt</button></form></section>}{isAdmin && <section className="studio-panel"><h2>Đăng ký quan tâm</h2>{registrations.length === 0 && <p>Chưa có đăng ký.</p>}{registrations.map(r=><article className="studio-card" key={r.id}><h3>{items.find(i=>i.id===r.round_id)?.game_title || 'Đợt đã xóa'} · {items.find(i=>i.id===r.round_id)?.version}</h3><p>Liên hệ: {r.contact}</p><p>{r.message}</p></article>)}</section>}</>}
+  </>;
+}
