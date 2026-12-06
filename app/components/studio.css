@@ -199,3 +199,29 @@
 }
 .studio-panel .studio-message { color: var(--ink); }
 .studio-panel .studio-message--error { color: #ffe3de; }
+
+/* Keep the optional rejection reason separate from the create-PR action. */
+.review-rejection { max-width: 80ch; margin-top: 12px; }
+.review-rejection summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #df8f84;
+  border-radius: var(--radius-control);
+  color: #ffcbc3;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.review-rejection summary::-webkit-details-marker { display: none; }
+.review-rejection summary:hover { background: #4c2827; }
+.review-rejection-icon { margin-inline-start: auto; font-size: 20px; line-height: 1; }
+.review-rejection[open] .review-rejection-icon { transform: rotate(45deg); }
+.review-rejection-fields { padding-top: 16px; }
+.review-rejection-fields > button { margin-top: 16px; }
+@media (max-width: 650px) {
+  .review-rejection summary { display: flex; justify-content: space-between; }
+  .review-rejection-fields > button { width: 100%; }
+}

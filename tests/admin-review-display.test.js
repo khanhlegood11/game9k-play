@@ -27,3 +27,12 @@ test('status labels and review action styles preserve their existing behavior', 
   assert.match(text, /className="action-destructive"[^>]*onClick=\{\(\)=>managePR\(i,'close'\)\}/);
   assert.match(text, /className="action-secondary"[^>]*onClick=\{\(\)=>managePR\(i,'sync'\)\}/);
 });
+
+test('rejection reason is disclosed separately without blocking PR creation', () => {
+  const text = fs.readFileSync('app/components/studio-client.js','utf8');
+  const pending = text.split("i.status==='pending' &&")[1].split("i.status==='pr_creating'")[0];
+  assert.ok(pending.indexOf('createPR(i.id)') < pending.indexOf('<details className="review-rejection">'));
+  assert.match(pending, /<summary>\{at\[6\]\}/);
+  assert.match(pending, /disabled=\{busy \|\| !\(reasons\[i.id\] \|\| ''\)\.trim\(\)\}/);
+  assert.match(pending, /onClick=\{\(\)=>reject\(i\.id\)\}/);
+});
