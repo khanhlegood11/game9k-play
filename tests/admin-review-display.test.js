@@ -69,3 +69,12 @@ test('studio list distinguishes a failed load from an empty list and groups stat
   assert.match(list, /<StatusLabel status=\{i\.status\}>/);
   assert.match(list, /i\.rejection_reason/);
 });
+
+test('admin review cards expose status and distinct game links consistently', () => {
+  const text = fs.readFileSync('app/components/studio-client.js','utf8');
+  const admin = text.split("mode === 'admin' && user &&")[1].split("mode === 'funding'")[0];
+  assert.equal((admin.match(/className="studio-submission-heading"/g) || []).length, 2);
+  assert.equal((admin.match(/className="studio-submission-links"/g) || []).length, 2);
+  assert.equal((admin.match(/\{st\[15\]\}<span className="sr-only">/g) || []).length, 2);
+  assert.equal((admin.match(/\{st\[16\]\}<span className="sr-only">/g) || []).length, 2);
+});
