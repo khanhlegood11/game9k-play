@@ -62,6 +62,10 @@ navigation. All points, activities, connections and suggestions are in-memory
 examples; no login, game launch, invitation, database call or storage of family
 information occurs. Switching between the player and parent views is simulated.
 The demo is translated into 12 languages and is not an implementation of consent.
+Players can dismiss and restore mock suggestions; the parent view shows a generic
+unavailable message when a dismissed game is suggested and does not resend a
+pending suggestion. These mock choices reset on reload. The three mock games do
+not exercise the database's 20-per-link limit or multiple-parent behavior.
 
 ## What the isolated prototype covers
 

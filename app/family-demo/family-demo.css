@@ -46,3 +46,12 @@
   .family-demo-layout { grid-template-columns: 1fr; }
   .family-demo-form .family-demo-action, .family-demo-score .family-demo-action { width: 100%; }
 }
+.family-demo-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.family-demo-game-info { flex: 1 1 auto; min-width: 0; }
+.family-demo .family-demo-secondary { padding: 10px 14px; border: 1px solid var(--border); background: var(--surface-field); color: var(--ink); }
+.family-demo .family-demo-secondary:hover { border-color: var(--accent); }
+.family-demo .family-demo-feedback:empty { margin: 0; }
+@media (max-width: 520px) {
+  .family-demo-game { flex-wrap: wrap; }
+  .family-demo-game .family-demo-secondary { flex: 1 1 100%; }
+}
