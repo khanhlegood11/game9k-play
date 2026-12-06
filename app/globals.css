@@ -25,3 +25,28 @@
 .language-toolbar .language select,.studio-page .language select{display:block;width:clamp(78px,28vw,145px);min-width:0;max-width:145px;margin:0;padding:8px;font:inherit;font-size:14px;line-height:1.25}
 .language-toolbar .language select:focus-visible{outline:2px solid #ff70d4;outline-offset:2px}
 @media(max-width:600px){.language-toolbar .language select,.studio-page .language select{font-size:16px}.language-toolbar{gap:8px}}
+/* Long translations and narrow screens must not widen the page. */
+main, .site-footer-inner, .footer-nav { min-width: 0; }
+main h1, main h2, main h3, .footer-nav a { overflow-wrap: anywhere; }
+.footer-nav a { min-height: 32px; display: inline-flex; align-items: center; }
+.game-info { min-height: 0; }
+.game-info h2 { max-width: 100%; overflow-wrap: anywhere; }
+.game-info p { min-height: 0; }
+@media (max-width: 850px) {
+  main { padding-inline: 24px; }
+}
+@media (max-width: 600px) {
+  main { padding-inline: 16px; }
+  .footer-nav { width: 100%; }
+  .dialog { height: min(75dvh, 700px); }
+}
+@media (max-width: 360px) {
+  main { padding-inline: 12px; }
+}
+@media (max-height: 500px) {
+  .dialog { height: calc(100dvh - 32px); }
+  .game-info { padding: 28px 20px 16px; gap: 4px; }
+  .game-info h2 { margin: 5px 0; }
+  .game-info p { margin: 5px 0; }
+  .play { padding: 10px 22px; }
+}

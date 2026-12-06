@@ -8,5 +8,5 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  return <html lang="vi"><body><LanguageProvider>{children}<SiteFooter /></LanguageProvider></body></html>;
+  return <html lang="vi" dir="ltr"><body><LanguageProvider>{children}<SiteFooter /></LanguageProvider></body></html>;
 }
