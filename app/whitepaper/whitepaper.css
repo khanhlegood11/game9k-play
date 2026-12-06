@@ -59,3 +59,10 @@
   .wp-content section { margin-bottom: 36px; padding-bottom: 36px; }
 }
 @media (max-width: 360px) { .wp-sidebar nav { grid-template-columns: 1fr; } }
+
+/* Keep the full contents list reachable on short laptop screens. */
+@media (min-width: 901px) {
+  .wp-sidebar { max-height: calc(100dvh - 48px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+}
+.wp-sidebar nav a { min-height: 40px; }
+.wp-sidebar nav a:focus-visible { border-radius: 2px; }

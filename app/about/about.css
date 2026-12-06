@@ -85,3 +85,24 @@
   .pillar-values { grid-template-columns: 1fr; }
   .pitch-actions > a { flex: 1 1 180px; }
 }
+
+/* Three related principles read side by side on wide screens and in order on phones. */
+@media (min-width: 901px) {
+  .philosophy-stack, .logic-stack {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .pillar-wrap, .logic-wrap { display: flex; min-width: 0; }
+  .pillar-wrap .stack-arrow, .logic-wrap .stack-arrow { display: none; }
+  .pillar, .logic-card { width: 100%; text-align: start; }
+  .pillar { display: flex; flex-direction: column; }
+  .pillar-top { justify-content: flex-start; }
+  .pillar-top h3 { flex: 1; }
+  .pillar-spark { display: none; }
+  .pillar-values { grid-template-columns: 1fr; gap: 0; margin: 20px 0; }
+  .pillar-values span { padding: 12px 0; border-radius: 0; border-top: 1px solid var(--border-subtle); background: transparent; font-size: 12px; }
+  .pillar-values small { color: var(--ink-muted); font-size: 12px; }
+  .pillar p { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border-subtle); color: var(--ink-muted); }
+  .logic-card { padding: 24px; }
+}
