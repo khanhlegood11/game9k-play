@@ -98,3 +98,21 @@
   .wp-back-to-contents span { color: var(--accent); font-size: 16px; }
   .wp-back-to-contents:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
 }
+
+/* Document lead and contents share the same visual language as the task pages. */
+.wp-hero {
+  margin-top: 32px;
+  padding: clamp(36px, 5vw, 64px);
+  border: 1px solid var(--border-subtle);
+  border-block-start: 4px solid var(--accent);
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+}
+.wp-hero h1 { font-size: clamp(40px, 5vw, 64px); }
+.wp-meta { gap: 16px 40px; }
+.wp-meta span { font-size: 14px; line-height: 1.5; }
+.wp-notice { margin-top: 16px; border-color: var(--border-subtle); }
+.wp-content p { max-width: 76ch; }
+.wp-three > div, .wp-architecture > div { border-color: var(--border-subtle); }
+.wp-three p, .wp-architecture span { font-size: 14px; }
+@media (max-width: 600px) { .wp-hero { margin-top: 24px; padding: 28px 20px; } }

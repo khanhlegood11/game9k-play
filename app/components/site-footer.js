@@ -16,7 +16,8 @@ export default function SiteFooter() {
     <div className="site-footer-inner">
       <SiteBrand />
       <nav className="footer-nav" aria-label={labels[7]}>
-        {routes.map((href, index) => <Link href={href} key={href} aria-current={normalize(pathname) === normalize(href) ? 'page' : undefined}>{labels[index]}</Link>)}
+        <p className="footer-nav-label">{labels[7]}</p>
+        <div className="footer-links">{routes.map((href, index) => <Link href={href} key={href} aria-current={normalize(pathname) === normalize(href) ? 'page' : undefined}>{labels[index]}</Link>)}</div>
       </nav>
     </div>
   </footer>;
