@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { VietnameseContentNotice, useLanguage } from '../components/language';
 import SiteHeader from '../components/site-header';
 import translations from '../../data/about-intro-translations.json';
+import solutionTranslations from '../../data/about-solution-translations.json';
 
 const pillars = [
   { number: '01', title: 'K1 · KNOW', values: ['KNOWLEDGE', 'KREATIVITY', 'KURIOSITY'], caption: 'INDIVIDUAL · Con người', tone: 'know' },
@@ -18,6 +19,7 @@ const logic = [
 export default function AboutContent() {
   const { lang } = useLanguage();
   const t = translations[lang];
+  const sol = solutionTranslations[lang];
   return <main className="about-page">
     <SiteHeader />
     <VietnameseContentNotice />
@@ -37,14 +39,14 @@ export default function AboutContent() {
     </section>
 
     <section className="pitch-section pitch-solution">
-      <div className="pitch-section-head"><div><p className="about-kicker">02 / THE SOLUTION</p><h2>Một hệ sinh thái.<br /><em>Ba mảnh ghép.</em></h2></div><p>Đề án kết hợp trải nghiệm web-first với tuyển chọn nội dung, kết nối tiến trình và hỗ trợ phát triển game.</p></div>
-      <div className="pitch-products"><article><span className="product-index">01 / PLAY</span><h3>Cổng game giáo dục</h3><p>Định hướng tuyển chọn game theo mục tiêu học tập và triết lý 3K, với trải nghiệm chơi trên trình duyệt.</p><span className="product-status">SẢN PHẨM ĐỊNH HƯỚNG</span></article><article><span className="product-index">02 / CONNECT</span><h3>Loyalty liên game</h3><p>Đề xuất kết nối tiến trình và phần thưởng xuyên suốt các trò chơi để khuyến khích học tập bền vững.</p><span className="product-status">Ý TƯỞNG ĐỀ XUẤT</span></article><article><span className="product-index">03 / BUILD</span><h3>Game9K Launchpad</h3><p>Đề xuất hỗ trợ studio phát triển theo phiên bản, gắn nguồn lực với các cột mốc có thể đánh giá.</p><span className="product-status">Ý TƯỞNG ĐỀ XUẤT</span></article></div>
-      <p className="pitch-note">Hiện tại website cung cấp danh mục game nhúng trên trình duyệt. Kiểm duyệt giáo dục, loyalty và Launchpad chưa được xác nhận là đã triển khai.</p>
+      <div className="pitch-section-head"><div><p className="about-kicker">02 / {sol[0]}</p><h2>{sol[1]}<br /><em>{sol[2]}</em></h2></div><p>{sol[3]}</p></div>
+      <div className="pitch-products"><article><span className="product-index">01 / {sol[4]}</span><h3>{sol[5]}</h3><p>{sol[6]}</p><span className="product-status">{sol[7]}</span></article><article><span className="product-index">02 / {sol[8]}</span><h3>{sol[9]}</h3><p>{sol[10]}</p><span className="product-status">{sol[11]}</span></article><article><span className="product-index">03 / {sol[12]}</span><h3>Game9K Launchpad</h3><p>{sol[13]}</p><span className="product-status">{sol[11]}</span></article></div>
+      <p className="pitch-note">{sol[14]}</p>
     </section>
 
     <section className="pitch-section pitch-model">
-      <div className="pitch-section-head"><div><p className="about-kicker">03 / BUSINESS MODEL</p><h2>Xây dựng giá trị<br /><em>cùng đối tác.</em></h2></div><p>Mô hình doanh thu trong đề án là giả thuyết cần được kiểm chứng bằng khách hàng và dữ liệu thực tế.</p></div>
-      <div className="model-grid"><article><span>01</span><h3>B2B2C · Trường học</h3><p>Hợp tác với trường học và đối tác giáo dục để đưa game vào trải nghiệm học tập.</p></article><article><span>02</span><h3>B2C · Gia đình</h3><p>Khám phá mô hình freemium và thuê bao cho người học, phụ huynh.</p></article><article><span>03</span><h3>Đối tác · Studio</h3><p>Đề xuất chia sẻ doanh thu minh bạch và dịch vụ Launchpad theo từng phiên bản.</p></article></div>
+      <div className="pitch-section-head"><div><p className="about-kicker">03 / {sol[15]}</p><h2>{sol[16]}<br /><em>{sol[17]}</em></h2></div><p>{sol[18]}</p></div>
+      <div className="model-grid"><article><span>01</span><h3>{sol[19]}</h3><p>{sol[20]}</p></article><article><span>02</span><h3>{sol[21]}</h3><p>{sol[22]}</p></article><article><span>03</span><h3>{sol[23]}</h3><p>{sol[24]}</p></article></div>
     </section>
 
     <section className="about-section" id="tri-ly">
