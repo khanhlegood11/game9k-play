@@ -285,3 +285,14 @@
 .funding-registration dt { color: var(--ink-muted); font-size: 13px; font-weight: 700; }
 .funding-registration dd { min-width: 0; margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 .studio-panel .funding-registration-message { margin-bottom: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.submission-history { margin-top: 16px; max-width: 80ch; }
+.submission-history summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius-control); color: var(--ink); font-weight: 700; cursor: pointer; list-style: none; }
+.submission-history summary::-webkit-details-marker { display: none; }
+.submission-history summary:hover { background: var(--surface-muted); }
+.submission-history summary > span:last-child { color: var(--accent); font-size: 20px; line-height: 1; }
+.submission-history[open] summary > span:last-child { transform: rotate(45deg); }
+.submission-history ol { margin: 12px 0 0; padding: 0; list-style: none; }
+.submission-history li { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid var(--border-subtle); overflow-wrap: anywhere; }
+.submission-history time { color: var(--ink-muted); font-size: 13px; }
+.studio-panel .submission-history li p { margin: 0; color: var(--ink); white-space: pre-wrap; }

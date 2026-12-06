@@ -13,7 +13,7 @@ test('loading does not display an empty state and overlapping requests remain co
   assert.match(text, /loadsInFlight\.current \+= 1/);
   assert.match(text, /loadsInFlight\.current -= 1/);
   assert.match(text, /loadsInFlight\.current === 0/);
-  assert.equal((text.match(/<ListLoading lang=\{lang\} \/>/g) || []).length, 5);
+  assert.equal((text.match(/<ListLoading lang=\{lang\} \/>/g) || []).length, 6);
   assert.match(text, /!dataLoading \|\| items\.length > 0/);
   assert.match(text, /!dataLoading \|\| registrations\.length > 0/);
 });

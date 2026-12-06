@@ -1,0 +1,14 @@
+{
+  "vi": ["Lịch sử xử lý", "Trạng thái hiện tại khi bắt đầu ghi lịch sử", "Ghi chú duyệt", "Chưa có lịch sử.", "Không thể tải lịch sử:"],
+  "en": ["Review history", "Status when history recording began", "Approval note", "No history yet.", "Could not load history:"],
+  "zh": ["审核记录", "开始记录时的状态", "审核备注", "暂无记录。", "无法加载记录："],
+  "es": ["Historial de revisión", "Estado al comenzar el registro", "Nota de aprobación", "Aún no hay historial.", "No se pudo cargar el historial:"],
+  "hi": ["समीक्षा इतिहास", "इतिहास दर्ज करना शुरू होने पर स्थिति", "स्वीकृति नोट", "अभी कोई इतिहास नहीं है।", "इतिहास लोड नहीं हो सका:"],
+  "ar": ["سجل المراجعة", "الحالة عند بدء تسجيل السجل", "ملاحظة الموافقة", "لا يوجد سجل بعد.", "تعذّر تحميل السجل:"],
+  "fr": ["Historique de vérification", "Statut au début de l’enregistrement", "Note d’approbation", "Aucun historique pour le moment.", "Impossible de charger l’historique :"],
+  "pt": ["Histórico de revisão", "Estado no início do registro", "Nota de aprovação", "Ainda não há histórico.", "Não foi possível carregar o histórico:"],
+  "ru": ["История проверки", "Статус на момент начала записи истории", "Примечание к одобрению", "Истории пока нет.", "Не удалось загрузить историю:"],
+  "ja": ["審査履歴", "履歴の記録開始時の状態", "承認メモ", "履歴はまだありません。", "履歴を読み込めませんでした："],
+  "ko": ["검토 이력", "이력 기록 시작 시 상태", "승인 메모", "아직 이력이 없습니다.", "이력을 불러오지 못했습니다:"],
+  "it": ["Cronologia delle revisioni", "Stato all’inizio della registrazione", "Nota di approvazione", "Nessuna cronologia disponibile.", "Impossibile caricare la cronologia:"]
+}
