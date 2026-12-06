@@ -73,7 +73,8 @@ game without an original ID. Preview and acceptance check the current nickname,
 role, expiry and explicit sharing confirmation; linked participants can view
 only the other participant’s nickname and role. A service-only expiry cleanup
 primitive exists, but no cleanup scheduler is installed. Profile locks are
-ordered in the draft, but actual concurrent session behavior has not been tested. `lib/progress-game-key.js` computes exact
+ordered in the draft. A separate optional real PostgreSQL test exercises several
+concurrent sessions; it is not a complete race or security audit. `lib/progress-game-key.js` computes exact
 URL SHA-256 keys and deduplicated registry payloads: 111 catalog entries lack
 an ID, so the existing `id` field alone cannot identify every game. The hash is
 not secret. URL changes create a new key; resolving that requires a deliberate
@@ -108,3 +109,19 @@ identity migration plan.
 5. Add realistic integration/browser tests with mocked providers and separate
    test accounts, without using a real child's account. Verify production only
    after deployment, consent/privacy review and explicit release approval.
+
+
+### Optional real PostgreSQL concurrency test
+
+Install local PostgreSQL binaries (tested with PostgreSQL 17.12), then run
+`FAMILY_TEST_PG_BIN=/path/to/postgresql/bin node --test tests/family-progress-concurrency.test.js`.
+The test initializes and destroys a fresh temporary cluster, listening only on a
+private Unix socket. It does not connect to Supabase or an existing database.
+The binaries must be trusted, executable by the current non-root user, and include
+`initdb` and `pg_ctl`. The regular `npm test` skips this test when the variable
+is absent. It observes actual lock waits for cancellation, competing acceptance,
+changed preview, expiry, unlink, opt-out and the daily points cap. Other
+interleavings, transaction isolation levels, load and operational behavior still
+need review. Invitation issuance and UTC participation day now use wall-clock time
+after lock acquisition, not the potentially stale transaction-start timestamp;
+a midnight rollover has not been simulated in this test.
