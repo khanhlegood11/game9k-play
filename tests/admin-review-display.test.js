@@ -36,3 +36,14 @@ test('rejection reason is disclosed separately without blocking PR creation', ()
   assert.match(pending, /disabled=\{busy \|\| !\(reasons\[i.id\] \|\| ''\)\.trim\(\)\}/);
   assert.match(pending, /onClick=\{\(\)=>reject\(i\.id\)\}/);
 });
+
+test('open PR merge and rejection remain distinct and preserve the safeguards', () => {
+  const text = fs.readFileSync('app/components/studio-client.js','utf8');
+  const review = text.split("i.status==='pr_open' &&")[1].split('</article>')[0];
+  assert.ok(review.indexOf("managePR(i,'merge')") < review.indexOf('<details className="review-rejection">'));
+  assert.match(review, /disabled=\{busy \|\| !prHeads\[i.id\]\}/);
+  assert.match(review, /<summary>\{at\[19\]\}/);
+  assert.match(review, /disabled=\{busy \|\| !\(reasons\[i.id\] \|\| ''\)\.trim\(\)\}/);
+  assert.match(text, /window\.confirm\(at\[22\]/);
+  assert.match(text, /window\.confirm\(at\[23\]/);
+});
