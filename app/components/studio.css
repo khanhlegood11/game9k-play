@@ -78,8 +78,6 @@
 .account-panel { max-width: 760px; }
 .account-panel > p { max-width: 64ch; }
 .studio-page .auth-google { min-width: min(100%, 260px); }
-.account-panel .auth-divider { display: flex; align-items: center; gap: 16px; margin: 28px 0 16px; font-size: 13px; }
-.account-panel .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 .studio-page .auth-secondary:not(:disabled) { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--border); }
 .studio-page .auth-secondary:not(:disabled):hover { background: var(--surface-muted); }
 .studio-form-wide { grid-column: 1 / -1; }
@@ -263,3 +261,12 @@
   .studio-form-group { padding: 14px; }
   .studio-form-group-fields { grid-template-columns: 1fr; }
 }
+
+/* Keep Google sign-in prominent while retaining the alternate account route. */
+.auth-email { margin-top: 24px; border-top: 1px solid var(--border); }
+.auth-email summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 12px 0; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.auth-email summary::-webkit-details-marker { display: none; }
+.auth-email summary:hover { color: var(--accent); }
+.auth-email-icon { color: var(--accent); font-size: 20px; line-height: 1; }
+.auth-email[open] .auth-email-icon { transform: rotate(45deg); }
+.auth-email .studio-auth { padding: 12px 0 4px; }
