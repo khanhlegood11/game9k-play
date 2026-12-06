@@ -30,7 +30,7 @@ test('only an exact game served by the canonical production alias after merge is
 });
 test('publication checks are authenticated and translated',()=>{
   assert.deepEqual(Object.keys(messages).sort(),Object.keys(languages).sort());
-  for(const values of Object.values(messages)) assert.ok(values.length===5 && values.every(v=>v.trim()));
+  for(const values of Object.values(messages)) assert.ok(values.length===6 && values.every(v=>v.trim()));
   const route=fs.readFileSync('app/api/submission/publication/route.js','utf8');
   assert.match(route,/client\.auth\.getUser\(token\)/);assert.match(route,/game9k_submissions/);assert.match(route,/maybeSingle\(\)/);
   const ui=fs.readFileSync('app/components/studio-client.js','utf8');

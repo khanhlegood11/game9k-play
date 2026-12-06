@@ -24,7 +24,7 @@ test('isolated studio submission, real SQL review history, simulated PR and prod
   const prUrl='https://github.com/khanhlegood2/giochi-playcombo/pull/999';
   const user=async id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
   try {
-    await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated, anon; grant execute on function auth.uid() to authenticated,anon;`);
+    await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated, anon; grant execute on function auth.uid() to authenticated,anon;`);
     for(const migration of fs.readdirSync('supabase/migrations').sort()) await db.exec(fs.readFileSync(`supabase/migrations/${migration}`,'utf8'));
     await db.query('insert into auth.users(id) values ($1),($2),($3)',[owner,other,admin]);
     await db.query('insert into public.game9k_admins(user_id) values ($1)',[admin]);

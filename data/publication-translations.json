@@ -1,14 +1,98 @@
 {
-  "vi": ["Kiểm tra xuất bản", "Đang kiểm tra…", "Đã xác nhận có trên production lúc", "Chưa xác nhận xuất bản. Hãy thử lại sau.", "Không kiểm tra được production. Hãy thử lại sau."],
-  "en": ["Check publication", "Checking…", "Confirmed on production at", "Publication is not confirmed. Try again later.", "Could not verify production. Try again later."],
-  "zh": ["检查发布状态", "正在检查…", "已确认出现在生产环境，时间：", "尚未确认发布，请稍后重试。", "无法验证生产环境，请稍后重试。"],
-  "es": ["Comprobar publicación", "Comprobando…", "Confirmado en producción a las", "La publicación no está confirmada. Inténtalo más tarde.", "No se pudo verificar producción. Inténtalo más tarde."],
-  "hi": ["प्रकाशन जाँचें", "जाँच जारी है…", "प्रोडक्शन पर पुष्टि का समय", "प्रकाशन की पुष्टि नहीं हुई है। बाद में फिर जाँचें।", "प्रोडक्शन की जाँच नहीं हो सकी। बाद में फिर कोशिश करें।"],
-  "ar": ["التحقق من النشر", "جارٍ التحقق…", "تم التأكيد على بيئة الإنتاج في", "لم يتم تأكيد النشر. حاول لاحقاً.", "تعذر التحقق من بيئة الإنتاج. حاول لاحقاً."],
-  "fr": ["Vérifier la publication", "Vérification…", "Présence confirmée en production à", "La publication n’est pas confirmée. Réessayez plus tard.", "Impossible de vérifier la production. Réessayez plus tard."],
-  "pt": ["Verificar publicação", "Verificando…", "Confirmado em produção em", "A publicação não foi confirmada. Tente novamente mais tarde.", "Não foi possível verificar a produção. Tente novamente mais tarde."],
-  "ru": ["Проверить публикацию", "Проверка…", "Наличие в production подтверждено в", "Публикация не подтверждена. Повторите позже.", "Не удалось проверить production. Повторите позже."],
-  "ja": ["公開を確認", "確認中…", "本番環境での公開を確認した時刻：", "公開は確認されていません。後でもう一度お試しください。", "本番環境を確認できませんでした。後でもう一度お試しください。"],
-  "ko": ["게시 확인", "확인 중…", "운영 환경에서 확인된 시간", "게시가 확인되지 않았습니다. 나중에 다시 시도하세요.", "운영 환경을 확인하지 못했습니다. 나중에 다시 시도하세요."],
-  "it": ["Verifica pubblicazione", "Verifica in corso…", "Presenza in produzione confermata alle", "La pubblicazione non è confermata. Riprova più tardi.", "Impossibile verificare la produzione. Riprova più tardi."]
+  "vi": [
+    "Kiểm tra xuất bản",
+    "Đang kiểm tra…",
+    "Đã xác nhận có trên production lúc",
+    "Chưa xác nhận xuất bản. Hãy thử lại sau.",
+    "Không kiểm tra được production. Hãy thử lại sau.",
+    "Lần kiểm tra gần nhất:"
+  ],
+  "en": [
+    "Check publication",
+    "Checking…",
+    "Confirmed on production at",
+    "Publication is not confirmed. Try again later.",
+    "Could not verify production. Try again later.",
+    "Last checked:"
+  ],
+  "zh": [
+    "检查发布状态",
+    "正在检查…",
+    "已确认出现在生产环境，时间：",
+    "尚未确认发布，请稍后重试。",
+    "无法验证生产环境，请稍后重试。",
+    "上次检查："
+  ],
+  "es": [
+    "Comprobar publicación",
+    "Comprobando…",
+    "Confirmado en producción a las",
+    "La publicación no está confirmada. Inténtalo más tarde.",
+    "No se pudo verificar producción. Inténtalo más tarde.",
+    "Última comprobación:"
+  ],
+  "hi": [
+    "प्रकाशन जाँचें",
+    "जाँच जारी है…",
+    "प्रोडक्शन पर पुष्टि का समय",
+    "प्रकाशन की पुष्टि नहीं हुई है। बाद में फिर जाँचें।",
+    "प्रोडक्शन की जाँच नहीं हो सकी। बाद में फिर कोशिश करें।",
+    "पिछली जाँच:"
+  ],
+  "ar": [
+    "التحقق من النشر",
+    "جارٍ التحقق…",
+    "تم التأكيد على بيئة الإنتاج في",
+    "لم يتم تأكيد النشر. حاول لاحقاً.",
+    "تعذر التحقق من بيئة الإنتاج. حاول لاحقاً.",
+    "آخر تحقق:"
+  ],
+  "fr": [
+    "Vérifier la publication",
+    "Vérification…",
+    "Présence confirmée en production à",
+    "La publication n’est pas confirmée. Réessayez plus tard.",
+    "Impossible de vérifier la production. Réessayez plus tard.",
+    "Dernière vérification :"
+  ],
+  "pt": [
+    "Verificar publicação",
+    "Verificando…",
+    "Confirmado em produção em",
+    "A publicação não foi confirmada. Tente novamente mais tarde.",
+    "Não foi possível verificar a produção. Tente novamente mais tarde.",
+    "Última verificação:"
+  ],
+  "ru": [
+    "Проверить публикацию",
+    "Проверка…",
+    "Наличие в production подтверждено в",
+    "Публикация не подтверждена. Повторите позже.",
+    "Не удалось проверить production. Повторите позже.",
+    "Последняя проверка:"
+  ],
+  "ja": [
+    "公開を確認",
+    "確認中…",
+    "本番環境での公開を確認した時刻：",
+    "公開は確認されていません。後でもう一度お試しください。",
+    "本番環境を確認できませんでした。後でもう一度お試しください。",
+    "最終確認："
+  ],
+  "ko": [
+    "게시 확인",
+    "확인 중…",
+    "운영 환경에서 확인된 시간",
+    "게시가 확인되지 않았습니다. 나중에 다시 시도하세요.",
+    "운영 환경을 확인하지 못했습니다. 나중에 다시 시도하세요.",
+    "마지막 확인:"
+  ],
+  "it": [
+    "Verifica pubblicazione",
+    "Verifica in corso…",
+    "Presenza in produzione confermata alle",
+    "La pubblicazione non è confermata. Riprova più tardi.",
+    "Impossibile verificare la produzione. Riprova più tardi.",
+    "Ultima verifica:"
+  ]
 }
