@@ -85,6 +85,6 @@ export default function AboutContent() {
       <p className="about-kicker">08 / {r[18]}</p>
       <div className="strategy-heading"><div><h2>{r[19]}</h2><p>{r[20]}</p></div><span className="strategy-icon" aria-hidden="true">↗</span></div>
     </section>
-    <footer className="about-footer"><span>GAME<span>9K</span> <small>· {r[21]}</small></span><Link href="/">← {r[22]}</Link></footer>
+    <div className="about-footer"><p>{r[21]}</p><Link href="/"><span aria-hidden="true">←</span> {r[22]}</Link></div>
   </main>;
 }

@@ -27,3 +27,12 @@ test('about and white paper do not embed the full markdown or project GitHub lin
     assert.doesNotMatch(page, /game9k-strategy\.md|ReactMarkdown|github\.com\/khanhlegood2\/giochi-playcombo/);
   }
 });
+
+test('footer identifies the current menu destination without duplicating the document footer logo', () => {
+  const footer = fs.readFileSync('app/components/site-footer.js','utf8');
+  assert.match(footer, /usePathname/);
+  assert.match(footer, /aria-current=\{normalize\(pathname\) === normalize\(href\) \? 'page' : undefined\}/);
+  for (const file of ['app/about/about-content.js', 'app/whitepaper/whitepaper-content.js']) {
+    assert.doesNotMatch(fs.readFileSync(file,'utf8'), /<footer className="about-footer">/);
+  }
+});
