@@ -26,6 +26,15 @@
   --surface-alert: #393423;
   --border-alert: #b7a164;
   --ink-alert: #fff1c5;
+  --surface-know: #243f35;
+  --surface-kinship: #34422c;
+  --surface-kreate: #343a43;
+  --surface-pillar-value: #ffffff18;
+  --surface-danger: #3a2424;
+  --surface-danger-hover: #4c2827;
+  --border-danger: #df8f84;
+  --ink-danger: #ffcbc3;
+  --ink-danger-strong: #ffe3de;
   --radius-control: 8px;
   --radius-panel: 12px;
   --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
