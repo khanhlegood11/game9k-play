@@ -95,3 +95,31 @@
   .studio-form > button { width: 100%; }
   .studio-page .auth-google { width: 100%; }
 }
+
+/* Labels keep status readable without relying on colour, while actions show intent. */
+.status-label {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-field);
+  color: var(--ink);
+  font-size: .85em;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: baseline;
+}
+.status-label[data-status="pending"], .status-label[data-status="pr_creating"], .status-label[data-status="draft"] { background: var(--surface-alert); border-color: var(--border-alert); color: var(--ink-alert); }
+.status-label[data-status="pr_merged"], .status-label[data-status="open"], .status-label[data-status="pr_open"] { background: var(--surface-button-hover); border-color: var(--accent); color: var(--accent-hover); }
+.status-label[data-status="rejected"], .status-label[data-status="pr_closed"], .status-label[data-status="closed"] { background: var(--surface-muted); color: var(--ink-muted); }
+.studio-page .action-secondary:not(:disabled) { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--border); }
+.studio-page .action-secondary:not(:disabled):hover { background: var(--surface-muted); }
+.studio-page .action-destructive:not(:disabled) { background: transparent; color: #ffcbc3; box-shadow: inset 0 0 0 1px #df8f84; }
+.studio-page .action-destructive:not(:disabled):hover { background: #4c2827; }
+.studio-card h3 { font-size: 19px; line-height: 1.4; }
+.studio-card > p { line-height: 1.7; }
+.studio-card > label { max-width: 80ch; }
+@media (max-width: 650px) {
+  .studio-actions { align-items: stretch; }
+  .studio-actions button { flex: 1 1 150px; }
+}

@@ -18,3 +18,12 @@ test('studio submission cards show the same game details for all states', () => 
   for (const field of ['i.titolo','i.studio_name','i.desc','i.categoria','i.url','i.img','i.pr_url','i.rejection_reason']) assert.ok(section.includes(field), field);
   assert.match(section, /<PaginatedList items=\{items\}/);
 });
+
+test('status labels and review action styles preserve their existing behavior', () => {
+  const text = fs.readFileSync('app/components/studio-client.js','utf8');
+  assert.match(text, /className="status-label" data-status=\{status\}/);
+  assert.ok((text.match(/<StatusLabel status=\{i\.status\}>/g) || []).length >= 4);
+  assert.match(text, /className="action-destructive"[^>]*onClick=\{\(\)=>reject\(i\.id\)\}/);
+  assert.match(text, /className="action-destructive"[^>]*onClick=\{\(\)=>managePR\(i,'close'\)\}/);
+  assert.match(text, /className="action-secondary"[^>]*onClick=\{\(\)=>managePR\(i,'sync'\)\}/);
+});
