@@ -15,9 +15,17 @@ export default function FamilyDemo() {
   const [played, setPlayed] = useState(false);
   const [game, setGame] = useState(samples[0]);
   const [style, setStyle] = useState('direct');
-  const [{ suggestions, dismissed, parentMessage, playerMessage }, dispatch] = useReducer(familyDemoReducer, initialFamilyDemoState);
+  const [sharingConfirmed, setSharingConfirmed] = useState(false);
+  const [{ linked, invitation, connectionMessage, suggestions, dismissed, parentMessage, playerMessage }, dispatch] = useReducer(familyDemoReducer, initialFamilyDemoState);
   const suggestionsHeading = useRef(null);
   const dismissedHeading = useRef(null);
+  const connectionHeading = useRef(null);
+  const changeRole = next => { setRole(next); setSharingConfirmed(false); dispatch({type: next === 'player' ? 'clear-player-message' : 'clear-parent-message'}); };
+  const connectionAction = type => {
+    dispatch({type, role, confirmed: sharingConfirmed});
+    setSharingConfirmed(false);
+    connectionHeading.current?.focus();
+  };
   const dismiss = gameName => {
     dispatch({ type: 'dismiss', game: gameName });
     suggestionsHeading.current?.focus();
@@ -31,24 +39,26 @@ export default function FamilyDemo() {
   return <main className="family-demo">
     <SiteHeader />
     <div className="family-demo-banner" role="note"><strong>{t[0]}</strong><p>{t[1]}</p></div>
-    <header className="family-demo-heading"><div><p className="family-demo-kicker">GAME9K</p><h1>{t[2]}</h1><p>{t[3]}</p></div><div className="family-demo-role" role="group" aria-label={`${t[4]} / ${t[5]}`}><button type="button" aria-pressed={role === 'player'} onClick={() => {setRole('player'); dispatch({type: 'clear-player-message'});}}>{t[4]}</button><button type="button" aria-pressed={role === 'parent'} onClick={() => {setRole('parent'); dispatch({type: 'clear-parent-message'});}}>{t[5]}</button></div></header>
+    <header className="family-demo-heading"><div><p className="family-demo-kicker">GAME9K</p><h1>{t[2]}</h1><p>{t[3]}</p></div><div className="family-demo-role" role="group" aria-label={`${t[4]} / ${t[5]}`}><button type="button" aria-pressed={role === 'player'} onClick={() => changeRole('player')}>{t[4]}</button><button type="button" aria-pressed={role === 'parent'} onClick={() => changeRole('parent')}>{t[5]}</button></div></header>
     <div className="family-demo-layout">
       <div className="family-demo-primary">
         {role === 'player' ? <>
           <section className="family-demo-card family-demo-score"><div className="family-demo-score-head"><div><p className="family-demo-eyebrow">{t[6]}</p><strong>{count}</strong></div><div className="family-demo-today"><span>{t[7]}</span><b>{played ? 1 : 0} / 10</b></div></div><progress max="10" value={played ? 1 : 0} aria-label={t[7]} /><p>{t[8]}</p><button className="family-demo-action" type="button" onClick={() => setPlayed(true)} disabled={played}>{played ? t[10] : t[9]}</button><p className="family-demo-detail"><strong>{t[26]}</strong> · {t[27]}</p></section>
           <section className="family-demo-card"><p className="family-demo-eyebrow">{t[11]}</p><h2 ref={suggestionsHeading} tabIndex={-1}>{t[31]}</h2>
             <p>{t[12]}</p>
-            {suggestions.length ? <ul className="family-demo-list">{suggestions.map(item => <li className="family-demo-game" key={item.game}><span className="family-demo-game-art" aria-hidden="true">✦</span><div className="family-demo-game-info"><strong dir="auto">{item.game}</strong><p>{t[11]} · {item.style === 'direct' ? t[20] : t[21]}</p></div><button type="button" className="family-demo-secondary" aria-label={`${t[32]}: ${item.game}`} onClick={() => dismiss(item.game)}>{t[32]}</button></li>)}</ul> : <p>{t[33]}</p>}
+            {linked && suggestions.length ? <ul className="family-demo-list">{suggestions.map(item => <li className="family-demo-game" key={item.game}><span className="family-demo-game-art" aria-hidden="true">✦</span><div className="family-demo-game-info"><strong dir="auto">{item.game}</strong><p>{t[11]} · {item.style === 'direct' ? t[20] : t[21]}</p></div><button type="button" className="family-demo-secondary" aria-label={`${t[32]}: ${item.game}`} onClick={() => dismiss(item.game)}>{t[32]}</button></li>)}</ul> : <p>{linked ? t[33] : t[55]}</p>}
             <div className="family-demo-divider" /><h3 ref={dismissedHeading} tabIndex={-1}>{t[34]}</h3><p>{t[35]}</p>
             {dismissed.length > 0 && <ul className="family-demo-list">{dismissed.map(name => <li className="family-demo-game" key={name}><strong className="family-demo-game-info" dir="auto">{name}</strong><button type="button" className="family-demo-secondary" aria-label={`${t[36]}: ${name}`} onClick={() => restore(name)}>{t[36]}</button></li>)}</ul>}
             <p className="family-demo-feedback" role="status" aria-live="polite">{playerMessage !== null ? t[playerMessage] : ''}</p>
           </section>
         </> : <>
-          <section className="family-demo-card"><p className="family-demo-eyebrow">{t[15]}</p><h2>{t[29]}</h2><div className="family-demo-activity"><span className="family-demo-game-art" aria-hidden="true">▶</span><div><strong>Merge Royal</strong><p>{t[16]} · {t[7]}</p></div></div><p>{t[17]}</p></section>
-          <section className="family-demo-card"><p className="family-demo-eyebrow">{t[11]}</p><h2>{t[18]}</h2><div className="family-demo-form"><label>{t[31]}<select value={game} onChange={e => {setGame(e.target.value); dispatch({type: 'clear-parent-message'});}}>{samples.map(g=><option key={g} value={g}>{g}</option>)}</select></label><fieldset><legend>{t[19]}</legend><label><input type="radio" name="style" value="direct" checked={style === 'direct'} onChange={e=>{setStyle(e.target.value);dispatch({type: 'clear-parent-message'});}} /> {t[20]}</label><label><input type="radio" name="style" value="gentle" checked={style === 'gentle'} onChange={e=>{setStyle(e.target.value);dispatch({type: 'clear-parent-message'});}} /> {t[21]}</label></fieldset><p>{t[22]}</p><button type="button" className="family-demo-action" onClick={suggest}>{t[23]}</button><p className="family-demo-feedback" role="status" aria-live="polite">{parentMessage !== null ? t[parentMessage] : ''}</p></div></section>
+          {linked ? <><section className="family-demo-card"><p className="family-demo-eyebrow">{t[15]}</p><h2>{t[29]}</h2><div className="family-demo-activity"><span className="family-demo-game-art" aria-hidden="true">▶</span><div><strong>Merge Royal</strong><p>{t[16]} · {t[7]}</p></div></div><p>{t[17]}</p></section>
+          <section className="family-demo-card"><p className="family-demo-eyebrow">{t[11]}</p><h2>{t[18]}</h2><div className="family-demo-form"><label>{t[31]}<select value={game} onChange={e => {setGame(e.target.value); dispatch({type: 'clear-parent-message'});}}>{samples.map(g=><option key={g} value={g}>{g}</option>)}</select></label><fieldset><legend>{t[19]}</legend><label><input type="radio" name="style" value="direct" checked={style === 'direct'} onChange={e=>{setStyle(e.target.value);dispatch({type: 'clear-parent-message'});}} /> {t[20]}</label><label><input type="radio" name="style" value="gentle" checked={style === 'gentle'} onChange={e=>{setStyle(e.target.value);dispatch({type: 'clear-parent-message'});}} /> {t[21]}</label></fieldset><p>{t[22]}</p><button type="button" className="family-demo-action" onClick={suggest}>{t[23]}</button><p className="family-demo-feedback" role="status" aria-live="polite">{parentMessage !== null ? t[parentMessage] : ''}</p></div></section></> : <section className="family-demo-card"><p>{t[59]}</p><p>{t[55]}</p></section>}
         </>}
       </div>
-      <aside className="family-demo-side"><section className="family-demo-card family-demo-connection"><p className="family-demo-eyebrow">{t[13]}</p><h2>{t[30]}</h2><p>{t[14]}</p><div className="family-demo-divider" /><strong>{t[24]}</strong><p>{t[25]}</p></section></aside>
+      <aside className="family-demo-side"><section className="family-demo-card family-demo-connection"><p className="family-demo-eyebrow">{t[13]}</p><h2 ref={connectionHeading} tabIndex={-1}>{linked ? t[30] : t[41]}</h2><p>{t[14]}</p>
+        {linked ? <button type="button" className="family-demo-secondary" onClick={() => connectionAction('unlink')}>{t[42]}</button> : !invitation ? <div className="family-demo-invite"><label><input type="checkbox" checked={sharingConfirmed} onChange={e=>setSharingConfirmed(e.target.checked)} /> <span>{t[44]}</span></label><button type="button" className="family-demo-action" disabled={!sharingConfirmed} onClick={() => connectionAction('invite')}>{t[43]}</button></div> : <div className="family-demo-invite"><p><strong>{t[46]}: </strong><span dir="auto">{invitation.creator === 'player' ? 'Alex' : 'Sam'}</span> · {invitation.creator === 'player' ? t[4] : t[5]}</p><p>{t[47]}</p><p>{t[48]}</p>{invitation.creator === role ? <><p>{t[45]}</p><div className="family-demo-invite-buttons"><button type="button" className="family-demo-secondary" onClick={() => connectionAction('cancel-invite')}>{t[52]}</button><button type="button" className="family-demo-secondary" onClick={() => connectionAction('expire-invite')}>{t[53]}</button></div></> : <><label><input type="checkbox" checked={sharingConfirmed} onChange={e=>setSharingConfirmed(e.target.checked)} /> <span>{t[49]}</span></label><div className="family-demo-invite-buttons"><button type="button" className="family-demo-action" disabled={!sharingConfirmed} onClick={() => connectionAction('accept-invite')}>{t[50]}</button><button type="button" className="family-demo-secondary" onClick={() => connectionAction('decline-invite')}>{t[51]}</button></div></>}</div>}
+        <p className="family-demo-feedback" role="status" aria-live="polite">{connectionMessage !== null ? t[connectionMessage] : ''}</p><div className="family-demo-divider" /><strong>{t[24]}</strong><p>{t[25]}</p></section></aside>
     </div>
   </main>;
 }

@@ -6,7 +6,7 @@ const languages = require('../data/translations.json');
 
 test('family demo copy covers every language without empty strings', () => {
  assert.deepEqual(Object.keys(translations).sort(),Object.keys(languages).sort());
- for(const [language,text] of Object.entries(translations)) assert.ok(text.length === 41 && text.every(value => typeof value === 'string' && value.trim()),language);
+ for(const [language,text] of Object.entries(translations)) assert.ok(text.length === 60 && text.every(value => typeof value === 'string' && value.trim()),language);
 });
 test('family demo is development-only, opt-in, and never uses account or network data', () => {
  const route=fs.readFileSync('app/family-demo/page.js','utf8');
@@ -40,4 +40,30 @@ test('demo dismissal, blocking, duplicates and restoration remain local and pred
  state=reduce(state,{type:'dismiss',game:'Falling Fruits'});
  assert.deepEqual(state.suggestions,[{game:'Merge Royal',style:'gentle'}]);
  assert.deepEqual(initialFamilyDemoState.suggestions,[{game:'Falling Fruits',style:'gentle'}]);
+});
+
+
+test('sample invites require both confirmations, support both orders and revocation', () => {
+ const {initialFamilyDemoState, familyDemoReducer:r} = require('../lib/family-demo-state');
+ for (const sender of ['parent','player']) {
+  const receiver=sender === 'parent' ? 'player' : 'parent';
+  let s=r(initialFamilyDemoState,{type:'unlink',role:sender});
+  assert.equal(s.linked,false); assert.deepEqual(s.suggestions,[]);
+  assert.equal(r(s,{type:'invite',role:sender,confirmed:false}),s);
+  s=r(s,{type:'invite',role:sender,confirmed:true});
+  assert.equal(r(s,{type:'accept-invite',role:sender,confirmed:true}),s);
+  assert.equal(r(s,{type:'accept-invite',role:receiver,confirmed:false}),s);
+  assert.equal(r(s,{type:'cancel-invite',role:receiver}),s);
+  assert.equal(r(s,{type:'decline-invite',role:sender}),s);
+  let accepted=r(s,{type:'accept-invite',role:receiver,confirmed:true});
+  assert.equal(accepted.linked,true); assert.equal(accepted.invitation,null);
+  assert.equal(accepted.connectionMessage,56);
+  let declined=r(s,{type:'decline-invite',role:receiver});
+  assert.equal(declined.linked,false); assert.equal(declined.invitation,null);
+  assert.equal(r(s,{type:'cancel-invite',role:sender}).invitation,null);
+  const expired=r(s,{type:'expire-invite',role:sender});
+  assert.equal(expired.connectionMessage,54);assert.equal(expired.invitation,null);
+  assert.equal(r(expired,{type:'accept-invite',role:receiver,confirmed:true}),expired);
+  assert.equal(r(expired,{type:'suggest',game:'Merge Royal',style:'direct'}),expired);
+ }
 });
