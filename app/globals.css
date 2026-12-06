@@ -49,14 +49,14 @@ main h1, main h2, main h3, .footer-nav a { overflow-wrap: anywhere; }
 .language-toolbar .language, .studio-page .language { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex-shrink: 1; margin-inline-start: auto; }
 .language-icon { display: block; width: 20px; height: 20px; flex: none; }
 .language select { color: var(--ink); background: var(--surface-field); border: 1px solid var(--border); border-radius: 10px; }
-.language-toolbar .language select, .studio-page .language select { display: block; width: clamp(78px, 28vw, 145px); min-width: 0; max-width: 145px; margin: 0; padding: 8px; font: inherit; font-size: 14px; line-height: 1.25; }
+.language-toolbar .language select, .studio-page .language select { display: block; width: clamp(128px, 38vw, 145px); min-width: 0; max-width: 145px; margin: 0; padding: 8px; font: inherit; font-size: 14px; line-height: 1.25; }
 .language option, .controls option { background: var(--surface-field); }
 .language-notice { margin: 18px 0 0; padding: 12px 16px; border: 1px solid var(--border-alert); border-radius: 10px; background: var(--surface-alert); color: var(--ink-alert); font-size: 13px; line-height: 1.5; }
 .site-footer { padding: 32px; border-top: 1px solid var(--border-subtle); background: var(--surface-footer); }
 .site-footer-inner { max-width: 1376px; min-width: 0; margin: auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 .footer-nav { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 16px 22px; }
-.footer-nav a { display: inline-flex; align-items: center; min-height: 32px; color: var(--ink-muted); font-size: 13px; font-weight: 700; text-decoration: none; }
-.footer-nav a:hover, .footer-nav a:focus-visible { color: var(--accent); text-decoration: underline; }
+.footer-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-muted); font-size: 13px; font-weight: 700; line-height: 1.4; text-decoration: none; }
+.footer-nav a:hover, .footer-nav a:focus-visible, .footer-nav a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 5px; }
 .strategy-content { min-width: 0; overflow-wrap: anywhere; }
 .strategy-content img { max-width: 100%; height: auto; }
 
@@ -122,7 +122,7 @@ main h1, main h2, main h3, .footer-nav a { overflow-wrap: anywhere; }
   .language-toolbar .language select, .studio-page .language select { font-size: 16px; }
   .site-footer { padding: 26px 16px; }
   .site-footer-inner { flex-direction: column; }
-  .footer-nav { width: 100%; gap: 14px 18px; }
+  .footer-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 0 16px; }
   .catalog-masthead { padding: 36px 0 28px; margin-bottom: 28px; }
   .catalog-page .intro h1 { font-size: clamp(2.3rem, 10vw, 3.5rem); }
   .catalog-page .controls { grid-template-columns: 1fr; }

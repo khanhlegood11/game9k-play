@@ -51,6 +51,6 @@ export default function WhitepaperContent() {
         <section id="tai-lieu"><p className="wp-eyebrow">09 / {end[15]}</p><h2>{end[16]}</h2><p>{end[17]}</p></section>
       </article>
     </div>
-    <footer className="about-footer"><span>GAME<span>9K</span> <small>· {w[26]}</small></span><Link href="/">← {roadmap[22]}</Link></footer>
+    <div className="about-footer"><p>{w[26]}</p><Link href="/"><span aria-hidden="true">←</span> {roadmap[22]}</Link></div>
   </main>;
 }
