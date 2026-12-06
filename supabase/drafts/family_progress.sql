@@ -2,7 +2,13 @@
 -- The public UI must remain gated until age/privacy and provider review is complete.
 create table public.game9k_progress_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  enabled_at timestamptz not null default now()
+  enabled_at timestamptz not null default now(),
+  participation_points bigint not null default 0 check (participation_points >= 0)
+);
+-- A trusted operator must synchronize this registry from the published catalog.
+-- Clients cannot add games. A registry match is not proof of a real game start.
+create table public.game9k_progress_catalog (
+  game_id text primary key check (char_length(game_id) between 1 and 80 and game_id ~ '^[a-zA-Z0-9_-]+$')
 );
 create table public.game9k_play_starts (
   user_id uuid not null references public.game9k_progress_profiles(user_id) on delete cascade,
@@ -38,16 +44,19 @@ create table public.game9k_family_recommendations (
 );
 
 alter table public.game9k_progress_profiles enable row level security;
+alter table public.game9k_progress_catalog enable row level security;
 alter table public.game9k_play_starts enable row level security;
 alter table public.game9k_family_invites enable row level security;
 alter table public.game9k_family_links enable row level security;
 alter table public.game9k_family_recommendations enable row level security;
-revoke all on public.game9k_progress_profiles, public.game9k_play_starts, public.game9k_family_invites, public.game9k_family_links, public.game9k_family_recommendations from public, anon, authenticated;
+revoke all on public.game9k_progress_profiles, public.game9k_progress_catalog, public.game9k_play_starts, public.game9k_family_invites, public.game9k_family_links, public.game9k_family_recommendations from public, anon, authenticated;
+grant select, insert, update, delete on public.game9k_progress_catalog to service_role;
 grant select on public.game9k_progress_profiles, public.game9k_play_starts, public.game9k_family_links, public.game9k_family_recommendations to authenticated;
 create policy progress_own on public.game9k_progress_profiles for select to authenticated using (user_id = auth.uid());
 create policy links_participant on public.game9k_family_links for select to authenticated using (parent_id = auth.uid() or player_id = auth.uid());
 create policy starts_owner_or_parent on public.game9k_play_starts for select to authenticated using (
-  user_id = auth.uid() or exists (select 1 from public.game9k_family_links l where l.player_id = game9k_play_starts.user_id and l.parent_id = auth.uid())
+  play_date >= (now() at time zone 'UTC')::date - 90 and
+  (user_id = auth.uid() or exists (select 1 from public.game9k_family_links l where l.player_id = game9k_play_starts.user_id and l.parent_id = auth.uid()))
 );
 create policy recommendations_participant on public.game9k_family_recommendations for select to authenticated using (
   exists (select 1 from public.game9k_family_links l where l.id = link_id and (l.parent_id = auth.uid() or l.player_id = auth.uid()))
@@ -70,7 +79,7 @@ begin
  delete from public.game9k_progress_profiles where user_id=auth.uid();
 end $$;
 -- Participation points are unverified. At most one event per game/day and ten
--- games/day, serialized by a profile-row lock. Each retained row equals 1 point.
+-- games/day, serialized by a profile-row lock. The aggregate survives history pruning.
 create function public.game9k_record_play_start(p_game_id text) returns boolean language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); today date := (now() at time zone 'UTC')::date; wrote integer;
 begin
@@ -78,9 +87,11 @@ begin
  if p_game_id is null or char_length(p_game_id) not between 1 and 80 or p_game_id !~ '^[a-zA-Z0-9_-]+$' then raise exception 'Invalid game'; end if;
  perform 1 from public.game9k_progress_profiles where user_id=uid for update;
  if not found then raise exception 'Progress not enabled'; end if;
+ if not exists(select 1 from public.game9k_progress_catalog where game_id=p_game_id) then raise exception 'Unknown game'; end if;
  if (select count(*) from public.game9k_play_starts where user_id=uid and play_date=today) >= 10 then return false; end if;
  insert into public.game9k_play_starts(user_id,game_id,play_date) values(uid,p_game_id,today) on conflict do nothing;
  get diagnostics wrote = row_count;
+ if wrote > 0 then update public.game9k_progress_profiles set participation_points=participation_points + 1 where user_id=uid; end if;
  return wrote > 0;
 end $$;
 create function public.game9k_create_family_invite(p_role text) returns text language plpgsql security definer set search_path = '' as $$
@@ -108,6 +119,23 @@ begin
  update public.game9k_family_invites set used_at=now() where id=inv.id;
  return link;
 end $$;
+-- Participants can see the player's aggregate but not unrelated profiles.
+create function public.game9k_family_score(p_link_id uuid) returns bigint language plpgsql security definer set search_path = '' as $$
+declare total bigint;
+begin
+ if auth.uid() is null then raise exception 'Authentication required'; end if;
+ select p.participation_points into total from public.game9k_family_links l
+ join public.game9k_progress_profiles p on p.user_id=l.player_id
+ where l.id=p_link_id and (l.parent_id=auth.uid() or l.player_id=auth.uid());
+ if not found then raise exception 'Link unavailable'; end if;
+ return total;
+end $$;
+-- The creator can invalidate all of their pending invitations at any time.
+create function public.game9k_cancel_family_invites() returns void language plpgsql security definer set search_path = '' as $$
+begin
+ if auth.uid() is null then raise exception 'Authentication required'; end if;
+ delete from public.game9k_family_invites where creator_id=auth.uid() and used_at is null;
+end $$;
 create function public.game9k_unlink_family(p_link_id uuid) returns void language plpgsql security definer set search_path = '' as $$
 declare parent uuid; player uuid;
 begin
@@ -122,6 +150,7 @@ begin
  if auth.uid() is null or p_presentation not in ('direct','gentle') or p_game_id is null or char_length(p_game_id) not between 1 and 80 or p_game_id !~ '^[a-zA-Z0-9_-]+$' then raise exception 'Invalid request'; end if;
  perform 1 from public.game9k_family_links where id=p_link_id and parent_id=auth.uid() for update;
  if not found then raise exception 'Link unavailable'; end if;
+ if not exists(select 1 from public.game9k_progress_catalog where game_id=p_game_id) then raise exception 'Unknown game'; end if;
  insert into public.game9k_family_recommendations(link_id,game_id,presentation) values(p_link_id,p_game_id,p_presentation)
  on conflict(link_id,game_id) do update set presentation=excluded.presentation, created_at=now();
 end $$;
@@ -130,5 +159,17 @@ begin
  delete from public.game9k_family_recommendations r using public.game9k_family_links l where r.id=p_id and r.link_id=l.id and l.parent_id=auth.uid();
  if not found then raise exception 'Recommendation unavailable'; end if;
 end $$;
-revoke all on function public.game9k_enable_progress(boolean), public.game9k_disable_progress(), public.game9k_record_play_start(text), public.game9k_create_family_invite(text), public.game9k_accept_family_invite(text), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_remove_recommendation(uuid) from public, anon;
-grant execute on function public.game9k_enable_progress(boolean), public.game9k_disable_progress(), public.game9k_record_play_start(text), public.game9k_create_family_invite(text), public.game9k_accept_family_invite(text), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_remove_recommendation(uuid) to authenticated;
+-- Scheduler must invoke this service-only function; it never removes recent
+-- activity. The aggregate score remains until the owner disables progress.
+create function public.game9k_purge_old_play_starts(p_before date) returns bigint language plpgsql security definer set search_path = '' as $$
+declare removed bigint;
+begin
+ if p_before is null or p_before > (now() at time zone 'UTC')::date - 90 then raise exception 'Invalid cutoff'; end if;
+ delete from public.game9k_play_starts where play_date < p_before;
+ get diagnostics removed = row_count;
+ return removed;
+end $$;
+revoke all on function public.game9k_purge_old_play_starts(date) from public, anon, authenticated;
+grant execute on function public.game9k_purge_old_play_starts(date) to service_role;
+revoke all on function public.game9k_enable_progress(boolean), public.game9k_disable_progress(), public.game9k_record_play_start(text), public.game9k_create_family_invite(text), public.game9k_accept_family_invite(text), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_remove_recommendation(uuid) from public, anon;
+grant execute on function public.game9k_enable_progress(boolean), public.game9k_disable_progress(), public.game9k_record_play_start(text), public.game9k_create_family_invite(text), public.game9k_accept_family_invite(text), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_remove_recommendation(uuid) to authenticated;

@@ -12,14 +12,19 @@ test('opt-in, bounded participation, two-way pairing, private suggestions and un
   for(const file of fs.readdirSync('supabase/migrations').sort()) await db.exec(fs.readFileSync('supabase/migrations/'+file,'utf8'));
   await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));
   await db.query('insert into auth.users(id) values ($1),($2),($3)',[parent,child,stranger]);
+  for(let i=1;i<=11;i++) await db.query('insert into public.game9k_progress_catalog(game_id) values ($1)',['game'+i]);
   await db.exec('set role authenticated'); await as(child);
   await assert.rejects(db.query("select public.game9k_record_play_start('game1')"));
   await assert.rejects(db.query('select public.game9k_enable_progress(false)'));
   await db.query('select public.game9k_enable_progress(true)');
+  await assert.rejects(db.query("select public.game9k_record_play_start('unknown-game')"));
+  await assert.rejects(db.query("insert into public.game9k_progress_catalog(game_id) values ('unknown-game')"));
   assert.equal((await db.query("select public.game9k_record_play_start('game1') as ok")).rows[0].ok,true);
   assert.equal((await db.query("select public.game9k_record_play_start('game1') as ok")).rows[0].ok,false);
   for(let i=2;i<=10;i++) assert.equal((await db.query('select public.game9k_record_play_start($1) as ok',['game'+i])).rows[0].ok,true);
   assert.equal((await db.query("select public.game9k_record_play_start('game11') as ok")).rows[0].ok,false);
+  assert.equal((await db.query('select participation_points from public.game9k_progress_profiles')).rows[0].participation_points,10);
+  await assert.rejects(db.query("select public.game9k_purge_old_play_starts(current_date)"));
   await assert.rejects(db.query("insert into public.game9k_play_starts(user_id,game_id) values ($1,'forged')",[child]));
   const code=(await db.query("select public.game9k_create_family_invite('player') as code")).rows[0].code;
   assert.match(code,/^[a-f0-9]{64}$/);
@@ -29,11 +34,14 @@ test('opt-in, bounded participation, two-way pairing, private suggestions and un
   await db.query('select public.game9k_enable_progress(true)');
   const link=(await db.query('select public.game9k_accept_family_invite($1) as id',[code])).rows[0].id;
   assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,10);
+  assert.equal((await db.query('select public.game9k_family_score($1) as points',[link])).rows[0].points,10);
   await assert.rejects(db.query('select public.game9k_accept_family_invite($1)',[code]));
+  await assert.rejects(db.query("select public.game9k_recommend_game($1,'unknown-game','gentle')",[link]));
   await db.query("select public.game9k_recommend_game($1,'game1','gentle')",[link]);
   await as(stranger); await db.query('select public.game9k_enable_progress(true)');
   assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,0);
   assert.equal((await db.query('select * from public.game9k_family_recommendations')).rows.length,0);
+  await assert.rejects(db.query('select public.game9k_family_score($1)',[link]));
   await assert.rejects(db.query("select public.game9k_recommend_game($1,'game1','direct')",[link]));
   await as(parent);
   const outstanding=(await db.query("select public.game9k_create_family_invite('parent') as code")).rows[0].code;
@@ -45,6 +53,20 @@ test('opt-in, bounded participation, two-way pairing, private suggestions and un
   await as(parent); assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,0);
   const reverse=(await db.query("select public.game9k_create_family_invite('parent') as code")).rows[0].code;
   await as(child); await db.query('select public.game9k_accept_family_invite($1)',[reverse]);
+  const cancelled=(await db.query("select public.game9k_create_family_invite('player') as code")).rows[0].code;
+  await db.query('select public.game9k_cancel_family_invites()');
+  await as(stranger); await assert.rejects(db.query('select public.game9k_accept_family_invite($1)',[cancelled]));
+  // Stale game-level history is hidden and only a service role can purge it.
+  await db.exec('reset role');
+  await db.query("insert into public.game9k_play_starts(user_id,game_id,play_date) values ($1,'old', (now() at time zone 'UTC')::date - 100)",[child]);
+  await db.exec('set role authenticated'); await as(parent);
+  assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,10);
+  await assert.rejects(db.query("select public.game9k_purge_old_play_starts((now() at time zone 'UTC')::date - 90)"));
+  await db.exec('reset role; set role service_role');
+  await assert.rejects(db.query("select public.game9k_purge_old_play_starts((now() at time zone 'UTC')::date - 1)"));
+  assert.equal((await db.query("select public.game9k_purge_old_play_starts((now() at time zone 'UTC')::date - 90) as count")).rows[0].count,1);
+  await db.exec('reset role; set role authenticated'); await as(child);
+  assert.equal((await db.query('select participation_points from public.game9k_progress_profiles')).rows[0].participation_points,10);
   await db.query('select public.game9k_disable_progress()');
   await as(parent); assert.equal((await db.query('select * from public.game9k_family_links')).rows.length,0); assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,0);
  } finally { await db.close(); }
