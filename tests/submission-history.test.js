@@ -37,3 +37,16 @@ test('a reason supplied on a retry is retained even if the PR was already closed
   assert.match(sql, /new\.rejection_reason is distinct from old\.rejection_reason/);
   assert.match(sql, /new\.status in \('rejected', 'pr_closed'\)/);
 });
+
+test('studio reads its own status without fetching or showing PR links', () => {
+  const client = fs.readFileSync('app/components/studio-client.js', 'utf8');
+  const studio = client.split("mode === 'studio' && user &&")[1].split("mode === 'admin' && user &&")[0];
+  assert.doesNotMatch(studio, /i\.pr_url/);
+  assert.match(client, /select\(mode === 'studio' \? 'id,studio_name,titolo,url,img,desc,categoria,status,rejection_reason,created_at' : '\*'\)/);
+  assert.match(client, /query\.eq\('studio_user_id', u\.id\)/);
+  assert.match(studio, /\['pr_open','pr_closed','pr_merged'\]\.includes\(i\.status\)/);
+  const status = require('../data/studio-status-translations.json');
+  assert.deepEqual(Object.keys(status).sort(), Object.keys(languages).sort());
+  for (const [lang, labels] of Object.entries(status)) assert.ok(labels.length === 6 && labels.every(s => s.trim()), lang);
+  assert.match(client, /mode === 'studio' \? studioStatusTranslations\[lang\]/);
+});

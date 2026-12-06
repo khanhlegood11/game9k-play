@@ -1,0 +1,98 @@
+{
+  "vi": [
+    "Chờ duyệt",
+    "Đã từ chối",
+    "Đang xử lý",
+    "Đang duyệt",
+    "Đã đóng hồ sơ",
+    "Đã chuyển sang bước xuất bản"
+  ],
+  "en": [
+    "Pending review",
+    "Rejected",
+    "Processing",
+    "Under review",
+    "Submission closed",
+    "Moved to publication stage"
+  ],
+  "zh": [
+    "待审核",
+    "已拒绝",
+    "处理中",
+    "审核中",
+    "提交已关闭",
+    "已进入发布阶段"
+  ],
+  "es": [
+    "Pendiente de revisión",
+    "Rechazado",
+    "En proceso",
+    "En revisión",
+    "Solicitud cerrada",
+    "En fase de publicación"
+  ],
+  "hi": [
+    "समीक्षा लंबित",
+    "अस्वीकृत",
+    "प्रक्रिया जारी",
+    "समीक्षा जारी",
+    "आवेदन बंद",
+    "प्रकाशन चरण में"
+  ],
+  "ar": [
+    "بانتظار المراجعة",
+    "مرفوض",
+    "قيد المعالجة",
+    "قيد المراجعة",
+    "تم إغلاق الطلب",
+    "انتقل إلى مرحلة النشر"
+  ],
+  "fr": [
+    "En attente de vérification",
+    "Refusé",
+    "Traitement en cours",
+    "En cours de vérification",
+    "Dossier fermé",
+    "Passé à l’étape de publication"
+  ],
+  "pt": [
+    "Aguardando análise",
+    "Rejeitado",
+    "Em processamento",
+    "Em análise",
+    "Solicitação encerrada",
+    "Na etapa de publicação"
+  ],
+  "ru": [
+    "Ожидает проверки",
+    "Отклонено",
+    "Обрабатывается",
+    "На проверке",
+    "Заявка закрыта",
+    "На этапе публикации"
+  ],
+  "ja": [
+    "審査待ち",
+    "却下",
+    "処理中",
+    "審査中",
+    "申請終了",
+    "公開段階へ移行"
+  ],
+  "ko": [
+    "검토 대기",
+    "거절됨",
+    "처리 중",
+    "검토 중",
+    "신청 종료",
+    "게시 단계로 이동"
+  ],
+  "it": [
+    "In attesa di revisione",
+    "Rifiutato",
+    "Elaborazione in corso",
+    "In revisione",
+    "Richiesta chiusa",
+    "Passato alla fase di pubblicazione"
+  ]
+}
