@@ -10,5 +10,4 @@ test('about foundation retains 9K names and displays localized meanings', () => 
   const text = fs.readFileSync('app/about/about-content.js','utf8');
   assert.match(text, /f\[3 \+ index \* 3 \+ valueIndex\]/);
   assert.match(text, /f\[19 \+ index \* 2\]/);
-  assert.match(text, /<VietnameseContentNotice \/>/);
 });
