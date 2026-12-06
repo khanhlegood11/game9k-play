@@ -95,3 +95,15 @@ test('failed review loading is distinct from action feedback and empty queues', 
   assert.match(admin, /!adminLoadError \|\| items\.some\(i=>!i\.pr_url\)/);
   assert.match(admin, /!adminLoadError \|\| items\.some\(i=>i\.pr_url\)/);
 });
+
+test('review feedback follows its submission while remaining available if it disappears', () => {
+  const text = fs.readFileSync('app/components/studio-client.js','utf8');
+  assert.match(text, /items\.find\(item => item\.id === adminMessage\.itemId\)/);
+  assert.match(text, /<bdi>\{reviewedItem\.titolo\}<\/bdi>/);
+  assert.match(text, /adminMessage && !reviewedItem && reviewFeedback/);
+  const admin = text.split("mode === 'admin' && user &&")[1].split("mode === 'funding'")[0];
+  assert.match(admin, /reviewedItem && !reviewedItem\.pr_url && reviewFeedback/);
+  assert.match(admin, /reviewedItem\?\.pr_url && reviewFeedback/);
+  assert.match(text, /itemId: id/);
+  assert.match(text, /itemId: item\.id/);
+});
