@@ -6,7 +6,10 @@ import groups from '../data/categories.json';
 import games from '../data/games.json';
 import translations from '../data/translations.json';
 import viDescriptions from '../data/descriptions-vi.json';
+import multilingualDescriptions from '../data/descriptions-multilingual.json';
+import fallbackNotices from '../data/description-fallback-notices.json';
 import { pageSizeForGrid } from '../lib/catalog-pagination';
+import { translatedGameDescription } from '../lib/game-description';
 import { useLanguage } from './components/language';
 import SiteHeader from './components/site-header';
 
@@ -81,8 +84,7 @@ export default function Catalog({ categoryIndex = '' }) {
     const group = groups.find(item => String(item.index) === String(index));
     router.push(group ? `/${group.slug}/` : '/');
   }
-  const viDescription = game && viDescriptions[game.url];
-  const hasViDescription = viDescription && viDescription.source === game.desc;
+  const translatedDescription = translatedGameDescription(game, lang, viDescriptions, multilingualDescriptions);
   function openGame(g) { setGame(g); setPlaying(false); }
   function playGame() {
     const updated = [game.url, ...recent.filter(url => url !== game.url)].slice(0, 10);
@@ -112,6 +114,6 @@ export default function Catalog({ categoryIndex = '' }) {
         items={games.filter(g => group.keys.includes((g.categoria || '').toLowerCase()))} card={card}
         onShowAll={() => selectCategory(group.index)} />)}
     </div>}
-    {game && <div className="overlay" onClick={() => { setGame(null); setPlaying(false); }}><section className="dialog" role="dialog" aria-modal="true" aria-label={game.titolo} onClick={e => e.stopPropagation()}><button className="close" onClick={() => { setGame(null); setPlaying(false); }} aria-label={t[8]}>×</button>{playing ? <iframe title={game.titolo} src={game.url} allowFullScreen referrerPolicy="no-referrer" /> : <div className="game-info"><h2>{game.titolo}</h2>{lang === 'vi' && !hasViDescription && <p className="translation-notice">Chưa có bản dịch tiếng Việt; đang hiển thị mô tả gốc.</p>}<p lang={lang === 'vi' && hasViDescription ? 'vi' : undefined}>{lang === 'vi' && hasViDescription ? viDescription.vi : game.desc}</p><button className="play" onClick={playGame}>{t[6]}</button></div>}</section></div>}
+    {game && <div className="overlay" onClick={() => { setGame(null); setPlaying(false); }}><section className="dialog" role="dialog" aria-modal="true" aria-label={game.titolo} onClick={e => e.stopPropagation()}><button className="close" onClick={() => { setGame(null); setPlaying(false); }} aria-label={t[8]}>×</button>{playing ? <iframe title={game.titolo} src={game.url} allowFullScreen referrerPolicy="no-referrer" /> : <div className="game-info"><h2>{game.titolo}</h2>{!translatedDescription && <p className="translation-notice">{fallbackNotices[lang]}</p>}<p lang={translatedDescription ? lang : undefined}>{translatedDescription || game.desc}</p><button className="play" onClick={playGame}>{t[6]}</button></div>}</section></div>}
   </main>;
 }
