@@ -42,8 +42,11 @@ apply it to a live project without the design, privacy and security work below.
   links and associated recommendations. The
   player's suppressions are deleted when that player disables progress, not
   when an individual link is removed, so an unwanted suggestion cannot be
-  immediately resent by relinking. Account erasure also cascades. No public
-  leaderboard, screen capture, keystroke or in-game telemetry is intended.
+  immediately resent by relinking. The draft retains a minimal user-ID and random
+  consent-version marker after opt-out to invalidate stale requests. It contains
+  no game, nickname or family data and is deleted when the account is deleted.
+  This is still personal data and requires a lawful-basis, disclosure and retention
+  review before deployment. No public leaderboard, screen capture, keystroke or in-game telemetry is intended.
 
 ## References considered
 
@@ -290,19 +293,30 @@ lifecycle and security still require end-to-end review. It is not connected to
 `playGame` or a production account.
 
 
-### Consent mutation race: release blocker
+### Consent mutation race: draft mitigation and remaining release blockers
 
-The draft enable, disable and nickname RPCs now verify the captured account against
-`auth.uid()`. Disable and nickname changes also require the current opt-in epoch;
-a stale disable cannot erase a newer opt-in. A concurrent PostgreSQL test covers
-that ordering. No real database change was applied.
+The draft retains one minimal `user_id` and random `consent_version` marker per
+account, even when progress is disabled. `game9k_prepare_progress_consent`
+creates the marker if needed and returns the current version and progress epoch.
+The future UI must obtain both **before** showing each confirmation and submit
+the same captured values; it must not fetch a new version behind the user's back
+and reuse an old confirmation. Both enable and disable lock the marker, validate
+the captured account/version and rotate the version on success. An explicit
+opt-out while already off also rotates the version, invalidating pending opt-ins.
+Disable additionally checks the profile epoch before deleting activity and links.
+A marker is not proof of age, identity, relationship, or legal consent.
 
-**An older enable request from the same still-authenticated account can still
-arrive after a newer opt-out and re-enable progress.** The profile and epoch are
-deleted on opt-out, so they cannot distinguish that delayed request. Do not wire
-or deploy these consent RPCs until a durable, minimally retained revocation
-version or equivalent protocol is designed, privacy-reviewed, and tested across
-concurrent sessions, retries, timeouts and account deletion. Invites, unlink and
-other mutations also need their account-switch and stale-intent semantics reviewed.
-A timeout is not evidence an RPC failed; do not report a definite outcome until
-it has been reconciled. This limitation is intentionally tracked as a TODO test.
+An isolated PostgreSQL test covers a previously confirmed enable waiting behind
+a successful opt-out. In the opposite order, an opt-out based on an older version
+fails instead of pretending success; the user must be told and a fresh action
+confirmed against reconciled state. Timeouts are ambiguous and can commit after a
+client stops waiting. Reconciliation, challenge freshness, double-click handling,
+cross-device UI and real network failures still need end-to-end design and testing.
+There is no UI or live RPC integration for this protocol.
+
+The marker itself is personal data, is created when consent preparation is called,
+and remains until account deletion. Privacy/legal review of whether it may be
+created before opt-in, its retention, disclosure and user rights is mandatory;
+the existing opt-out copy must not say all account-related data disappears. The
+SQL remains a draft and must not be applied to production. Invite, unlink and
+other mutation account-switch and stale-intent semantics still need review.
