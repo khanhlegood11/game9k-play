@@ -15,8 +15,8 @@ apply it to a live project without the design, privacy and security work below.
   day. The cumulative participation total is separate from detailed play-start
   history and is deleted when progress is disabled. No completion points are implemented: no trusted completion integration
   has yet been identified. Rewards are not money, investments or benefits.
-  Each opt-in creates an epoch; the draft start RPC requires the current epoch
-  after locking the profile. A request queued before opt-out cannot record
+  Each opt-in creates an epoch; the draft start RPC checks the expected account
+  against `auth.uid()` and requires the current epoch after locking the profile. A request queued before opt-out cannot record
   against a later opt-in, even if the same account re-enables progress.
 - Either side may start pairing: a random, one-use bearer code expires in 24
   hours; the other signed-in participant must opt in and accept. Both parties
@@ -254,8 +254,14 @@ committed by the server. The draft SQL's opt-in epoch prevents requests from an
 old opt-in recording after a later opt-in, but does not invalidate a request from
 a still-valid old session merely because the browser switched accounts.
 
-The adapters must be implemented and independently reviewed before connecting
-this to `playGame`; the UI must not imply a start is verified gameplay or a
+`lib/progress-start-sender.js` is an unwired adapter for a user-scoped Supabase
+client; it sends only the key, captured user ID and epoch to the draft RPC. The
+RPC rejects a different authenticated account even if it has a valid epoch.
+Tests exercise the coordinator, sender and SQL together in isolated PGlite, plus
+the actual Supabase client with a mocked transport. No live Supabase request was
+made. Supplying a service-role client would bypass RLS and is forbidden; client
+construction, session binding, opt-in state and subscription remain unimplemented.
+The adapters must be independently reviewed before connecting this to `playGame`; the UI must not imply a start is verified gameplay or a
 completion. The result statuses must be localized and explained without blocking
 play; failure handling, authentication refresh, consent revocation and server
 rate limits still need end-to-end tests. No telemetry or real play data is
