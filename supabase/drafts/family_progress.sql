@@ -1,0 +1,134 @@
+-- Opt-in family progress prototype. No game iframe can prove completion here.
+-- The public UI must remain gated until age/privacy and provider review is complete.
+create table public.game9k_progress_profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  enabled_at timestamptz not null default now()
+);
+create table public.game9k_play_starts (
+  user_id uuid not null references public.game9k_progress_profiles(user_id) on delete cascade,
+  game_id text not null check (char_length(game_id) between 1 and 80 and game_id ~ '^[a-zA-Z0-9_-]+$'),
+  play_date date not null default (now() at time zone 'UTC')::date,
+  created_at timestamptz not null default now(),
+  primary key (user_id, game_id, play_date)
+);
+create index game9k_play_starts_date_idx on public.game9k_play_starts(user_id, play_date desc);
+create table public.game9k_family_invites (
+  id uuid primary key default gen_random_uuid(),
+  creator_id uuid not null references public.game9k_progress_profiles(user_id) on delete cascade,
+  creator_role text not null check (creator_role in ('parent','player')),
+  code_hash text not null unique,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '24 hours'),
+  used_at timestamptz
+);
+create table public.game9k_family_links (
+  id uuid primary key default gen_random_uuid(),
+  parent_id uuid not null references public.game9k_progress_profiles(user_id) on delete cascade,
+  player_id uuid not null references public.game9k_progress_profiles(user_id) on delete cascade,
+  created_at timestamptz not null default now(),
+  check (parent_id <> player_id), unique(parent_id, player_id)
+);
+create index game9k_family_links_player_idx on public.game9k_family_links(player_id);
+create table public.game9k_family_recommendations (
+  id uuid primary key default gen_random_uuid(),
+  link_id uuid not null references public.game9k_family_links(id) on delete cascade,
+  game_id text not null check (char_length(game_id) between 1 and 80 and game_id ~ '^[a-zA-Z0-9_-]+$'),
+  presentation text not null check (presentation in ('direct','gentle')),
+  created_at timestamptz not null default now(), unique(link_id, game_id)
+);
+
+alter table public.game9k_progress_profiles enable row level security;
+alter table public.game9k_play_starts enable row level security;
+alter table public.game9k_family_invites enable row level security;
+alter table public.game9k_family_links enable row level security;
+alter table public.game9k_family_recommendations enable row level security;
+revoke all on public.game9k_progress_profiles, public.game9k_play_starts, public.game9k_family_invites, public.game9k_family_links, public.game9k_family_recommendations from public, anon, authenticated;
+grant select on public.game9k_progress_profiles, public.game9k_play_starts, public.game9k_family_links, public.game9k_family_recommendations to authenticated;
+create policy progress_own on public.game9k_progress_profiles for select to authenticated using (user_id = auth.uid());
+create policy links_participant on public.game9k_family_links for select to authenticated using (parent_id = auth.uid() or player_id = auth.uid());
+create policy starts_owner_or_parent on public.game9k_play_starts for select to authenticated using (
+  user_id = auth.uid() or exists (select 1 from public.game9k_family_links l where l.player_id = game9k_play_starts.user_id and l.parent_id = auth.uid())
+);
+create policy recommendations_participant on public.game9k_family_recommendations for select to authenticated using (
+  exists (select 1 from public.game9k_family_links l where l.id = link_id and (l.parent_id = auth.uid() or l.player_id = auth.uid()))
+);
+
+create function public.game9k_enable_progress(p_confirm_13_plus boolean) returns void language plpgsql security definer set search_path = '' as $$
+begin
+ if auth.uid() is null then raise exception 'Authentication required'; end if;
+ if p_confirm_13_plus is distinct from true then raise exception 'Age confirmation required'; end if;
+ insert into public.game9k_progress_profiles(user_id) values(auth.uid()) on conflict do nothing;
+end $$;
+-- Disabling is destructive by design: the account owner's history, invitations,
+-- all family links and recommendations are removed atomically.
+create function public.game9k_disable_progress() returns void language plpgsql security definer set search_path = '' as $$
+begin
+ if auth.uid() is null then raise exception 'Authentication required'; end if;
+ delete from public.game9k_family_links where parent_id=auth.uid() or player_id=auth.uid();
+ delete from public.game9k_family_invites where creator_id=auth.uid();
+ delete from public.game9k_play_starts where user_id=auth.uid();
+ delete from public.game9k_progress_profiles where user_id=auth.uid();
+end $$;
+-- Participation points are unverified. At most one event per game/day and ten
+-- games/day, serialized by a profile-row lock. Each retained row equals 1 point.
+create function public.game9k_record_play_start(p_game_id text) returns boolean language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); today date := (now() at time zone 'UTC')::date; wrote integer;
+begin
+ if uid is null then raise exception 'Authentication required'; end if;
+ if p_game_id is null or char_length(p_game_id) not between 1 and 80 or p_game_id !~ '^[a-zA-Z0-9_-]+$' then raise exception 'Invalid game'; end if;
+ perform 1 from public.game9k_progress_profiles where user_id=uid for update;
+ if not found then raise exception 'Progress not enabled'; end if;
+ if (select count(*) from public.game9k_play_starts where user_id=uid and play_date=today) >= 10 then return false; end if;
+ insert into public.game9k_play_starts(user_id,game_id,play_date) values(uid,p_game_id,today) on conflict do nothing;
+ get diagnostics wrote = row_count;
+ return wrote > 0;
+end $$;
+create function public.game9k_create_family_invite(p_role text) returns text language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); code text;
+begin
+ if uid is null or p_role not in ('parent','player') then raise exception 'Invalid request'; end if;
+ perform 1 from public.game9k_progress_profiles where user_id=uid for update;
+ if not found then raise exception 'Progress not enabled'; end if;
+ delete from public.game9k_family_invites where creator_id=uid and (expires_at <= now() or used_at is not null);
+ if (select count(*) from public.game9k_family_invites where creator_id=uid and used_at is null and expires_at > now()) >= 5 then raise exception 'Too many invitations'; end if;
+ code := replace(gen_random_uuid()::text,'-','') || replace(gen_random_uuid()::text,'-','');
+ insert into public.game9k_family_invites(creator_id, creator_role, code_hash) values (uid,p_role,encode(sha256(convert_to(code,'UTF8')),'hex'));
+ return code;
+end $$;
+create function public.game9k_accept_family_invite(p_code text) returns uuid language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); inv public.game9k_family_invites%rowtype; link uuid;
+begin
+ if uid is null or p_code is null or p_code !~ '^[a-f0-9]{64}$' then raise exception 'Invalid invitation'; end if;
+ if not exists(select 1 from public.game9k_progress_profiles where user_id=uid) then raise exception 'Progress not enabled'; end if;
+ select * into inv from public.game9k_family_invites where code_hash=encode(sha256(convert_to(p_code,'UTF8')),'hex') for update;
+ if not found or inv.used_at is not null or inv.expires_at <= now() or inv.creator_id=uid or not exists(select 1 from public.game9k_progress_profiles where user_id=inv.creator_id) then raise exception 'Invalid invitation'; end if;
+ insert into public.game9k_family_links(parent_id,player_id)
+ values (case when inv.creator_role='parent' then inv.creator_id else uid end, case when inv.creator_role='player' then inv.creator_id else uid end)
+ on conflict(parent_id,player_id) do update set parent_id=excluded.parent_id returning id into link;
+ update public.game9k_family_invites set used_at=now() where id=inv.id;
+ return link;
+end $$;
+create function public.game9k_unlink_family(p_link_id uuid) returns void language plpgsql security definer set search_path = '' as $$
+declare parent uuid; player uuid;
+begin
+ if auth.uid() is null then raise exception 'Authentication required'; end if;
+ delete from public.game9k_family_links where id=p_link_id and (parent_id=auth.uid() or player_id=auth.uid()) returning parent_id, player_id into parent, player;
+ if not found then raise exception 'Link unavailable'; end if;
+ -- Invalidate outstanding bearer codes for both participants after unlinking.
+ delete from public.game9k_family_invites where creator_id in (parent, player) and used_at is null;
+end $$;
+create function public.game9k_recommend_game(p_link_id uuid,p_game_id text,p_presentation text) returns void language plpgsql security definer set search_path = '' as $$
+begin
+ if auth.uid() is null or p_presentation not in ('direct','gentle') or p_game_id is null or char_length(p_game_id) not between 1 and 80 or p_game_id !~ '^[a-zA-Z0-9_-]+$' then raise exception 'Invalid request'; end if;
+ perform 1 from public.game9k_family_links where id=p_link_id and parent_id=auth.uid() for update;
+ if not found then raise exception 'Link unavailable'; end if;
+ insert into public.game9k_family_recommendations(link_id,game_id,presentation) values(p_link_id,p_game_id,p_presentation)
+ on conflict(link_id,game_id) do update set presentation=excluded.presentation, created_at=now();
+end $$;
+create function public.game9k_remove_recommendation(p_id uuid) returns void language plpgsql security definer set search_path = '' as $$
+begin
+ delete from public.game9k_family_recommendations r using public.game9k_family_links l where r.id=p_id and r.link_id=l.id and l.parent_id=auth.uid();
+ if not found then raise exception 'Recommendation unavailable'; end if;
+end $$;
+revoke all on function public.game9k_enable_progress(boolean), public.game9k_disable_progress(), public.game9k_record_play_start(text), public.game9k_create_family_invite(text), public.game9k_accept_family_invite(text), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_remove_recommendation(uuid) from public, anon;
+grant execute on function public.game9k_enable_progress(boolean), public.game9k_disable_progress(), public.game9k_record_play_start(text), public.game9k_create_family_invite(text), public.game9k_accept_family_invite(text), public.game9k_unlink_family(uuid), public.game9k_recommend_game(uuid,text,text), public.game9k_remove_recommendation(uuid) to authenticated;

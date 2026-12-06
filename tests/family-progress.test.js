@@ -1,0 +1,51 @@
+// Isolated PostgreSQL and RLS: no live accounts or data.
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {PGlite} = require('@electric-sql/pglite');
+const fs = require('node:fs');
+const parent='11111111-1111-4111-8111-111111111111', child='22222222-2222-4222-8222-222222222222', stranger='33333333-3333-4333-8333-333333333333';
+test('opt-in, bounded participation, two-way pairing, private suggestions and unlink', async()=>{
+ const db=new PGlite();
+ const as=async id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+ try {
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  for(const file of fs.readdirSync('supabase/migrations').sort()) await db.exec(fs.readFileSync('supabase/migrations/'+file,'utf8'));
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));
+  await db.query('insert into auth.users(id) values ($1),($2),($3)',[parent,child,stranger]);
+  await db.exec('set role authenticated'); await as(child);
+  await assert.rejects(db.query("select public.game9k_record_play_start('game1')"));
+  await assert.rejects(db.query('select public.game9k_enable_progress(false)'));
+  await db.query('select public.game9k_enable_progress(true)');
+  assert.equal((await db.query("select public.game9k_record_play_start('game1') as ok")).rows[0].ok,true);
+  assert.equal((await db.query("select public.game9k_record_play_start('game1') as ok")).rows[0].ok,false);
+  for(let i=2;i<=10;i++) assert.equal((await db.query('select public.game9k_record_play_start($1) as ok',['game'+i])).rows[0].ok,true);
+  assert.equal((await db.query("select public.game9k_record_play_start('game11') as ok")).rows[0].ok,false);
+  await assert.rejects(db.query("insert into public.game9k_play_starts(user_id,game_id) values ($1,'forged')",[child]));
+  const code=(await db.query("select public.game9k_create_family_invite('player') as code")).rows[0].code;
+  assert.match(code,/^[a-f0-9]{64}$/);
+  await assert.rejects(db.query('select public.game9k_accept_family_invite($1)',[code]));
+  await assert.rejects(db.query('select * from public.game9k_family_invites'));
+  await as(parent); await assert.rejects(db.query('select public.game9k_accept_family_invite($1)',[code]));
+  await db.query('select public.game9k_enable_progress(true)');
+  const link=(await db.query('select public.game9k_accept_family_invite($1) as id',[code])).rows[0].id;
+  assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,10);
+  await assert.rejects(db.query('select public.game9k_accept_family_invite($1)',[code]));
+  await db.query("select public.game9k_recommend_game($1,'game1','gentle')",[link]);
+  await as(stranger); await db.query('select public.game9k_enable_progress(true)');
+  assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,0);
+  assert.equal((await db.query('select * from public.game9k_family_recommendations')).rows.length,0);
+  await assert.rejects(db.query("select public.game9k_recommend_game($1,'game1','direct')",[link]));
+  await as(parent);
+  const outstanding=(await db.query("select public.game9k_create_family_invite('parent') as code")).rows[0].code;
+  await as(child); assert.equal((await db.query('select * from public.game9k_family_recommendations')).rows.length,1);
+  await assert.rejects(db.query("select public.game9k_recommend_game($1,'game2','direct')",[link]));
+  await db.query('select public.game9k_unlink_family($1)',[link]);
+  assert.equal((await db.query('select * from public.game9k_family_recommendations')).rows.length,0);
+  await assert.rejects(db.query('select public.game9k_accept_family_invite($1)',[outstanding]));
+  await as(parent); assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,0);
+  const reverse=(await db.query("select public.game9k_create_family_invite('parent') as code")).rows[0].code;
+  await as(child); await db.query('select public.game9k_accept_family_invite($1)',[reverse]);
+  await db.query('select public.game9k_disable_progress()');
+  await as(parent); assert.equal((await db.query('select * from public.game9k_family_links')).rows.length,0); assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,0);
+ } finally { await db.close(); }
+});
