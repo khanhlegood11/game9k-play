@@ -98,13 +98,15 @@ export default function Catalog({ categoryIndex = '' }) {
       <img src={g.img} alt="" loading="lazy" /><span>{g.titolo}</span>
     </button>;
   }
-  return <main>
+  return <main className="catalog-page">
     <SiteHeader />
-    <section className="intro"><p className="eyebrow">PLAY · DISCOVER · REPEAT</p><h1>{t[0]}</h1><p>{t[1]}</p></section>
+    <div className="catalog-masthead">
+    <section className="intro"><h1>{t[0]}</h1><p>{t[1]}</p></section>
     <section className="controls" aria-label={t[4]}>
       <input value={query} onChange={e => setQuery(e.target.value)} placeholder={t[2]} aria-label={t[2]} type="search" />
       <select value={category} onChange={e => selectCategory(e.target.value)} aria-label={t[4]}><option value="">{t[4]}</option>{groups.map(group => <option key={group.index} value={group.index}>{t[13][group.index]}</option>)}</select>
     </section>
+    </div>
     {recentGames.length > 0 && !query && !category && <section className="recent"><h2>{t[5]}</h2><div className="recent-list">{recentGames.map(card)}</div></section>}
     {showGrid ? <section className="catalog" aria-label={t[0]}><div className="catalog-header"><h2>{category ? t[13][Number(category)] : t[0]}</h2><span>{filtered.length}</span></div>
       <div className="game-grid" ref={gridRef}>{filtered.slice((page - 1) * pageSize, page * pageSize).map(card)}</div>
@@ -114,6 +116,6 @@ export default function Catalog({ categoryIndex = '' }) {
         items={games.filter(g => group.keys.includes((g.categoria || '').toLowerCase()))} card={card}
         onShowAll={() => selectCategory(group.index)} />)}
     </div>}
-    {game && <div className="overlay" onClick={() => { setGame(null); setPlaying(false); }}><section className="dialog" role="dialog" aria-modal="true" aria-label={game.titolo} onClick={e => e.stopPropagation()}><button className="close" onClick={() => { setGame(null); setPlaying(false); }} aria-label={t[8]}>×</button>{playing ? <iframe title={game.titolo} src={game.url} allowFullScreen referrerPolicy="no-referrer" /> : <div className="game-info"><h2>{game.titolo}</h2>{!translatedDescription && <p className="translation-notice">{fallbackNotices[lang]}</p>}<p lang={translatedDescription ? lang : undefined}>{translatedDescription || game.desc}</p><button className="play" onClick={playGame}>{t[6]}</button></div>}</section></div>}
+    {game && <div className="overlay" onClick={() => { setGame(null); setPlaying(false); }}><section className="dialog" role="dialog" aria-modal="true" aria-label={game.titolo} onClick={e => e.stopPropagation()}><button className="close" onClick={() => { setGame(null); setPlaying(false); }} aria-label={t[8]}>×</button>{playing ? <iframe title={game.titolo} src={game.url} allowFullScreen referrerPolicy="no-referrer" /> : <div className="game-info"><img className="game-info-art" src={game.img} alt="" /><h2>{game.titolo}</h2>{!translatedDescription && <p className="translation-notice">{fallbackNotices[lang]}</p>}<p lang={translatedDescription ? lang : undefined}>{translatedDescription || game.desc}</p><button className="play" onClick={playGame}>{t[6]}</button></div>}</section></div>}
   </main>;
 }

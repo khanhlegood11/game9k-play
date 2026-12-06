@@ -50,3 +50,77 @@ main h1, main h2, main h3, .footer-nav a { overflow-wrap: anywhere; }
   .game-info p { margin: 5px 0; }
   .play { padding: 10px 22px; }
 }
+
+/* Game9K arcade: let real game art carry the colour; quiet surfaces make the catalog easy to scan. */
+body { background: #101318; background-image: none; color: #f4f3ef; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid #c8f36b; outline-offset: 3px; }
+button, input, select, textarea { font: inherit; }
+.toolbar { border-color: #ffffff20; }
+.brand > span:first-child { background: #c8f36b; color: #151a11; border-radius: 9px; }
+.brand b { color: #c8f36b; }
+.language select { background: #1c2127; border-color: #ffffff35; }
+.language option, .controls option { background: #20262d; }
+.site-footer { background: #0d1014; border-color: #ffffff20; }
+.footer-nav a { color: #c3c8c4; }
+.footer-nav a:hover, .footer-nav a:focus-visible { color: #c8f36b; }
+
+.catalog-page { max-width: 1440px; }
+.catalog-masthead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .85fr); gap: 40px; align-items: end; padding: clamp(38px, 5vw, 72px) 0 38px; border-bottom: 1px solid #ffffff26; margin-bottom: 38px; }
+.catalog-page .intro { padding: 0; text-align: start; }
+.catalog-page .intro h1 { font-size: clamp(2.5rem, 5.2vw, 5rem); line-height: 1.02; letter-spacing: -.045em; margin: 0; max-width: 12ch; }
+.catalog-page .intro p { color: #b8c1bc; line-height: 1.6; max-width: 48ch; margin: 16px 0 0; }
+.catalog-page .controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, .72fr); gap: 10px; margin: 0; max-width: none; width: 100%; }
+.catalog-page .controls input, .catalog-page .controls select { width: 100%; min-height: 52px; padding: 12px 15px; border-radius: 8px; border: 1px solid #56615d; background: #1b2221; color: #f4f3ef; }
+.catalog-page .controls input::placeholder { color: #c3cbc7; opacity: 1; }
+.catalog-page .controls input:focus, .catalog-page .controls select:focus { border-color: #c8f36b; }
+.catalog-page .category-row { margin-bottom: 38px; }
+.catalog-page .category-row-heading { margin-bottom: 14px; border-bottom: 1px solid #ffffff20; padding-bottom: 12px; }
+.catalog-page .category-row-heading h2, .catalog-page .recent h2, .catalog-page .catalog-header h2 { font-size: clamp(19px, 2vw, 25px); letter-spacing: -.025em; margin: 0; }
+.catalog-page .category-arrows button, .catalog-page .pagination button { border: 1px solid #59635d; background: #1a201e; color: #eef3ea; width: 40px; height: 40px; }
+.catalog-page .category-arrows button:hover, .catalog-page .pagination button:not(:disabled):hover { background: #c8f36b; border-color: #c8f36b; color: #101710; }
+.catalog-page .category-scroll { gap: 16px; padding: 3px 3px 16px; scrollbar-color: #6d806c transparent; }
+.catalog-page .category-scroll .game-card { flex-basis: 154px; }
+.catalog-page .game-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 26px 16px; }
+.catalog-page .game-card img { border-radius: 9px; background: #252d29; transition: transform .18s ease, box-shadow .18s ease; }
+.catalog-page .game-card span { font-size: 14px; font-weight: 650; margin-top: 10px; color: #e8ece6; }
+.catalog-page .game-card:hover img, .catalog-page .game-card:focus-visible img { transform: translateY(-3px); box-shadow: 0 0 0 2px #c8f36b; }
+.catalog-page .show-all { flex-basis: 154px; min-height: 154px; border-radius: 9px; border: 1px solid #56615d; background: #1a201e; color: #d8f5aa; }
+.catalog-page .show-all:hover, .catalog-page .show-all:focus-visible { background: #2b3728; }
+.catalog-page .catalog-header { padding-bottom: 16px; border-color: #ffffff26; }
+.catalog-page .catalog-header span { color: #b7c5b9; }
+.catalog-page .recent { margin-bottom: 40px; }
+.catalog-page .recent h2 { margin-bottom: 12px; }
+.catalog-page .recent-list .game-card { flex-basis: 120px; }
+.catalog-page .overlay { background: #090c0eea; }
+.catalog-page .dialog { background: #1a211e; border-color: #68766c; border-radius: 14px; }
+.catalog-page .close { background: #26312b; border-color: #75857a; }
+.catalog-page .game-info { gap: 12px; }
+.catalog-page .game-info h2 { font-size: clamp(24px, 3vw, 36px); line-height: 1.15; margin: 4px 0; }
+.catalog-page .game-info p { color: #d4dfd5; margin: 0; }
+.catalog-page .game-info .translation-notice { color: #e5d0a8; }
+.game-info-art { width: clamp(80px, 16vh, 130px); aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #303c33; }
+.catalog-page .play { background: #c8f36b; color: #131b0d; min-height: 48px; margin-top: 6px; }
+.catalog-page .play:hover { background: #dcff99; }
+@media (max-width: 850px) {
+  .catalog-masthead { grid-template-columns: 1fr; gap: 24px; }
+  .catalog-page .controls { max-width: 650px; }
+}
+@media (max-width: 600px) {
+  .catalog-masthead { padding: 36px 0 28px; margin-bottom: 28px; }
+  .catalog-page .intro h1 { font-size: clamp(2.3rem, 10vw, 3.5rem); }
+  .catalog-page .controls { grid-template-columns: 1fr; }
+  .catalog-page .category-scroll .game-card, .catalog-page .show-all { flex-basis: 120px; }
+  .catalog-page .show-all { min-height: 120px; }
+  .catalog-page .game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 10px; }
+  .catalog-page .game-card span { font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .catalog-page .category-scroll .game-card, .catalog-page .show-all { flex-basis: 104px; }
+  .catalog-page .show-all { min-height: 104px; }
+}
+@media (max-height: 500px) {
+  .game-info-art { width: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
