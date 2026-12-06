@@ -10,6 +10,7 @@ test('studio uses localized hero, form, statuses and pagination', () => {
   const page = fs.readFileSync('app/studio/page.js','utf8');
   assert.match(page, /<StudioHero \/>/);
   const client = fs.readFileSync('app/components/studio-client.js','utf8');
-  for (let i=2;i<=25;i++) assert.ok(client.includes(`st[${i}]`), `missing ${i}`);
+  for (let i=2;i<=19;i++) assert.ok(client.includes(`st[${i}]`), `missing ${i}`);
+  assert.match(client, /studioStatusTranslations\[lang\]/);
   assert.match(client, /studioText=\{st\}/);
 });
