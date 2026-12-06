@@ -66,3 +66,14 @@
 }
 .wp-sidebar nav a { min-height: 40px; }
 .wp-sidebar nav a:focus-visible { border-radius: 2px; }
+/* Reading position is indicated with text, colour and a leading rule. */
+.wp-sidebar nav a {
+  padding-inline: 10px;
+  border-inline-start: 2px solid transparent;
+}
+.wp-sidebar nav a[aria-current="location"] {
+  border-inline-start-color: var(--accent);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-weight: 700;
+}

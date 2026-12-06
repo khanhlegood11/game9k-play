@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { useLanguage } from '../components/language';
 import SiteHeader from '../components/site-header';
 import translations from '../../data/whitepaper-intro-translations.json';
@@ -20,6 +21,32 @@ const contents = [
 
 export default function WhitepaperContent() {
   const { lang } = useLanguage();
+  const [activeSection, setActiveSection] = useState(null);
+  useEffect(() => {
+    const sections = contents.map(([id]) => document.getElementById(id)).filter(Boolean);
+    let frame;
+    const update = () => {
+      frame = undefined;
+      const readingLine = Math.min(window.innerHeight * 0.3, 240);
+      let current = null;
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= readingLine) current = section.id;
+      }
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2 && current) {
+        current = sections[sections.length - 1]?.id || current;
+      }
+      setActiveSection(current);
+    };
+    const schedule = () => { if (frame === undefined) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }, []);
   const w = translations[lang];
   const e = ecosystemTranslations[lang];
   const a = architectureTranslations[lang];
@@ -38,7 +65,7 @@ export default function WhitepaperContent() {
     </section>
     <div className="wp-notice"><strong>{w[7]}</strong><p>{w[8]}</p></div>
     <div className="wp-layout">
-      <aside className="wp-sidebar" aria-label={w[9]}><p>{w[10]}</p><nav>{contents.map(([id, number], index) => <a key={id} href={`#${id}`}><span>{number}</span>{w[11 + index]}</a>)}</nav><Link className="wp-about-link" href="/about/">{w[20]}</Link></aside>
+      <aside className="wp-sidebar" aria-label={w[9]}><p>{w[10]}</p><nav>{contents.map(([id, number], index) => <a key={id} href={`#${id}`} aria-current={activeSection === id ? 'location' : undefined}><span>{number}</span>{w[11 + index]}</a>)}</nav><Link className="wp-about-link" href="/about/">{w[20]}</Link></aside>
       <article className="wp-content">
         <section id="tong-quan"><p className="wp-eyebrow">01 / {w[21]}</p><h2>{w[22]}</h2><p>{w[23]}</p><div className="wp-callout"><b>{w[24]}</b><p>{w[25]}</p></div></section>
         <section id="van-de"><p className="wp-eyebrow">02 / {e[0]}</p><h2>{e[1]}</h2><p>{e[2]}</p><div className="wp-three"><div><b>01</b><h3>{e[3]}</h3><p>{e[4]}</p></div><div><b>02</b><h3>{e[5]}</h3><p>{e[6]}</p></div><div><b>03</b><h3>{e[7]}</h3><p>{e[8]}</p></div></div></section>
