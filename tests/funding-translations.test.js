@@ -12,3 +12,11 @@ test('funding page uses translated hero, rounds, interest and admin controls', (
   for (let i=2; i<=25; i++) assert.ok(client.includes(`ft[${i}]`), `missing ${i}`);
   for (let i=26; i<=31; i++) assert.ok(client.includes(`key: ${i}`), `missing message ${i}`);
 });
+
+test('interest form is accessible per round and feedback remains beside its form', () => {
+  const client = fs.readFileSync('app/components/studio-client.js','utf8');
+  assert.match(client, /<details className="funding-interest"><summary>\{ft\[11\]\}/);
+  assert.match(client, /fundingMessage\?\.roundId === i\.id/);
+  assert.match(client, /roundId: id/);
+  assert.match(client, /!fundingMessage\.roundId/);
+});
