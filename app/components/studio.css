@@ -274,3 +274,8 @@
 /* A loading list is not the same thing as an empty one. */
 .studio-panel .studio-list-loading { display: flex; align-items: center; gap: 12px; margin: 20px 0 0; padding: 16px 20px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-field); color: var(--ink-muted); }
 .studio-list-loading span { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--accent); }
+
+/* Make review decisions easy to find without relying on colour alone. */
+.review-reason { max-width: 80ch; margin: 16px 0; padding: 16px 18px; border: 1px solid var(--border-alert); border-inline-start-width: 4px; border-radius: var(--radius-control); background: var(--surface-alert); }
+.review-reason strong { color: var(--ink-alert); font-size: 13px; }
+.studio-panel .review-reason p { margin: 6px 0 0; color: var(--ink); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
