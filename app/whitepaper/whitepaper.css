@@ -116,3 +116,10 @@
 .wp-three > div, .wp-architecture > div { border-color: var(--border-subtle); }
 .wp-three p, .wp-architecture span { font-size: 14px; }
 @media (max-width: 600px) { .wp-hero { margin-top: 24px; padding: 28px 20px; } }
+
+.wp-back-to-contents { padding-inline: 2px; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
+.wp-back-to-contents:hover { text-decoration-color: currentColor; }
+@media (max-width: 600px) {
+  .wp-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .wp-meta span { min-width: 0; overflow-wrap: anywhere; }
+}

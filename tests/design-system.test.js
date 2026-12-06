@@ -102,7 +102,7 @@ test('white paper sections provide a responsive return to the contents', () => {
   const paper = fs.readFileSync('app/whitepaper/whitepaper-content.js', 'utf8');
   const css = fs.readFileSync('app/whitepaper/whitepaper.css', 'utf8');
   assert.match(paper, /id="wp-contents"/);
-  assert.equal((paper.match(/<BackToContents label=\{w\[9\]\} contentsRef=\{contentsRef\} \/>/g) || []).length, 9);
+  assert.equal((paper.match(/<BackToContents label=\{backToContentsTranslations\[lang\]\} contentsRef=\{contentsRef\} \/>/g) || []).length, 9);
   assert.match(paper, /contentsRef\.current\.open = true/);
   assert.match(paper, /href="#wp-contents"/);
   assert.match(css, /\.wp-back-to-contents \{ display: none; \}/);
@@ -133,4 +133,16 @@ test('footer navigation has a visible localized label and retains every route', 
   assert.match(footer, /aria-label=\{labels\[7\]\}/);
   assert.match(footer, /aria-current=\{normalize\(pathname\) === normalize\(href\) \? 'page' : undefined\}/);
   for (const labels of Object.values(require('../data/footer-translations.json'))) assert.ok(labels[7].trim());
+});
+
+
+test('both documents offer localized return links that open their section map', () => {
+  const labels = require('../data/back-to-contents-translations.json');
+  assert.deepEqual(Object.keys(labels).sort(), Object.keys(require('../data/translations.json')).sort());
+  for (const label of Object.values(labels)) assert.ok(label.trim());
+  for (const path of ['app/about/about-content.js', 'app/whitepaper/whitepaper-content.js']) {
+    const source = fs.readFileSync(path, 'utf8');
+    assert.match(source, /contentsRef\.current\.open = true/);
+    assert.match(source, /label=\{backToContentsTranslations\[lang\]\}/);
+  }
 });

@@ -172,3 +172,6 @@ main h1, main h2, main h3, .footer-nav a { overflow-wrap: anywhere; }
   .footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
 }
 @media (max-width: 360px) { .footer-links { grid-template-columns: minmax(0, 1fr); } }
+
+/* Keep the brand's click target close to its visible mark in the footer grid. */
+.site-footer-inner > .brand { justify-self: start; }
