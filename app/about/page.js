@@ -1,10 +1,6 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import Link from 'next/link';
 import { VietnameseContentNotice } from '../components/language';
 import SiteHeader from '../components/site-header';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import './about.css';
 
 export const metadata = {
@@ -24,7 +20,6 @@ const logic = [
 ];
 
 export default async function AboutPage() {
-  const strategy = await readFile(path.join(process.cwd(), 'data/game9k-strategy.md'), 'utf8');
   return <main className="about-page">
     <SiteHeader />
     <VietnameseContentNotice />
@@ -33,7 +28,7 @@ export default async function AboutPage() {
       <p className="about-kicker"><span /> GAME9K · INVESTOR OVERVIEW</p>
       <h1>Chơi để học.<br /><em>Kiến tạo tương lai.</em></h1>
       <p>Game9K hướng tới một hệ sinh thái game giáo dục, kết nối trải nghiệm chơi, cộng đồng học tập và cơ hội sáng tạo cho các studio.</p>
-      <div className="pitch-actions"><a className="pitch-primary" href="#co-hoi">Khám phá cơ hội <span aria-hidden="true">↗</span></a><a className="pitch-secondary" href="#de-an">Đọc đề án <span aria-hidden="true">↓</span></a></div>
+      <div className="pitch-actions"><a className="pitch-primary" href="#co-hoi">Khám phá cơ hội <span aria-hidden="true">↗</span></a><a className="pitch-secondary" href="#de-an">Định hướng <span aria-hidden="true">↓</span></a></div>
       <div className="about-orbit" aria-hidden="true"><span>9K</span></div>
     </section>
     <div className="pitch-disclaimer"><span className="pitch-dot" /> Tài liệu giới thiệu định hướng dự án · Các mô hình và lộ trình dưới đây là đề xuất, chưa phải kết quả đã đạt được.</div>
@@ -82,13 +77,11 @@ export default async function AboutPage() {
     </section>
     <section className="pitch-section pitch-ask">
       <div><p className="about-kicker">07 / JOIN THE JOURNEY</p><h2>Cùng tạo nên thế hệ<br /><em>trải nghiệm học tập mới.</em></h2><p>Game9K tìm kiếm đối thoại với nhà đầu tư và đối tác giáo dục để cùng kiểm chứng và phát triển tầm nhìn này.</p><p className="pitch-note">Mức huy động, định giá, điều khoản và các chỉ số kinh doanh chưa được công bố.</p></div>
-      <a href="https://github.com/khanhlegood2/giochi-playcombo" className="pitch-primary">Tìm hiểu dự án <span aria-hidden="true">↗</span></a>
     </section>
 
     <section className="about-section strategy-section" id="de-an">
       <p className="about-kicker">08 / THE BIGGER PICTURE</p>
       <div className="strategy-heading"><div><h2>Định hướng hệ sinh thái</h2><p>Tài liệu đề án do Game9K cung cấp, trình bày ý tưởng về cổng game giáo dục, loyalty và Launchpad. Đây là định hướng đề xuất, không phải mô tả các tính năng đã triển khai.</p></div><span className="strategy-icon" aria-hidden="true">↗</span></div>
-      <details className="strategy-details"><summary>Đọc toàn bộ đề án <span aria-hidden="true">＋</span></summary><div className="strategy-content"><ReactMarkdown remarkPlugins={[remarkGfm]}>{strategy}</ReactMarkdown></div></details>
     </section>
     <footer className="about-footer"><span>GAME<span>9K</span> <small>· Chơi, học hỏi và kiến tạo.</small></span><Link href="/">← Trở về trang chủ</Link></footer>
   </main>;
