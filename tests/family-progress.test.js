@@ -189,3 +189,49 @@ test('invitation preview requires opt-in and explicit, current role and nickname
   assert.equal((await db.query('select * from public.game9k_progress_profiles')).rows.length,1);
  } finally { await db.close(); }
 });
+
+test('player dismisses suggestions across links, controls restoration, and parents cannot bump or bypass', async () => {
+ const db=new PGlite(); const as=async id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+ try {
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));
+  await db.query('insert into auth.users(id) values ($1),($2),($3)',[parent,child,stranger]);
+  for(let i=0;i<22;i++) await db.query('insert into public.game9k_progress_catalog(game_id) values($1)',[`game${i}`]);
+  await db.exec('set role authenticated');
+  for(const id of [parent,child,stranger]) { await as(id); await db.query("select public.game9k_enable_progress(true,'Sample')"); }
+  await as(child); const code1=(await db.query("select public.game9k_create_family_invite('player',true) code")).rows[0].code;
+  const code2=(await db.query("select public.game9k_create_family_invite('player',true) code")).rows[0].code;
+  await as(parent); const link1=(await db.query("select public.game9k_accept_family_invite($1,'player','Sample',true) id",[code1])).rows[0].id;
+  await as(stranger); const link2=(await db.query("select public.game9k_accept_family_invite($1,'player','Sample',true) id",[code2])).rows[0].id;
+  await db.query("select public.game9k_recommend_game($1,'game0','direct')",[link2]);
+  await as(parent); await db.query("select public.game9k_recommend_game($1,'game0','gentle')",[link1]);
+  let rec=(await db.query('select * from public.game9k_family_recommendations')).rows[0];
+  await db.query("select public.game9k_recommend_game($1,'game0','direct')",[link1]);
+  assert.deepEqual((await db.query('select * from public.game9k_family_recommendations')).rows[0],rec);
+  await assert.rejects(db.query('select public.game9k_dismiss_recommendation($1)',[rec.id]));
+  await assert.rejects(db.query("insert into public.game9k_family_suppressed_games(player_id,game_id) values($1,'game0')",[child]));
+  await as(child); assert.equal((await db.query('select * from public.game9k_family_recommendations')).rows.length,2);
+  await db.query('select public.game9k_dismiss_recommendation($1)',[rec.id]);
+  assert.equal((await db.query('select * from public.game9k_family_recommendations')).rows.length,0);
+  assert.equal((await db.query('select * from public.game9k_family_suppressed_games')).rows.length,1);
+  await assert.rejects(db.query('select public.game9k_dismiss_recommendation($1)',[rec.id]));
+  for(const [id,link] of [[parent,link1],[stranger,link2]]) {
+   await as(id); assert.equal((await db.query('select * from public.game9k_family_suppressed_games')).rows.length,0);
+   await assert.rejects(db.query("select public.game9k_recommend_game($1,'game0','direct')",[link]),/Suggestion unavailable/);
+   await assert.rejects(db.query("select public.game9k_restore_suppressed_game('game0')"));
+  }
+  await as(child); await db.query("select public.game9k_restore_suppressed_game('game0')");
+  assert.equal((await db.query('select * from public.game9k_family_recommendations')).rows.length,0);
+  await as(parent);
+  for(let i=0;i<20;i++) await db.query("select public.game9k_recommend_game($1,$2,'gentle')",[link1,`game${i}`]);
+  await assert.rejects(db.query("select public.game9k_recommend_game($1,'game20','direct')",[link1]),/Suggestion limit reached/);
+  await db.query("select public.game9k_recommend_game($1,'game0','direct')",[link1]);
+  rec=(await db.query("select * from public.game9k_family_recommendations where game_id='game0'")).rows[0];
+  await as(child); await db.query('select public.game9k_dismiss_recommendation($1)',[rec.id]);
+  await db.query('select public.game9k_unlink_family($1)',[link1]);
+  assert.equal((await db.query('select * from public.game9k_family_suppressed_games')).rows.length,1);
+  await db.query('select public.game9k_disable_progress()');
+  await db.query("select public.game9k_enable_progress(true,'Sample')");
+  assert.equal((await db.query('select * from public.game9k_family_suppressed_games')).rows.length,0);
+ } finally { await db.close(); }
+});

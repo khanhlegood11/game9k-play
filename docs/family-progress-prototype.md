@@ -27,10 +27,20 @@ apply it to a live project without the design, privacy and security work below.
 - A linked parent can suggest games directly or gently. Both variants must be
   clearly identified to the player as a parent's suggestion, with no secret
   ranking, hidden monitoring, forced play, or unsolicited pressure. The player
-  retains the choice to ignore a suggestion.
+  retains the choice to ignore or dismiss a suggestion. Dismissal suppresses
+  that exact game across all of the player's family links until the player
+  restores it or disables progress, and removes existing matching suggestions.
+  Parents cannot read the suppression list, but may infer a dismissal from a
+  missing or unavailable suggestion. Restoring does not automatically resend it.
+  Duplicate pending suggestions do not bump their time or change presentation;
+  a link can have at most 20 pending suggestions. This is not a complete
+  anti-harassment or rate-limiting solution.
 - Disabling progress deletes the user's stored starts, outgoing invitations,
-  links and associated recommendations. Account erasure also cascades. No
-  public leaderboard, screen capture, keystroke or in-game telemetry is intended.
+  links and associated recommendations. The
+  player's suppressions are deleted when that player disables progress, not
+  when an individual link is removed, so an unwanted suggestion cannot be
+  immediately resent by relinking. Account erasure also cascades. No public
+  leaderboard, screen capture, keystroke or in-game telemetry is intended.
 
 ## References considered
 
@@ -66,7 +76,8 @@ actually delete it. No scheduler is installed yet.
 RLS limits reads to owners and linked participants; writes go through RPCs.
 `tests/family-progress.test.js` applies the draft only in isolated PGlite and
 checks basic owner/stranger access, unknown game IDs, duplicate and daily caps,
-both pairing orders, one-use/cancelled/expired codes, recommendations, unlink,
+both pairing orders, one-use/cancelled/expired codes, recommendations and
+player-controlled suppression across multiple parents, unlink,
 opt-out deletion, service-only purge, snapshot validation and stale snapshots.
 An isolated test synchronizes all current game keys and records a start for a
 game without an original ID. Preview and acceptance check the current nickname,
@@ -78,7 +89,8 @@ concurrent sessions; it is not a complete race or security audit. `lib/progress-
 URL SHA-256 keys and deduplicated registry payloads: 111 catalog entries lack
 an ID, so the existing `id` field alone cannot identify every game. The hash is
 not secret. URL changes create a new key; resolving that requires a deliberate
-identity migration plan.
+identity migration plan; changing a URL also changes the suppression key and
+can allow the renamed game to be suggested again until identity is reconciled.
 
 ## Blocking work before applying or enabling
 
@@ -96,7 +108,7 @@ identity migration plan.
 3. Implement a secure, monitored registry sync worker from the canonical deployed
    catalog, independently verify production provenance and capture the observation
    start time before fetching. Handle URL changes, failures, deployment races
-   and clock skew. The database RPC validates structure/order, not authenticity;
+   clock skew, and suppression key migration. The database RPC validates structure/order, not authenticity;
    the draft accepts only active registry IDs but no registry sync is deployed. Even a registered game ID
    can be fabricated by an authenticated browser and cannot prove actual play.
    Rate-limit and abuse-test invitations and calls, and label participation as
@@ -120,7 +132,8 @@ private Unix socket. It does not connect to Supabase or an existing database.
 The binaries must be trusted, executable by the current non-root user, and include
 `initdb` and `pg_ctl`. The regular `npm test` skips this test when the variable
 is absent. It observes actual lock waits for cancellation, competing acceptance,
-changed preview, expiry, unlink, opt-out and the daily points cap. Other
+changed preview, expiry, unlink, opt-out, the daily points cap, and both orderings of a suggestion
+racing with dismissal. Other
 interleavings, transaction isolation levels, load and operational behavior still
 need review. Invitation issuance and UTC participation day now use wall-clock time
 after lock acquisition, not the potentially stale transaction-start timestamp;

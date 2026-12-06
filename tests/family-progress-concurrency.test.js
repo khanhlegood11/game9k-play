@@ -100,6 +100,26 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   pending=a.query("select public.game9k_record_play_start('game10') ok"); await blocked(a);
   await b.query('commit'); assert.equal((await pending).rows[0].ok,false);
   assert.equal((await admin.query('select participation_points::int n from public.game9k_progress_profiles where user_id=$1',[player])).rows[0].n,10);
+
+  // Dismissal holds the player's lock; a racing suggestion cannot recreate it.
+  await as(a,parent); code=await invite(a,'parent');
+  const newLink=(await accept(b,code,'parent')).rows[0].id;
+  await a.query("select public.game9k_recommend_game($1,'game1','gentle')",[newLink]);
+  const rec=(await b.query("select id from public.game9k_family_recommendations where game_id='game1'")).rows[0].id;
+  await b.query('begin'); await b.query('select public.game9k_dismiss_recommendation($1)',[rec]);
+  pending=a.query("select public.game9k_recommend_game($1,'game1','direct')",[newLink]); pending.catch(()=>{}); await blocked(a);
+  await b.query('commit'); await assert.rejects(pending,/Suggestion unavailable/);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_recommendations')).rows[0].n,0);
+
+  // If suggestion wins the lock first, dismissal subsequently removes it too.
+  await b.query("select public.game9k_restore_suppressed_game('game1')");
+  await a.query('begin'); await a.query("select public.game9k_recommend_game($1,'game1','gentle')",[newLink]);
+  const newRec=(await a.query("select id from public.game9k_family_recommendations where game_id='game1'")).rows[0].id;
+  pending=b.query('select public.game9k_dismiss_recommendation($1)',[newRec]); pending.catch(()=>{}); await blocked(b);
+  await a.query('commit'); await pending;
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_recommendations')).rows[0].n,0);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_suppressed_games')).rows[0].n,1);
+
  } finally {
   await Promise.all(clients.map(c=>c.end().catch(()=>{})));
   if(started) run('pg_ctl',['-D',data,'-m','immediate','-w','stop']);
