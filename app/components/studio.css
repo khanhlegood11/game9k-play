@@ -300,3 +300,26 @@
 .studio-panel .publication-check p { margin: 8px 0 0; color: var(--ink); }
 .reconciliation-check { margin-top: 14px; }
 .studio-panel .reconciliation-check p { margin: 8px 0 0; color: var(--ink); }
+
+/* A shared, quiet task header and clearer form surfaces across the four tools. */
+.studio-hero {
+  margin: 32px 0 24px;
+  padding: clamp(28px, 4vw, 48px);
+  border: 1px solid var(--border-subtle);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+  align-items: center;
+}
+.studio-hero h1 { max-width: 16ch; font-size: clamp(34px, 4vw, 52px); line-height: 1.12; }
+.studio-hero p:last-child { max-width: 48ch; font-size: 16px; line-height: 1.7; }
+.studio-panel { border-color: var(--border-subtle); }
+.studio-panel > h2 { line-height: 1.3; }
+.studio-panel > p { max-width: 72ch; }
+.studio-page input:not(:disabled):hover, .studio-page select:not(:disabled):hover, .studio-page textarea:not(:disabled):hover { border-color: var(--ink-muted); }
+.studio-page input:focus-visible, .studio-page select:focus-visible, .studio-page textarea:focus-visible { outline-offset: 2px; }
+.studio-form-group { border-color: var(--border-subtle); }
+@media (max-width: 750px) {
+  .studio-hero { gap: 16px; margin-top: 24px; padding: 28px 24px; }
+}
+@media (max-width: 360px) { .studio-hero { padding: 24px 16px; } }

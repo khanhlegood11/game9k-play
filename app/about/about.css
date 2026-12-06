@@ -128,3 +128,20 @@
 .about-back-to-contents span { color: var(--accent); font-size: 16px; }
 .about-back-to-contents:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
 .about-contents { scroll-margin-top: 24px; }
+
+/* Frame the overview as a readable introduction, distinct from its sections. */
+.about-hero {
+  margin-top: 32px;
+  padding: clamp(36px, 5vw, 64px);
+  border: 1px solid var(--border-subtle);
+  border-block-start: 4px solid var(--accent);
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+}
+.about-hero h1 { font-size: clamp(40px, 5vw, 64px); line-height: 1.1; }
+.pitch-disclaimer { padding-inline: 4px; }
+.pitch-section h2, .about-section h2 { max-width: 24ch; }
+.pitch-products article, .roadmap-grid article { border-color: var(--border-subtle); }
+.pitch-products p, .roadmap-grid p, .pitch-problems p, .model-grid p { font-size: 15px; }
+@media (max-width: 850px) { .about-hero { padding: 36px 28px; } }
+@media (max-width: 420px) { .about-hero { margin-top: 24px; padding: 28px 20px; } }

@@ -126,3 +126,11 @@ test('3K value text remains readable in both overview and white paper', () => {
   assert.match(about, /\.pillar-values span \{[^}]*font-size:\s*13px/);
   assert.match(whitepaper, /\.wp-pillars span \{[^}]*font-size:\s*14px/);
 });
+
+test('footer navigation has a visible localized label and retains every route', () => {
+  const footer = fs.readFileSync('app/components/site-footer.js', 'utf8');
+  assert.match(footer, /className="footer-nav-label">\{labels\[7\]\}/);
+  assert.match(footer, /aria-label=\{labels\[7\]\}/);
+  assert.match(footer, /aria-current=\{normalize\(pathname\) === normalize\(href\) \? 'page' : undefined\}/);
+  for (const labels of Object.values(require('../data/footer-translations.json'))) assert.ok(labels[7].trim());
+});

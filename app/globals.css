@@ -157,3 +157,18 @@ main h1, main h2, main h3, .footer-nav a { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* The footer is the portal's primary navigation, not a fixed bottom bar. */
+.site-footer { padding-block: 40px; }
+.site-footer-inner { max-width: 1200px; display: grid; grid-template-columns: minmax(180px, .8fr) minmax(0, 2fr); gap: 32px; }
+.footer-nav { display: block; }
+.footer-nav-label { margin: 0 0 12px; color: var(--ink-muted); font-size: 13px; font-weight: 600; line-height: 1.5; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.footer-links a { font-size: 14px; }
+@media (max-width: 700px) {
+  .site-footer { padding-block: 32px; }
+  .site-footer-inner { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .footer-nav { display: block; }
+  .footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+}
+@media (max-width: 360px) { .footer-links { grid-template-columns: minmax(0, 1fr); } }
