@@ -88,3 +88,12 @@ test('session loading feedback is localized and does not replace the unconfigure
   assert.ok(client.indexOf('if (!client) return') < client.indexOf('if (!sessionReady) return'));
   assert.match(client, /sessionLoading\[lang\]/);
 });
+
+test('task page forms isolate left-to-right identifiers in right-to-left languages', () => {
+  const client = fs.readFileSync('app/components/studio-client.js', 'utf8');
+  assert.match(client, /<bdi>\{user\.email\}<\/bdi>/);
+  assert.match(client, /type="email" dir="ltr" autoComplete="email"/);
+  assert.match(client, /type="password" dir="ltr"/);
+  assert.match(client, /dir=\{type === 'url' \? 'ltr' : undefined\}/);
+  assert.match(client, /<bdi>\{i\.version\}<\/bdi>/);
+});

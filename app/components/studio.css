@@ -165,3 +165,6 @@
 .studio-message--success { border-inline-start-color: var(--accent); }
 .studio-message--error { border-color: #df8f84; background: #3a2424; color: #ffe3de; }
 .studio-message--info { border-inline-start-color: var(--ink-muted); }
+
+/* Email, password and URL values keep their natural order in RTL interfaces. */
+.studio-page input[dir="ltr"] { text-align: left; }
