@@ -4,7 +4,7 @@ const fs = require('node:fs');
 
 test('admin PR cards display studio fields for every PR state', () => {
   const text = fs.readFileSync('app/components/studio-client.js','utf8');
-  const section = text.split('<h2>Danh sách PR đã tạo</h2>')[1]?.split('</section></>')[0];
+  const section = text.split('<h2>{at[9]}</h2>')[1]?.split('</section></>')[0];
   assert.ok(section);
   assert.match(section, /<PaginatedList items=\{items\.filter\(i=>i\.pr_url\)\}/);
   for (const field of ['i.titolo','i.studio_name','i.desc','i.categoria','i.url','i.img','i.pr_url','i.rejection_reason']) assert.ok(section.includes(field), field);
