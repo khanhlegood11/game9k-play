@@ -13,3 +13,13 @@ test('account page uses localized hero and auth panel without untranslated page 
   const client = fs.readFileSync('app/components/studio-client.js', 'utf8');
   for (let i = 2; i <= 12; i++) assert.ok(client.includes(`accountText[${i}]`), String(i));
 });
+
+test('email sign-in remains available behind a native disclosure', () => {
+  const client = fs.readFileSync('app/components/studio-client.js', 'utf8');
+  const auth = client.split('<section className={`studio-panel account-panel')[1].split('</section>')[0];
+  assert.ok(auth.indexOf('className="auth-google"') < auth.indexOf('<details className="auth-email">'));
+  assert.match(auth, /<summary>\{accountText\[7\]\}/);
+  assert.match(auth, /onClick=\{\(\)=>auth\('login'\)\}/);
+  assert.match(auth, /onClick=\{\(\)=>auth\('signup'\)\}/);
+  assert.match(auth, /auth-message/);
+});
