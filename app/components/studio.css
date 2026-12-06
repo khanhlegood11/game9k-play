@@ -253,3 +253,13 @@
 /* Round availability stays visible before opening the interest form. */
 .funding-round .studio-submission-heading { align-items: center; }
 .funding-round .studio-submission-heading .status-label { flex: none; }
+
+/* Group the submission form into two clear, accessible tasks. */
+.studio-form-group { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-field); }
+.studio-form-group legend { padding: 0 8px; color: var(--ink); font-size: 14px; font-weight: 700; }
+.studio-form-group-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.studio-form-group-fields > * { min-width: 0; }
+@media (max-width: 650px) {
+  .studio-form-group { padding: 14px; }
+  .studio-form-group-fields { grid-template-columns: 1fr; }
+}
