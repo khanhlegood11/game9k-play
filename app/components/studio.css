@@ -270,3 +270,7 @@
 .auth-email-icon { color: var(--accent); font-size: 20px; line-height: 1; }
 .auth-email[open] .auth-email-icon { transform: rotate(45deg); }
 .auth-email .studio-auth { padding: 12px 0 4px; }
+
+/* A loading list is not the same thing as an empty one. */
+.studio-panel .studio-list-loading { display: flex; align-items: center; gap: 12px; margin: 20px 0 0; padding: 16px 20px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-field); color: var(--ink-muted); }
+.studio-list-loading span { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--accent); }
