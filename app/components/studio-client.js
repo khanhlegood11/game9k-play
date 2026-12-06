@@ -174,7 +174,7 @@ export default function StudioClient({ mode }) {
       const result = await response.json();
       if (!response.ok) { setPrHeads(prev=>({...prev,[item.id]:null})); setAdminMessage({ key: 6, detail: result.error, itemId: item.id }); return; }
       setPrHeads(prev=>({...prev,[item.id]:result.status === 'pr_open' ? result.sha : null}));
-      setAdminMessage({ key: action === 'sync' ? 7 : result.status === 'pr_merged' ? 8 : result.status === 'pr_closed' ? 9 : 10, itemId: item.id });
+      setAdminMessage({ key: action === 'sync' ? 7 : result.status === 'pr_merged' ? 8 : result.status === 'pr_closed' ? 9 : 10, itemId: item.id, commentFailed: result.commentFailed === true });
     } catch (error) { setAdminMessage({ key: 6, detail: error.message, itemId: item.id }); }
     finally { await load(user); setBusy(false); }
   }
@@ -187,7 +187,7 @@ export default function StudioClient({ mode }) {
     setFundingMessage(error ? { key: 30, detail: error.message, roundId: id } : { key: 31, roundId: id }); setBusy(false);
   }
   const reviewedItem = adminMessage?.itemId && items.find(item => item.id === adminMessage.itemId);
-  const reviewFeedback = adminMessage && <p className={`studio-message studio-message--${adminNoticeTone(adminMessage.key)}`} role="status">{reviewedItem && <><bdi>{reviewedItem.titolo}</bdi> · </>}{am[adminMessage.key]} {adminMessage.detail}</p>;
+  const reviewFeedback = adminMessage && <p className={`studio-message studio-message--${adminMessage.commentFailed ? 'error' : adminNoticeTone(adminMessage.key)}`} role="status">{reviewedItem && <><bdi>{reviewedItem.titolo}</bdi> · </>}{am[adminMessage.key]} {adminMessage.detail} {adminMessage.commentFailed && am[11]}</p>;
   if (!client) return <div className="studio-alert" role="status">{accountText[12]}</div>;
   if (!sessionReady) return <section className="studio-panel session-loading" role="status" aria-live="polite"><span className="session-loading-indicator" aria-hidden="true" />{sessionLoading[lang]}</section>;
   return <>

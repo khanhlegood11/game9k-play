@@ -31,3 +31,9 @@ test('history is owner or admin readable and only records real transitions', () 
   assert.match(route, /game9k_sync_submission_pr_with_note/);
   assert.match(route, /body\.action === 'merge' && result\.status === 'pr_merged'/);
 });
+
+test('a reason supplied on a retry is retained even if the PR was already closed', () => {
+  const sql = fs.readFileSync('supabase/migrations/20261207000001_history_reason_updates.sql','utf8');
+  assert.match(sql, /new\.rejection_reason is distinct from old\.rejection_reason/);
+  assert.match(sql, /new\.status in \('rejected', 'pr_closed'\)/);
+});

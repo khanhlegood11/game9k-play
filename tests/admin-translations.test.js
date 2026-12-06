@@ -20,7 +20,7 @@ test('admin review uses localized controls and confirmations', () => {
 test('admin operation messages cover all languages and render by key', () => {
   const messages = require('../data/admin-messages.json');
   assert.deepEqual(Object.keys(messages).sort(), Object.keys(translations).sort());
-  for (const [lang, values] of Object.entries(messages)) assert.ok(values.length === 11 && values.every(v => typeof v === 'string' && v.trim()), lang);
+  for (const [lang, values] of Object.entries(messages)) assert.ok(values.length === 12 && values.every(v => typeof v === 'string' && v.trim()), lang);
   const client = fs.readFileSync('app/components/studio-client.js','utf8');
   assert.match(client, /am\[adminMessage.key\]/);
   assert.match(client, /am\[0\]/);
