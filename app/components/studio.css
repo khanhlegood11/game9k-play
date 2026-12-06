@@ -168,3 +168,34 @@
 
 /* Email, password and URL values keep their natural order in RTL interfaces. */
 .studio-page input[dir="ltr"] { text-align: left; }
+
+/* Interest is optional: keep each round scannable and reveal its fields on demand. */
+.funding-interest { margin-top: 16px; max-width: 80ch; }
+.funding-interest summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.funding-interest summary::-webkit-details-marker { display: none; }
+.funding-interest summary:hover { background: var(--surface-muted); }
+.funding-interest-icon { color: var(--accent); font-size: 20px; line-height: 1; }
+.funding-interest[open] .funding-interest-icon { transform: rotate(45deg); }
+.funding-interest-fields { padding-top: 16px; }
+.funding-interest-fields > label { margin-top: 16px; }
+.funding-interest-fields > label:first-child { margin-top: 0; }
+.funding-interest-fields > button { margin-top: 16px; }
+.funding-interest-fields .studio-message { max-width: none; }
+@media (max-width: 650px) {
+  .funding-interest summary { display: flex; justify-content: space-between; }
+  .funding-interest-fields > button { width: 100%; }
+}
+.studio-panel .studio-message { color: var(--ink); }
+.studio-panel .studio-message--error { color: #ffe3de; }
