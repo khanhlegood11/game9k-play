@@ -4,6 +4,7 @@ import { VietnameseContentNotice, useLanguage } from '../components/language';
 import SiteHeader from '../components/site-header';
 import translations from '../../data/about-intro-translations.json';
 import solutionTranslations from '../../data/about-solution-translations.json';
+import foundationTranslations from '../../data/about-foundation-translations.json';
 
 const pillars = [
   { number: '01', title: 'K1 · KNOW', values: ['KNOWLEDGE', 'KREATIVITY', 'KURIOSITY'], caption: 'INDIVIDUAL · Con người', tone: 'know' },
@@ -20,6 +21,7 @@ export default function AboutContent() {
   const { lang } = useLanguage();
   const t = translations[lang];
   const sol = solutionTranslations[lang];
+  const f = foundationTranslations[lang];
   return <main className="about-page">
     <SiteHeader />
     <VietnameseContentNotice />
@@ -50,23 +52,23 @@ export default function AboutContent() {
     </section>
 
     <section className="about-section" id="tri-ly">
-      <div className="about-section-heading"><div><p className="about-kicker">04 / OUR FOUNDATION</p><h2>Sơ đồ triết lý văn hóa GAME9K</h2></div><p>Ba tầng giá trị. Một hành trình từ con người đến tương lai.</p></div>
+      <div className="about-section-heading"><div><p className="about-kicker">04 / {f[0]}</p><h2>{f[1]}</h2></div><p>{f[2]}</p></div>
       <div className="philosophy-stack">
         {pillars.map((p, index) => <div key={p.title} className="pillar-wrap">
           {index > 0 && <div className="stack-arrow" aria-hidden="true">↓</div>}
           <article className={`pillar ${p.tone}`}><div className="pillar-top"><span className="pillar-number">{p.number} / 03</span><h3>{p.title}</h3><span className="pillar-spark" aria-hidden="true">✳</span></div>
-            <div className="pillar-values">{p.values.map(value => <span key={value}>{value}</span>)}</div><p>{p.caption}</p>
+            <div className="pillar-values">{p.values.map((value, valueIndex) => <span key={value}>{value}<br /><small>{f[3 + index * 3 + valueIndex]}</small></span>)}</div><p>{f[12 + index]}</p>
           </article>
         </div>)}
       </div>
     </section>
 
     <section className="about-section logic-section">
-      <div className="about-section-heading"><div><p className="about-kicker">05 / HOW WE CONNECT</p><h2>Logic kết nối của bộ 9K</h2></div><p>Từ tư duy đến hành động, và từ hành động tạo nên tác động.</p></div>
+      <div className="about-section-heading"><div><p className="about-kicker">05 / {f[15]}</p><h2>{f[16]}</h2></div><p>{f[17]}</p></div>
       <div className="logic-stack">
         {logic.map((item, index) => <div key={item.title} className="logic-wrap">
           {index > 0 && <div className="stack-arrow" aria-hidden="true">↓</div>}
-          <article className={`logic-card ${item.tone}`}><p className="logic-label">{item.title}</p><h3>{item.line}</h3><p>{item.caption}</p></article>
+          <article className={`logic-card ${item.tone}`}><p className="logic-label">{item.title} · {f[18 + index * 2]}</p><h3>{item.line}</h3><p>{f[19 + index * 2]}</p></article>
         </div>)}
       </div>
     </section>
