@@ -77,10 +77,11 @@ it records a commit SHA but does not verify it or fetch production itself.
 `lib/progress-catalog-sync.js` is an isolated, dependency-injected orchestration
 prototype: it compares two independently supplied catalog URL sets and checks
 provider-shaped deployment metadata both before and after the comparison, then
-calls an injected snapshot writer. **The adapters are not implemented and the
-prototype itself does not authenticate either source or establish provenance.**
-Only mock adapters and an isolated database are tested; nothing is scheduled or
-connected to production. The new `/api/progress-catalog-manifest/` exposes only
+calls an injected snapshot writer. **The provider resolver and service writer
+are not implemented; the prototype itself does not establish provenance.**
+Read-only adapters now exist in `lib/progress-catalog-readers.js`, but are not
+wired to a job or service writer. Their automated tests use mock HTTP responses;
+nothing is scheduled or connected to the production database. The new `/api/progress-catalog-manifest/` exposes only
 unique URLs already in the public game catalog and frozen build metadata. It
 returns 503 rather than an empty catalog if metadata or data is invalid. It does
 not expose account, submission or progress data, and sets `no-store`. It has
@@ -131,7 +132,7 @@ can allow the renamed game to be suggested again until identity is reconciled.
    origin, SHA, catalog or observation time. Capture observation start on a
    trusted, synchronized clock before any fetch. The complete catalog manifest is
    implemented but not verified live; the independently authenticated provider
-   and source adapters do not yet exist. Missing deployment system variables
+   adapter does not yet exist. Missing deployment system variables
    make the manifest return 503, including local builds and previews.
    Check the provider API semantics and deployment ID availability independently.
    Restrict service credentials, invoke only from a trusted job, and monitor
@@ -185,3 +186,25 @@ provider and immutable source. Local integration tests used fictitious build
 metadata, not a real Vercel deployment.
 
 Reference: [Vercel system environment variables](https://vercel.com/docs/environment-variables/system-environment-variables).
+
+
+### Experimental read-only catalog readers
+
+`lib/progress-catalog-readers.js` fetches only the fixed canonical manifest and
+three fixed public GitHub files at a validated full commit SHA. It rejects
+redirects, unexpected media types, HTTP errors, oversized streamed bodies and
+invalid UTF-8, with a timeout. It never fetches game URLs and does not expose a
+network endpoint or use credentials. The reader compares the exact local and
+remote catalog parser and build preparation scripts against reviewed SHA-256
+pins before parsing. A change to either script deliberately stops sync until
+reviewed and the pins are updated. GitHub rate limits or missing deployments
+also fail closed. Checking those two scripts is not proof of the entire build
+configuration, GitHub origin authentication beyond HTTPS, actual runtime
+contents, current alias, or trusted deployment provenance.
+
+Automated tests use mocked HTTP and a mocked provider. A read-only manual
+`gh api` check matched all three files against the current Git commit; direct
+Node fetch could not reach GitHub from the sandbox, so the actual adapter's
+network path was not tested here. A provider resolver, secure execution and
+independent review remain mandatory before enabling the sync. The public
+manifest returns only build claims; it must not be treated as an authority.
