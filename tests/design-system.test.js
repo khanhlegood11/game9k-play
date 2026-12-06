@@ -78,3 +78,13 @@ test('signed-in task pages retain their account controls in a compact panel', ()
   assert.match(client, /className="account-signout" type="button" onClick=\{\(\) => client\.auth\.signOut\(\)\}/);
   assert.match(css, /\.account-panel-signed-in:not\(\.account-panel-page\)/);
 });
+
+test('session loading feedback is localized and does not replace the unconfigured state', () => {
+  const messages = require('../data/session-loading-translations.json');
+  const languages = Object.keys(require('../data/translations.json'));
+  assert.deepEqual(Object.keys(messages).sort(), languages.sort());
+  for (const lang of languages) assert.ok(messages[lang].trim(), lang);
+  const client = fs.readFileSync('app/components/studio-client.js', 'utf8');
+  assert.ok(client.indexOf('if (!client) return') < client.indexOf('if (!sessionReady) return'));
+  assert.match(client, /sessionLoading\[lang\]/);
+});

@@ -138,3 +138,7 @@
   .account-panel-signed-in:not(.account-panel-page) { padding: 16px; }
   .account-panel-signed-in:not(.account-panel-page) .studio-account { flex-basis: 100%; }
 }
+
+/* Avoid showing a misleading signed-out form while the session is being restored. */
+.session-loading { display: flex; align-items: center; gap: 12px; max-width: 760px; color: var(--ink-muted); line-height: 1.6; }
+.session-loading-indicator { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--accent); }
