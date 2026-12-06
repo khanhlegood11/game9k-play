@@ -78,3 +78,10 @@ test('admin review cards expose status and distinct game links consistently', ()
   assert.equal((admin.match(/\{st\[15\]\}<span className="sr-only">/g) || []).length, 2);
   assert.equal((admin.match(/\{st\[16\]\}<span className="sr-only">/g) || []).length, 2);
 });
+
+test('studio submission links identify the game for assistive technology', () => {
+  const text = fs.readFileSync('app/components/studio-client.js','utf8');
+  const studio = text.split("mode === 'studio' && user &&")[1].split("mode === 'admin' && user &&")[0];
+  assert.match(studio, /\{st\[15\]\}<span className="sr-only"> — <bdi>\{i\.titolo\}<\/bdi><\/span>/);
+  assert.match(studio, /\{st\[16\]\}<span className="sr-only"> — <bdi>\{i\.titolo\}<\/bdi><\/span>/);
+});
