@@ -225,3 +225,10 @@
   .review-rejection summary { display: flex; justify-content: space-between; }
   .review-rejection-fields > button { width: 100%; }
 }
+
+/* Keep submission status visible at a glance and group its related links. */
+.studio-submission-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; }
+.studio-submission-heading h3 { min-width: 0; }
+.studio-submission-heading p { margin: 0; }
+.studio-submission-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.studio-submission-links a { min-height: 44px; display: inline-flex; align-items: center; }
