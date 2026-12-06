@@ -58,3 +58,14 @@ test('round creation fields are grouped and translated without changing their va
   for (const status of ['draft','open','closed']) assert.ok(form.includes(`value="${status}"`), status);
   assert.match(form, /fundingNoticeTone\(fundingMessage.key\)/);
 });
+
+test('interest registrations group contact details and preserve message formatting', () => {
+  const client = fs.readFileSync('app/components/studio-client.js','utf8');
+  const interests = client.split('<h2>{ft[11]}</h2>')[1].split('</section>')[0];
+  assert.match(interests, /className="studio-card funding-registration"/);
+  assert.match(interests, /<dl><dt>\{ft\[25\]\}<\/dt><dd><bdi>\{r\.contact\}<\/bdi><\/dd><\/dl>/);
+  assert.match(interests, /r\.message && <p className="funding-registration-message" dir="auto">\{r\.message\}<\/p>/);
+  assert.match(interests, /relatedRound\?\.game_title \|\| ft\[24\]/);
+  const css = fs.readFileSync('app/components/studio.css','utf8');
+  assert.match(css, /\.funding-registration-message \{[^}]*white-space:\s*pre-wrap/);
+});
