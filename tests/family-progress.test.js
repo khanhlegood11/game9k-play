@@ -71,3 +71,79 @@ test('opt-in, bounded participation, two-way pairing, private suggestions and un
   await as(parent); assert.equal((await db.query('select * from public.game9k_family_links')).rows.length,0); assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,0);
  } finally { await db.close(); }
 });
+
+test('catalog snapshots are service-only, atomic, validated and ordered by observation start', async () => {
+ const {buildProgressCatalog} = require('../lib/progress-game-key');
+ const {webcrypto} = require('node:crypto');
+ const registry = await buildProgressCatalog([{url:'https://example.invalid/a'},{url:'https://example.invalid/b'},{url:'https://example.invalid/c'}], webcrypto);
+ const [a,b,c] = registry.map(x=>x.game_id), sha1='a'.repeat(40), sha2='b'.repeat(40);
+ const db = new PGlite();
+ try {
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));
+  await db.exec('set role authenticated');
+  await assert.rejects(db.query("select public.game9k_sync_progress_catalog($1,$2,now())",[JSON.stringify([a]),sha1]));
+  await db.exec('reset role; set role service_role');
+  const apply = (keys,sha,timeExpr) => db.query(`select public.game9k_sync_progress_catalog($1::jsonb,$2,${timeExpr}) as applied`,[JSON.stringify(keys),sha]);
+  assert.equal((await apply([a,b],sha1,"now() - interval '10 seconds'")).rows[0].applied,true);
+  await assert.rejects(apply([],sha1,'now()'));
+  await assert.rejects(apply([a,a],sha1,'now()'));
+  await assert.rejects(apply([a,'not-a-hash'],sha1,'now()'));
+  await assert.rejects(apply([a,5],sha1,'now()'));
+  await assert.rejects(apply([a],'bad-sha','now()'));
+  await assert.rejects(apply([a],sha1,"now() + interval '1 hour'"));
+  assert.equal((await apply([c],sha2,"now() - interval '20 seconds'")).rows[0].applied,false);
+  assert.equal((await apply([b,c],sha2,"now() - interval '5 seconds'")).rows[0].applied,true);
+  assert.equal((await apply([a],sha1,"now() - interval '10 seconds'")).rows[0].applied,false);
+  await db.exec('reset role');
+  const rows=(await db.query('select game_id,active from public.game9k_progress_catalog order by game_id')).rows;
+  assert.deepEqual(rows,[{game_id:a,active:false},{game_id:b,active:true},{game_id:c,active:true}]);
+  assert.equal((await db.query('select commit_sha from public.game9k_progress_catalog_state')).rows[0].commit_sha,sha2);
+ } finally { await db.close(); }
+});
+
+test('expired invitation cannot be accepted and no raw invitation is stored', async () => {
+ const {createHash} = require('node:crypto');
+ const db=new PGlite();
+ try {
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));
+  await db.query('insert into auth.users(id) values ($1),($2)',[parent,child]);
+  await db.exec('set role authenticated');
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[parent]);
+  await db.query('select public.game9k_enable_progress(true)');
+  const code=(await db.query("select public.game9k_create_family_invite('parent') as code")).rows[0].code;
+  await db.exec('reset role');
+  const row=(await db.query('select code_hash from public.game9k_family_invites')).rows[0];
+  assert.equal(row.code_hash,createHash('sha256').update(code).digest('hex'));
+  assert.notEqual(row.code_hash,code);
+  await db.exec("update public.game9k_family_invites set expires_at=now() - interval '1 second'");
+  await db.exec('set role authenticated');
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[child]);
+  await db.query('select public.game9k_enable_progress(true)');
+  await assert.rejects(db.query('select public.game9k_accept_family_invite($1)',[code]));
+  assert.equal((await db.query('select * from public.game9k_family_links')).rows.length,0);
+ } finally { await db.close(); }
+});
+
+test('isolated service sync supports every current game including records without IDs', async () => {
+ const {buildProgressCatalog,progressGameKey} = require('../lib/progress-game-key');
+ const {webcrypto} = require('node:crypto');
+ const games=require('../data/games.json');
+ const keys=(await buildProgressCatalog(games,webcrypto)).map(x=>x.game_id);
+ const game=games.find(g=>!g.id);
+ const key=await progressGameKey(game.url,webcrypto);
+ const db=new PGlite();
+ try {
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));
+  await db.query('insert into auth.users(id) values ($1)',[child]);
+  await db.exec('set role service_role');
+  assert.equal((await db.query('select public.game9k_sync_progress_catalog($1::jsonb,$2,now()) as ok',[JSON.stringify(keys),'c'.repeat(40)])).rows[0].ok,true);
+  await db.exec('reset role; set role authenticated');
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[child]);
+  await db.query('select public.game9k_enable_progress(true)');
+  assert.equal((await db.query('select public.game9k_record_play_start($1) as ok',[key])).rows[0].ok,true);
+  assert.equal((await db.query('select participation_points from public.game9k_progress_profiles')).rows[0].participation_points,1);
+ } finally { await db.close(); }
+});
