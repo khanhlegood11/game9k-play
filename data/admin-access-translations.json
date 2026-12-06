@@ -1,0 +1,14 @@
+{
+  "vi": ["Đang kiểm tra quyền quản trị…", "Không thể kiểm tra quyền quản trị. Vui lòng tải lại trang."],
+  "en": ["Checking administrator access…", "Could not check administrator access. Please reload the page."],
+  "zh": ["正在检查管理员权限…", "无法检查管理员权限。请重新加载页面。"],
+  "es": ["Comprobando el acceso de administrador…", "No se pudo comprobar el acceso de administrador. Vuelve a cargar la página."],
+  "hi": ["व्यवस्थापक की अनुमति जाँची जा रही है…", "व्यवस्थापक की अनुमति जाँची नहीं जा सकी। कृपया पृष्ठ फिर से लोड करें।"],
+  "ar": ["جارٍ التحقق من صلاحية المسؤول…", "تعذّر التحقق من صلاحية المسؤول. يُرجى إعادة تحميل الصفحة."],
+  "fr": ["Vérification des droits d’administration…", "Impossible de vérifier les droits d’administration. Rechargez la page."],
+  "pt": ["Verificando o acesso de administrador…", "Não foi possível verificar o acesso de administrador. Recarregue a página."],
+  "ru": ["Проверка прав администратора…", "Не удалось проверить права администратора. Перезагрузите страницу."],
+  "ja": ["管理者権限を確認しています…", "管理者権限を確認できませんでした。ページを再読み込みしてください。"],
+  "ko": ["관리자 권한을 확인하는 중…", "관리자 권한을 확인할 수 없습니다. 페이지를 새로고침하세요."],
+  "it": ["Verifica dei permessi di amministratore…", "Impossibile verificare i permessi di amministratore. Ricarica la pagina."]
+}
