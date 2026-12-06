@@ -110,3 +110,23 @@ test('public PR body includes studio data and verified admin ID within safe fenc
   for (const key of ['titolo','url','img','desc','categoria','submission_id']) assert.ok(text.includes('"'+key+'"'));
   assert.match(decisionBody(s.id,adminId,'close','Không phù hợp').toString(), /Không phù hợp/);
 });
+
+test('a failed GitHub comment does not hide a completed merge from database synchronization', async () => {
+  const { manageSubmissionPR } = require('../lib/github-app-pr');
+  const previous = global.fetch; const sha = 'a'.repeat(40);
+  const s = {...submission,pr_url:'https://github.com/khanhlegood2/giochi-playcombo/pull/24'};
+  let merged=false;
+  global.fetch = async (url, options) => {
+    const path = new URL(url).pathname;
+    if (path.startsWith('/app/')) return answer({token:'installation-token'});
+    if (path.endsWith('/pulls/24/merge')) { merged=true; return answer({merged:true}); }
+    if (path.endsWith('/pulls/24')) return answer({html_url:s.pr_url,state:merged?'closed':'open',merged_at:merged?'2026-12-06T00:00:00Z':null,head:{sha,ref:`studio/submission-${s.id}`,repo:{full_name:'khanhlegood2/giochi-playcombo'}},base:{ref:'main',repo:{full_name:'khanhlegood2/giochi-playcombo'}}});
+    if (path.endsWith('/issues/24/comments')) return answer({message:'unavailable'},503);
+    throw new Error('Unexpected request');
+  };
+  try {
+    const result=await manageSubmissionPR(s,config,'merge',sha,adminId,'Approved');
+    assert.equal(result.status,'pr_merged');
+    assert.equal(result.commentFailed,true);
+  } finally { global.fetch=previous; }
+});
