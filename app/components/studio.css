@@ -235,3 +235,17 @@
 
 /* Give the review links enough space for touch without competing with actions. */
 .studio-pr-link a { display: inline-flex; min-height: 44px; align-items: center; }
+
+/* Account identity and feedback stay visually connected to the authentication task. */
+.account-panel-page .studio-account {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-field);
+}
+.account-panel .auth-message { flex-basis: 100%; }
+@media (max-width: 650px) {
+  .account-panel-page .studio-account { align-items: stretch; }
+  .account-panel-page .studio-account span { flex-basis: 100%; }
+  .account-panel-page .studio-account button { width: 100%; }
+}
