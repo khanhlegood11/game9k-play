@@ -18,3 +18,33 @@
   .pillar-values span { font-size: 11px; padding: 8px; }
   .pitch-actions > a { flex: 1 1 180px; }
 }
+
+/* Editorial pages share the arcade's ink, surfaces and accent. */
+.about-hero h1 em, .pitch-section h2 em { color: inherit; background: none; }
+.about-kicker, .pitch-problems article > span, .model-grid article > span,
+.product-index, .product-status, .roadmap-grid article > span {
+  color: var(--accent); letter-spacing: normal; font-size: 12px;
+}
+.about-kicker span, .pitch-dot { background: var(--accent); box-shadow: none; }
+.about-hero > p:not(.about-kicker), .pitch-section-head > p,
+.pitch-problems p, .model-grid p, .roadmap-grid p, .pitch-products p,
+.strategy-heading p, .pitch-ask > div > p:not(.about-kicker) { color: var(--ink-muted); }
+.about-orbit { border-color: var(--border); box-shadow: none; }
+.about-orbit:before, .about-orbit:after { border-color: var(--border); }
+.about-orbit span { color: var(--accent); text-shadow: none; }
+.pitch-primary { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.pitch-primary:hover { background: var(--accent-hover); filter: none; }
+.pitch-secondary { border-color: var(--border); color: var(--ink); }
+.pitch-products article, .pitch-products article:nth-child(2), .pitch-products article:nth-child(3),
+.roadmap-grid article, .pitch-ask, .philosophy-stack, .logic-stack {
+  background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-panel);
+}
+.pitch-ask { background: var(--surface-raised); }
+.pitch-disclaimer, .pitch-note { color: var(--ink-muted) !important; }
+.pillar.know, .logic-card.know { background: #243f35; }
+.pillar.kinship, .logic-card.kinship { background: #34422c; }
+.pillar.kreate, .logic-card.kreate { background: #343a43; }
+.pillar p, .logic-card > p:last-child { color: var(--ink); }
+.about-footer { border-color: var(--border-subtle); }
+.about-footer span span, .strategy-icon { color: var(--accent); }
+.about-footer small, .about-footer a { color: var(--ink-muted); }
