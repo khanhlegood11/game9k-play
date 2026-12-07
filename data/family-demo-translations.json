@@ -96,7 +96,17 @@
     "Rút lại gợi ý mẫu này?",
     "Gợi ý có thể biến mất vì lý do khác. Rút lại không thể thu hồi thông tin đã xem và không bỏ chặn game người chơi đã ẩn.",
     "Đã rút lại gợi ý trong bản xem trước.",
-    "Danh sách đã thay đổi. Hãy xem lại trước khi rút gợi ý."
+    "Danh sách đã thay đổi. Hãy xem lại trước khi rút gợi ý.",
+    "Tích lũy điểm mẫu",
+    "Bạn có thể tắt tính năng trong bản thử này.",
+    "Tắt điểm mẫu",
+    "Tắt và xóa dữ liệu mẫu?",
+    "Điểm, lượt chơi, gợi ý, lời mời và liên kết trong bản thử sẽ bị xóa. Không ảnh hưởng tài khoản thật.",
+    "Điểm mẫu đang tắt",
+    "Không có tiến trình hoặc liên kết mẫu. Bật lại để bắt đầu từ 0; bạn cần tạo lại liên kết.",
+    "Tôi xác nhận mình từ 13 tuổi trở lên trong bản thử này.",
+    "Bật điểm mẫu",
+    "Bản thử sau khi bật lại bắt đầu từ 0. Chỉ có ba game mô phỏng và danh sách lượt bắt đầu trong phiên này."
   ],
   "en": [
     "Preview · Sample data",
@@ -195,7 +205,17 @@
     "Withdraw this sample suggestion?",
     "Suggestions may disappear for other reasons. Withdrawing cannot recall information already seen or unblock a game dismissed by the player.",
     "Suggestion withdrawn in this preview.",
-    "The list changed. Review it before withdrawing a suggestion."
+    "The list changed. Review it before withdrawing a suggestion.",
+    "Sample progress",
+    "You can turn progress off in this demo.",
+    "Turn off sample progress",
+    "Turn off and clear sample data?",
+    "Sample points, plays, suggestions, invitations and link will be cleared. Real accounts are unaffected.",
+    "Sample progress is off",
+    "There is no sample progress or link. Turn it on to start from zero; the link must be created again.",
+    "I confirm I am at least 13 years old in this demo.",
+    "Turn on sample progress",
+    "The restarted sample begins at zero. This preview simulates only three games and lists starts from this session."
   ],
   "zh": [
     "预览 · 示例数据",
@@ -294,7 +314,17 @@
     "撤回此示例推荐？",
     "推荐可能因其他原因消失。撤回无法收回已看到的信息，也不会解除玩家隐藏游戏的限制。",
     "已在预览中撤回推荐。",
-    "列表已更改。撤回推荐前请重新查看。"
+    "列表已更改。撤回推荐前请重新查看。",
+    "示例进度",
+    "您可以在此演示中关闭进度记录。",
+    "关闭示例进度",
+    "关闭并清除示例数据？",
+    "示例积分、游戏记录、推荐、邀请和关联将被清除。不会影响真实账户。",
+    "示例进度已关闭",
+    "没有示例进度或关联。重新开启后从零开始；需要重新建立关联。",
+    "我在此演示中确认自己年满13岁。",
+    "开启示例进度",
+    "重新开启后的示例从零开始。此预览仅模拟三个游戏，并列出本次会话的开始记录。"
   ],
   "es": [
     "Vista previa · Datos de ejemplo",
@@ -393,7 +423,17 @@
     "¿Retirar esta sugerencia de ejemplo?",
     "Las sugerencias pueden desaparecer por otros motivos. Retirarlas no borra lo que ya se vio ni desbloquea un juego ocultado por el jugador.",
     "Sugerencia retirada en esta vista previa.",
-    "La lista cambió. Revísala antes de retirar una sugerencia."
+    "La lista cambió. Revísala antes de retirar una sugerencia.",
+    "Progreso de ejemplo",
+    "Puedes desactivar el progreso en esta demostración.",
+    "Desactivar progreso de ejemplo",
+    "¿Desactivar y borrar los datos de ejemplo?",
+    "Se borrarán los puntos, partidas, sugerencias, invitaciones y el vínculo de ejemplo. Las cuentas reales no se verán afectadas.",
+    "El progreso de ejemplo está desactivado",
+    "No hay progreso ni vínculo de ejemplo. Actívalo para empezar desde cero; tendrás que crear el vínculo de nuevo.",
+    "Confirmo que tengo al menos 13 años en esta demostración.",
+    "Activar progreso de ejemplo",
+    "El ejemplo reiniciado comienza desde cero. Esta vista simula solo tres juegos y muestra los inicios de esta sesión."
   ],
   "hi": [
     "पूर्वावलोकन · नमूना डेटा",
@@ -492,7 +532,17 @@
     "क्या यह नमूना सुझाव वापस लें?",
     "सुझाव अन्य कारणों से भी हट सकते हैं। वापस लेने से देखी गई जानकारी नहीं मिटती और खिलाड़ी द्वारा छिपाया खेल फिर से उपलब्ध नहीं होता।",
     "इस पूर्वावलोकन में सुझाव वापस लिया गया।",
-    "सूची बदल गई है। सुझाव वापस लेने से पहले इसे फिर देखें।"
+    "सूची बदल गई है। सुझाव वापस लेने से पहले इसे फिर देखें।",
+    "नमूना प्रगति",
+    "इस डेमो में आप प्रगति बंद कर सकते हैं।",
+    "नमूना प्रगति बंद करें",
+    "बंद करके नमूना डेटा मिटाएं?",
+    "नमूना अंक, खेल, सुझाव, निमंत्रण और लिंक मिट जाएंगे। असली खातों पर कोई असर नहीं होगा।",
+    "नमूना प्रगति बंद है",
+    "कोई नमूना प्रगति या लिंक नहीं है। शून्य से शुरू करने के लिए चालू करें; लिंक फिर से बनाना होगा।",
+    "मैं इस डेमो में पुष्टि करता/करती हूँ कि मेरी आयु कम से कम 13 वर्ष है।",
+    "नमूना प्रगति चालू करें",
+    "दोबारा शुरू किया गया नमूना शून्य से शुरू होता है। इस पूर्वावलोकन में केवल तीन खेलों का अनुकरण और इस सत्र की शुरुआत दिखाई जाती है।"
   ],
   "ar": [
     "معاينة · بيانات تجريبية",
@@ -591,7 +641,17 @@
     "هل تريد سحب هذا الاقتراح التجريبي؟",
     "قد تختفي الاقتراحات لأسباب أخرى. لا يمحو السحب ما شوهد بالفعل ولا يلغي حظر لعبة أخفاها اللاعب.",
     "سُحب الاقتراح في هذه المعاينة.",
-    "تغيرت القائمة. راجعها قبل سحب الاقتراح."
+    "تغيرت القائمة. راجعها قبل سحب الاقتراح.",
+    "التقدم التجريبي",
+    "يمكنك إيقاف التقدم في هذا العرض التجريبي.",
+    "إيقاف التقدم التجريبي",
+    "إيقاف البيانات التجريبية ومسحها؟",
+    "ستُمسح النقاط واللعب والاقتراحات والدعوات والرابط التجريبية. لن تتأثر الحسابات الحقيقية.",
+    "التقدم التجريبي متوقف",
+    "لا يوجد تقدم أو رابط تجريبي. أعد التشغيل للبدء من الصفر؛ يجب إنشاء الرابط مجدداً.",
+    "أؤكد في هذا العرض أن عمري 13 عاماً على الأقل.",
+    "تشغيل التقدم التجريبي",
+    "يبدأ المثال بعد إعادة التشغيل من الصفر. يحاكي هذا العرض ثلاث ألعاب فقط ويعرض بدايات هذه الجلسة."
   ],
   "fr": [
     "Aperçu · Données fictives",
@@ -690,7 +750,17 @@
     "Retirer cette suggestion fictive ?",
     "Les suggestions peuvent disparaître pour d’autres raisons. Les retirer n’efface pas ce qui a été vu et ne débloque pas un jeu masqué par le joueur.",
     "Suggestion retirée dans cet aperçu.",
-    "La liste a changé. Vérifiez-la avant de retirer une suggestion."
+    "La liste a changé. Vérifiez-la avant de retirer une suggestion.",
+    "Progression de démonstration",
+    "Vous pouvez désactiver la progression dans cette démonstration.",
+    "Désactiver la progression de démonstration",
+    "Désactiver et effacer les données de démonstration ?",
+    "Les points, parties, suggestions, invitations et le lien de démonstration seront effacés. Les vrais comptes ne seront pas affectés.",
+    "La progression de démonstration est désactivée",
+    "Il n’y a ni progression ni lien de démonstration. Réactivez pour repartir de zéro ; le lien devra être recréé.",
+    "Je confirme avoir au moins 13 ans dans cette démonstration.",
+    "Activer la progression de démonstration",
+    "La démonstration redémarrée commence à zéro. Cet aperçu simule seulement trois jeux et affiche les démarrages de cette session."
   ],
   "pt": [
     "Prévia · Dados de exemplo",
@@ -789,7 +859,17 @@
     "Retirar esta sugestão de exemplo?",
     "As sugestões podem desaparecer por outros motivos. Retirar não apaga o que já foi visto nem libera um jogo ocultado pelo jogador.",
     "Sugestão retirada nesta prévia.",
-    "A lista mudou. Revise-a antes de retirar uma sugestão."
+    "A lista mudou. Revise-a antes de retirar uma sugestão.",
+    "Progresso de exemplo",
+    "Você pode desativar o progresso nesta demonstração.",
+    "Desativar progresso de exemplo",
+    "Desativar e apagar os dados de exemplo?",
+    "Pontos, partidas, sugestões, convites e vínculo de exemplo serão apagados. Contas reais não serão afetadas.",
+    "O progresso de exemplo está desativado",
+    "Não há progresso nem vínculo de exemplo. Ative para começar do zero; será necessário criar o vínculo novamente.",
+    "Confirmo que tenho pelo menos 13 anos nesta demonstração.",
+    "Ativar progresso de exemplo",
+    "O exemplo reiniciado começa do zero. Esta prévia simula apenas três jogos e lista os inícios desta sessão."
   ],
   "ru": [
     "Предпросмотр · Пример данных",
@@ -888,7 +968,17 @@
     "Отозвать эту примерную рекомендацию?",
     "Рекомендации могут исчезнуть по другим причинам. Отзыв не отменяет уже увиденное и не разблокирует игру, скрытую игроком.",
     "Рекомендация отозвана в этом примере.",
-    "Список изменился. Проверьте его перед отзывом рекомендации."
+    "Список изменился. Проверьте его перед отзывом рекомендации.",
+    "Пример прогресса",
+    "В этой демонстрации можно отключить прогресс.",
+    "Отключить пример прогресса",
+    "Отключить и удалить пример данных?",
+    "Примеры очков, игр, рекомендаций, приглашений и связи будут удалены. Настоящие аккаунты не изменятся.",
+    "Пример прогресса отключён",
+    "Прогресса и связи в примере нет. Включите их, чтобы начать с нуля; связь потребуется создать заново.",
+    "В этой демонстрации я подтверждаю, что мне не менее 13 лет.",
+    "Включить пример прогресса",
+    "После перезапуска пример начинается с нуля. Здесь имитируются только три игры и показаны запуски текущего сеанса."
   ],
   "ja": [
     "プレビュー · サンプルデータ",
@@ -987,7 +1077,17 @@
     "このサンプルおすすめを取り下げますか？",
     "おすすめは別の理由で消えることもあります。取り下げても閲覧済みの情報は取り消せず、プレイヤーが非表示にしたゲームの制限も解除されません。",
     "このプレビューでおすすめを取り下げました。",
-    "一覧が変わりました。取り下げる前に確認してください。"
+    "一覧が変わりました。取り下げる前に確認してください。",
+    "サンプルの進捗",
+    "このデモでは進捗をオフにできます。",
+    "サンプルの進捗をオフにする",
+    "オフにしてサンプルデータを消去しますか？",
+    "サンプルのポイント、プレイ、提案、招待、連携が消去されます。実際のアカウントには影響しません。",
+    "サンプルの進捗はオフです",
+    "サンプルの進捗と連携はありません。オンにするとゼロから始まり、連携は再作成が必要です。",
+    "このデモで、私は13歳以上であることを確認します。",
+    "サンプルの進捗をオンにする",
+    "再開したサンプルはゼロから始まります。このプレビューでは3つのゲームのみをシミュレーションし、このセッションでの開始を表示します。"
   ],
   "ko": [
     "미리보기 · 샘플 데이터",
@@ -1086,7 +1186,17 @@
     "이 샘플 추천을 철회할까요?",
     "추천은 다른 이유로 사라질 수도 있어요. 철회해도 이미 본 정보는 되돌릴 수 없고 플레이어가 숨긴 게임의 차단은 해제되지 않아요.",
     "이 미리보기에서 추천을 철회했어요.",
-    "목록이 변경되었어요. 추천을 철회하기 전에 다시 확인하세요."
+    "목록이 변경되었어요. 추천을 철회하기 전에 다시 확인하세요.",
+    "샘플 진행 상황",
+    "이 데모에서 진행 상황을 끌 수 있습니다.",
+    "샘플 진행 끄기",
+    "끄고 샘플 데이터를 지울까요?",
+    "샘플 점수, 플레이, 추천, 초대 및 연결이 지워집니다. 실제 계정에는 영향을 주지 않습니다.",
+    "샘플 진행이 꺼져 있습니다",
+    "샘플 진행과 연결이 없습니다. 다시 켜면 0부터 시작하며 연결을 다시 만들어야 합니다.",
+    "이 데모에서 만 13세 이상임을 확인합니다.",
+    "샘플 진행 켜기",
+    "다시 시작한 샘플은 0부터 시작합니다. 이 미리보기는 게임 세 개만 시뮬레이션하며 이번 세션의 시작 기록을 표시합니다."
   ],
   "it": [
     "Anteprima · Dati di esempio",
@@ -1185,6 +1295,16 @@
     "Ritirare questo suggerimento di esempio?",
     "I suggerimenti possono sparire per altri motivi. Ritirarli non cancella ciò che è già stato visto né sblocca un gioco nascosto dal giocatore.",
     "Suggerimento ritirato in questa anteprima.",
-    "L’elenco è cambiato. Controllalo prima di ritirare un suggerimento."
+    "L’elenco è cambiato. Controllalo prima di ritirare un suggerimento.",
+    "Progressi di esempio",
+    "Puoi disattivare i progressi in questa dimostrazione.",
+    "Disattiva progressi di esempio",
+    "Disattivare e cancellare i dati di esempio?",
+    "Punti, partite, suggerimenti, inviti e collegamento di esempio verranno cancellati. Gli account reali non saranno interessati.",
+    "I progressi di esempio sono disattivati",
+    "Non ci sono progressi o collegamenti di esempio. Riattiva per iniziare da zero; il collegamento dovrà essere ricreato.",
+    "Confermo di avere almeno 13 anni in questa dimostrazione.",
+    "Attiva progressi di esempio",
+    "L’esempio riavviato parte da zero. Questa anteprima simula solo tre giochi e mostra gli avvii di questa sessione."
   ]
 }
