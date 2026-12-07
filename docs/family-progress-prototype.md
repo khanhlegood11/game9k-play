@@ -99,7 +99,13 @@ issue or exercise actual SQL unlink challenges or cancellation. The two pairing
 checkboxes describe the same player-to-linked-parent sharing scope, regardless
 of which view starts the invitation. The player can simulate pausing/resuming activity sharing for the one
 sample link after an explicit confirmation. The parent view hides the sample
-activity while paused; suggestions and player points are unaffected. The
+activity while paused; suggestions and player points are unaffected. When
+sharing is on, the sample parent sees the same fictional cumulative participation
+points and next sample milestone as the player. When paused or unlinked, the
+parent's mock score card and activity are absent from the DOM; suggestions remain
+available when paused. Restoring sharing shows the current sample points again.
+This client-side demonstration is not a security boundary; actual access depends
+on server-side RLS and the player-only sharing controls in the undeployed draft. The
 confirmation explains that resuming a real implementation would reveal retained
 history and points and that already viewed information cannot be recalled.
 Switching roles cancels a pending confirmation; mutual re-linking resets the
