@@ -489,6 +489,26 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await assert.rejects(waiting,e=>e.code==='57014');await b.query('reset statement_timeout');await admin.query('commit');
   assert.equal((await c.query('select public.game9k_retention_backlog() v')).rows[0].v.history_at_least,1);
 
+
+  // A renewal already holding the expired row must be skipped; after commit
+  // its renewed expiry prevents the next pass from deleting the new token.
+  const retentionLink=(await admin.query('insert into public.game9k_family_links(parent_id,player_id) values($1,$2) returning id',[parent,player])).rows[0].id;
+  await admin.query("insert into public.game9k_family_unlink_challenges(link_id,actor_id,parent_invitation_version,player_invitation_version,expires_at) values($1,$2,gen_random_uuid(),gen_random_uuid(),clock_timestamp()-interval '1 hour')",[retentionLink,parent]);
+  await admin.query('begin');await admin.query("update public.game9k_family_unlink_challenges set expires_at=clock_timestamp()+interval '10 minutes' where link_id=$1 and actor_id=$2",[retentionLink,parent]);
+  assert.equal((await b.query('select public.game9k_purge_expired_unlink_challenges_batch(1) n')).rows[0].n,0);
+  await admin.query('commit');assert.equal((await b.query('select public.game9k_purge_expired_unlink_challenges_batch(1) n')).rows[0].n,0);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_unlink_challenges where link_id=$1',[retentionLink])).rows[0].n,1);
+
+  // Conversely, a purge holding the row makes a real preparation wait; once
+  // committed the upsert creates a fresh usable token, not a deleted one.
+  await admin.query("update public.game9k_family_unlink_challenges set expires_at=clock_timestamp()-interval '1 hour' where link_id=$1",[retentionLink]);
+  await b.query('begin');assert.equal((await b.query('select public.game9k_purge_expired_unlink_challenges_batch(1) n')).rows[0].n,1);
+  await a.query('reset role');await as(a,parent);const retentionEpoch=(await a.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  const preparation=a.query('select public.game9k_prepare_unlink_family($1,auth.uid(),$2) token',[retentionLink,retentionEpoch]);preparation.catch(()=>{});await blocked(a);
+  await b.query('commit');const freshToken=(await preparation).rows[0].token;
+  await a.query('select public.game9k_unlink_family($1,auth.uid(),$2,$3)',[retentionLink,retentionEpoch,freshToken]);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links where id=$1',[retentionLink])).rows[0].n,0);
+
  } finally {
   await Promise.all(clients.map(c=>c.end().catch(()=>{})));
   if(started) run('pg_ctl',['-D',data,'-m','immediate','-w','stop']);

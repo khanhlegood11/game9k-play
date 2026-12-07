@@ -76,6 +76,7 @@ create table public.game9k_family_unlink_challenges (
   expires_at timestamptz not null,
   primary key (link_id,actor_id)
 );
+create index game9k_family_unlink_challenges_expiry_idx on public.game9k_family_unlink_challenges(expires_at,link_id,actor_id);
 create table public.game9k_family_recommendations (
   id uuid primary key default gen_random_uuid(),
   link_id uuid not null references public.game9k_family_links(id) on delete cascade,
@@ -641,7 +642,7 @@ begin
 end $$;
 revoke all on function public.game9k_retention_backlog() from public, anon, authenticated;
 grant execute on function public.game9k_retention_backlog() to service_role;
--- Expired challenge rows are useless; schedule this service-only cleanup.
+-- Legacy unbounded service-only cleanup; not recommended for scheduling.
 create function public.game9k_purge_expired_unlink_challenges() returns bigint language plpgsql security definer set search_path = '' as $$
 declare removed bigint;
 begin
@@ -651,5 +652,21 @@ begin
 end $$;
 revoke all on function public.game9k_purge_expired_unlink_challenges() from public, anon, authenticated;
 grant execute on function public.game9k_purge_expired_unlink_challenges() to service_role;
+-- Bounded alternative; zero may mean eligible rows are currently locked.
+create function public.game9k_purge_expired_unlink_challenges_batch(p_limit integer) returns integer language plpgsql security definer set search_path = '' as $$
+declare removed integer; cutoff timestamptz := clock_timestamp();
+begin
+ if p_limit is null or p_limit < 1 or p_limit > 1000 then raise exception 'Invalid purge request'; end if;
+ with picked as (
+  select link_id,actor_id from public.game9k_family_unlink_challenges
+  where expires_at <= cutoff order by expires_at,link_id,actor_id limit p_limit for update skip locked
+ )
+ delete from public.game9k_family_unlink_challenges c using picked p
+ where c.link_id=p.link_id and c.actor_id=p.actor_id;
+ get diagnostics removed = row_count;
+ return removed;
+end $$;
+revoke all on function public.game9k_purge_expired_unlink_challenges_batch(integer) from public, anon, authenticated;
+grant execute on function public.game9k_purge_expired_unlink_challenges_batch(integer) to service_role;
 revoke all on function public.game9k_prepare_progress_consent(uuid), public.game9k_fence_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid,uuid), public.game9k_fence_progress_nickname(uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean,uuid,uuid,uuid), public.game9k_accept_family_invite(text,text,text,boolean,uuid,uuid,uuid,uuid), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_read_family_activity(uuid,uuid,uuid,uuid), public.game9k_set_family_activity_sharing(uuid,uuid,uuid,uuid,boolean), public.game9k_fence_family_activity_sharing(uuid,uuid,uuid), public.game9k_cancel_family_invites(uuid,uuid,uuid), public.game9k_fence_family_invites(uuid,uuid), public.game9k_prepare_unlink_family(uuid,uuid,uuid), public.game9k_unlink_family(uuid,uuid,uuid,uuid), public.game9k_fence_unlink_family(uuid,uuid,uuid), public.game9k_recommend_game(uuid,text,text,uuid,uuid,uuid), public.game9k_fence_family_suggestions(uuid,uuid,uuid), public.game9k_dismiss_recommendation(uuid,uuid,uuid,uuid), public.game9k_fence_dismiss_recommendation(uuid,uuid,uuid), public.game9k_restore_suppressed_game(text,uuid,uuid,uuid), public.game9k_fence_suppressed_game(text,uuid,uuid), public.game9k_remove_recommendation(uuid,uuid,uuid,uuid), public.game9k_fence_remove_recommendation(uuid,uuid,uuid) from public, anon;
 grant execute on function public.game9k_prepare_progress_consent(uuid), public.game9k_fence_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid,uuid), public.game9k_fence_progress_nickname(uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean,uuid,uuid,uuid), public.game9k_accept_family_invite(text,text,text,boolean,uuid,uuid,uuid,uuid), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_read_family_activity(uuid,uuid,uuid,uuid), public.game9k_set_family_activity_sharing(uuid,uuid,uuid,uuid,boolean), public.game9k_fence_family_activity_sharing(uuid,uuid,uuid), public.game9k_cancel_family_invites(uuid,uuid,uuid), public.game9k_fence_family_invites(uuid,uuid), public.game9k_prepare_unlink_family(uuid,uuid,uuid), public.game9k_unlink_family(uuid,uuid,uuid,uuid), public.game9k_fence_unlink_family(uuid,uuid,uuid), public.game9k_recommend_game(uuid,text,text,uuid,uuid,uuid), public.game9k_fence_family_suggestions(uuid,uuid,uuid), public.game9k_dismiss_recommendation(uuid,uuid,uuid,uuid), public.game9k_fence_dismiss_recommendation(uuid,uuid,uuid), public.game9k_restore_suppressed_game(text,uuid,uuid,uuid), public.game9k_fence_suppressed_game(text,uuid,uuid), public.game9k_remove_recommendation(uuid,uuid,uuid,uuid), public.game9k_fence_remove_recommendation(uuid,uuid,uuid) to authenticated;
