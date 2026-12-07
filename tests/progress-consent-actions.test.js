@@ -67,3 +67,40 @@ test('real Supabase RPC builder uses mocked transport and captured fields',async
  const view=await prepareProgressConsent(client,user,signal());assert.equal(view.version,version);
  assert.equal(seen[0].url,'https://project.invalid/rest/v1/rpc/game9k_prepare_progress_consent');assert.deepEqual(seen[0].body,{p_expected_user_id:user});
 });
+
+test('aborted non-cooperative mutation stays paused until a successful fence',async()=>{
+ let rejectLate;const calls=[];const client={rpc:(name,args)=>({abortSignal:s=>{calls.push({name,args,s});if(name==='game9k_disable_progress')return new Promise((_,reject)=>{rejectLate=reject});return Promise.resolve({data:[{consent_version:version,progress_epoch:null}]})}})};
+ const context=fakeContext(),ctrl=new AbortController(),view={userId:user,version,epoch};
+ const pending=changeProgressConsent({client,context,view,action:'disable',confirmed:true,signal:ctrl.signal});assert.equal(context.paused,1);ctrl.abort();
+ const result=await pending;assert.equal(result.status,'unknown');assert.equal(context.paused,1);assert.equal(calls.length,1);rejectLate(Error('private'));await new Promise(r=>setImmediate(r));
+ assert.deepEqual(await result.reconcile(signal()),{status:'observed',userId:user,enabled:false});assert.equal(context.paused,0);assert.equal(calls.length,2);
+});
+test('stuck or aborted fence leaves progress paused while a later fence may reconcile',async()=>{
+ let resolve;const wait=new Promise(r=>resolve=r);let count=0;
+ const client={rpc:name=>({abortSignal:()=>{count++;if(name==='game9k_disable_progress')return Promise.resolve({error:{}});return count===2?wait:Promise.resolve({data:[{consent_version:version,progress_epoch:null}]})}})};
+ const context=fakeContext(),r=await changeProgressConsent({client,context,view:{userId:user,epoch,version},action:'disable',confirmed:true,signal:signal()});
+ const ctrl=new AbortController(),first=r.reconcile(ctrl.signal);ctrl.abort();assert.deepEqual(await first,{status:'unknown'});assert.equal(context.paused,1);
+ assert.deepEqual(await r.reconcile(signal()),{status:'observed',userId:user,enabled:false});assert.equal(context.paused,0);resolve({data:[{consent_version:version,progress_epoch:epoch}]});await new Promise(r=>setImmediate(r));assert.equal(context.paused,0);
+});
+test('mutable views cannot change the captured account or reconciliation target',async()=>{
+ let finish;const wait=new Promise(r=>finish=r),calls=[];const client={rpc:(name,args)=>({abortSignal:()=>{calls.push({name,args});return name==='game9k_disable_progress'?wait:Promise.resolve({data:[{consent_version:version,progress_epoch:null}]})}})};
+ const context=fakeContext(),view={userId:user,epoch,version};const pending=changeProgressConsent({client,context,view,action:'disable',confirmed:true,signal:signal()});
+ view.userId=other;view.epoch=null;view.version=other;finish({error:{}});const result=await pending;assert.equal(result.userId,user);
+ assert.deepEqual(calls[0].args,{p_expected_user_id:user,p_progress_epoch:epoch,p_consent_version:version});
+ assert.deepEqual(await result.reconcile(signal()),{status:'observed',userId:user,enabled:false});assert.deepEqual(calls[1].args,{p_expected_user_id:user});
+});
+test('prepare aborts local waiting, handles synchronous abort and removes listeners',async()=>{
+ let release;const client={rpc:()=>({abortSignal:()=>new Promise(r=>release=r)})};const ctrl=new AbortController();let added=0,removed=0;
+ const sig={get aborted(){return ctrl.signal.aborted},addEventListener(...a){added++;return ctrl.signal.addEventListener(...a)},removeEventListener(...a){removed++;return ctrl.signal.removeEventListener(...a)}};
+ const pending=prepareProgressConsent(client,user,sig);ctrl.abort();await assert.rejects(pending,/Consent unavailable/);assert.equal(added,1);assert.equal(removed,1);release({data:[{consent_version:version,progress_epoch:null}]});
+ const sync=new AbortController();let sent=0;const weird={rpc:()=>{sync.abort();return {abortSignal:()=>{sent++;return Promise.resolve({data:[]})}}}};
+ await assert.rejects(prepareProgressConsent(weird,user,sync.signal),/Consent unavailable/);assert.equal(sent,0);
+ await assert.rejects(prepareProgressConsent(client,user,{aborted:false}),/Consent unavailable/);
+});
+
+test('aborted enable stays paused and no stale response can report success',async()=>{
+ let resolve,seen;const client={rpc:(name,args)=>({abortSignal:s=>{seen={name,args,s};return new Promise(r=>resolve=r)}})};
+ const context=fakeContext(),ctrl=new AbortController();const pending=changeProgressConsent({client,context,view:{userId:user,version,epoch:null},action:'enable',nickname:'Sample',confirmed:true,signal:ctrl.signal});ctrl.abort();
+ const result=await pending;assert.equal(result.status,'unknown');assert.equal(context.paused,1);assert.equal(seen.name,'game9k_enable_progress');assert.equal(seen.s.aborted,true);
+ resolve({data:null});await new Promise(r=>setImmediate(r));assert.equal(context.paused,1);
+});

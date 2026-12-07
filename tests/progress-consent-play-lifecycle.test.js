@@ -66,3 +66,40 @@ test('isolated consent, play, ambiguous opt-out and re-enable lifecycle through 
   assert.equal(calls.filter(x=>x==='game9k_disable_progress').length,1);assert.equal(calls.filter(x=>x==='game9k_fence_progress_consent').length,2);
  }finally{deliver.resolve();store?.dispose();await db.close()}
 });
+
+test('aborted opt-out and late fence do not unpause tracking or revive stale consent', {timeout:20000},async()=>{
+ const db=new PGlite();let store,editCommitted=deferred(),editReply=deferred(),fenceDispatched=deferred(),fenceReply=deferred(),fenceFinished=deferred(),fenceFirst=true,disables=0;
+ try{
+  await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));await db.query('insert into auth.users values($1)',[user]);await db.exec('set role authenticated');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[user]);
+  await db.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))");
+  const supabase=createClient('https://project.invalid','mock-public-key',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},accessToken:async()=>`mock-${user}`,global:{fetch:async(raw,opts)=>{
+   const u=new URL(raw);assert.equal(u.origin,'https://project.invalid');assert.equal(new Headers(opts.headers).get('authorization'),`Bearer mock-${user}`);
+   if(u.pathname==='/rest/v1/game9k_progress_profiles')return Response.json((await db.query('select user_id,progress_epoch from public.game9k_progress_profiles where user_id=$1',[user])).rows);
+   const name=u.pathname.split('/').at(-1),body=JSON.parse(opts.body);assert.equal(u.pathname,`/rest/v1/rpc/${name}`);
+   try{
+    if(name==='game9k_prepare_progress_consent')return Response.json((await db.query('select * from public.game9k_prepare_progress_consent($1)',[body.p_expected_user_id])).rows);
+    if(name==='game9k_disable_progress'){disables++;const v=(await db.query('select public.game9k_disable_progress($1,$2,$3) v',[body.p_expected_user_id,body.p_progress_epoch,body.p_consent_version])).rows[0].v;editCommitted.resolve();await editReply.promise;return Response.json(v)}
+    if(name==='game9k_fence_progress_consent'){
+     const held=fenceFirst;fenceFirst=false;if(held){fenceDispatched.resolve();await fenceReply.promise}
+     const rows=(await db.query('select * from public.game9k_fence_progress_consent($1)',[body.p_expected_user_id])).rows;if(held)fenceFinished.resolve();return Response.json(rows);
+    }
+    if(name==='game9k_enable_progress'){await db.query('select public.game9k_enable_progress($1,$2,$3,$4)',[body.p_confirm_13_plus,body.p_nickname,body.p_expected_user_id,body.p_consent_version]);return new Response(null,{status:204})}
+    throw Error('Unexpected RPC');
+   }catch{return Response.json({message:'SQL rejected'},{status:400})}
+  }}});
+  const client={rpc:supabase.rpc.bind(supabase),from:supabase.from.bind(supabase),auth:{getUser:async()=>({data:{user:{id:user}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}};
+  store=createProgressContext(client);assert.equal(store.start(),true);store.invalidate();assert.equal(await store.refresh(),true);
+  const view=await prepareProgressConsent(client,user,sig()),ctrl=new AbortController();const pending=changeProgressConsent({client,context:store,view,action:'disable',confirmed:true,signal:ctrl.signal});
+  await editCommitted.promise;ctrl.abort();const unknown=await pending;assert.equal(unknown.status,'unknown');assert.equal(store.getContext(),null);assert.equal(await store.refresh(),false);
+  const game=startGameAndTrack({launch:()=>true,gameUrl:'https://example.invalid/sample',cryptoApi:webcrypto,getContext:store.getContext,subscribe:store.subscribe,send:()=>{throw Error('should not send')}});assert.equal(await game.tracking,'skipped');assert.equal(disables,1);
+  const firstCtrl=new AbortController(),first=unknown.reconcile(firstCtrl.signal);await fenceDispatched.promise;firstCtrl.abort();assert.deepEqual(await first,{status:'unknown'});assert.equal(await store.refresh(),false);
+  assert.deepEqual(await unknown.reconcile(sig()),{status:'observed',userId:user,enabled:false});store.invalidate();assert.equal(await store.refresh(),false);
+  // Prepare an enable, then allow the earlier aborted fence to rotate its version.
+  const stale=await prepareProgressConsent(client,user,sig());fenceReply.resolve();await fenceFinished.promise;editReply.resolve();
+  const rejected=await changeProgressConsent({client,context:store,view:stale,action:'enable',confirmed:true,nickname:'Fresh',signal:sig()});assert.equal(rejected.status,'unknown');assert.equal(await store.refresh(),false);
+  assert.deepEqual(await rejected.reconcile(sig()),{status:'observed',userId:user,enabled:false});store.invalidate();
+  const fresh=await prepareProgressConsent(client,user,sig());assert.equal((await changeProgressConsent({client,context:store,view:fresh,action:'enable',confirmed:true,nickname:'Fresh',signal:sig()})).status,'applied');store.invalidate();assert.equal(await store.refresh(),true);
+  assert.equal((await db.query('select nickname from public.game9k_progress_profiles')).rows[0].nickname,'Fresh');assert.equal(disables,1);
+ }finally{editReply.resolve();fenceReply.resolve();store?.dispose();await db.close()}
+});
