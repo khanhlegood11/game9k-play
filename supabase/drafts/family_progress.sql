@@ -625,6 +625,20 @@ begin
 end $$;
 revoke all on function public.game9k_purge_old_play_starts_batch(date,integer) from public, anon, authenticated;
 grant execute on function public.game9k_purge_old_play_starts_batch(date,integer) to service_role;
+-- An aggregate point-in-time backlog indicator for a trusted operator only.
+-- LIMIT bounds visible counts, not execution time. No rows are locked; an
+-- in-flight deletion, later commit or insertion can make results stale.
+create function public.game9k_retention_backlog() returns jsonb language plpgsql security definer set search_path = '' as $$
+declare observed timestamptz := clock_timestamp(); history_count integer; invite_count integer;
+begin
+ select (select count(*) from (select 1 from public.game9k_play_starts where play_date < (observed at time zone 'UTC')::date - 90 limit 1001) h),
+        (select count(*) from (select 1 from public.game9k_family_invites where expires_at <= observed limit 1001) i)
+ into history_count,invite_count;
+ return jsonb_build_object('history_at_least',least(history_count,1000),'history_capped',history_count>1000,
+   'invitations_at_least',least(invite_count,1000),'invitations_capped',invite_count>1000);
+end $$;
+revoke all on function public.game9k_retention_backlog() from public, anon, authenticated;
+grant execute on function public.game9k_retention_backlog() to service_role;
 -- Expired challenge rows are useless; schedule this service-only cleanup.
 create function public.game9k_purge_expired_unlink_challenges() returns bigint language plpgsql security definer set search_path = '' as $$
 declare removed bigint;

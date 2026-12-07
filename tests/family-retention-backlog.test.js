@@ -1,0 +1,26 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {PGlite}=require('@electric-sql/pglite');
+const user='11111111-1111-4111-8111-111111111111';
+test('only service can observe capped anonymous backlog counts; reading makes no changes',async()=>{
+ const db=new PGlite();try{
+  await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));await db.query('insert into auth.users values($1)',[user]);await db.query("insert into public.game9k_progress_profiles(user_id,nickname,participation_points) values($1,'Sample',19)",[user]);
+  await db.query("insert into public.game9k_play_starts(user_id,game_id,play_date) select $1,'g'||i,(clock_timestamp() at time zone 'UTC')::date-91 from generate_series(1,1002) i",[user]);
+  await db.query("insert into public.game9k_play_starts(user_id,game_id,play_date) values($1,'cutoff',(clock_timestamp() at time zone 'UTC')::date-90)",[user]);
+  await db.query("insert into public.game9k_family_invites(creator_id,creator_role,code_hash,expires_at) select $1,'player','hash'||i,clock_timestamp()-interval '1 day' from generate_series(1,1001) i",[user]);
+  await db.query("insert into public.game9k_family_invites(creator_id,creator_role,code_hash,expires_at) values($1,'player','future',clock_timestamp()+interval '1 hour')",[user]);
+  for(const role of ['anon','authenticated']){await db.exec(`set role ${role}`);await assert.rejects(db.query('select public.game9k_retention_backlog()'),/permission denied/);await db.exec('reset role')}
+  await db.exec('set role service_role');const read=async()=>(await db.query('select public.game9k_retention_backlog() v')).rows[0].v;
+  assert.deepEqual(await read(),{history_at_least:1000,history_capped:true,invitations_at_least:1000,invitations_capped:true});
+  assert.equal((await db.query("select public.game9k_purge_old_play_starts_batch((clock_timestamp() at time zone 'UTC')::date-90,1000) v")).rows[0].v,1000);
+  assert.equal((await db.query('select public.game9k_purge_expired_family_invites_batch(1000) v')).rows[0].v,1000);
+  assert.deepEqual(await read(),{history_at_least:2,history_capped:false,invitations_at_least:1,invitations_capped:false});
+  const {createClient}=require('@supabase/supabase-js');const {readFamilyRetentionBacklog}=require('../lib/family-retention-backlog');
+  const client=createClient('https://project.invalid','mock-key',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:async(url,opts)=>{assert.equal(String(url),'https://project.invalid/rest/v1/rpc/game9k_retention_backlog');assert.deepEqual(JSON.parse(opts.body),{});return Response.json(await read())}}});
+  assert.deepEqual(await readFamilyRetentionBacklog({client,signal:new AbortController().signal}),{status:'observed',historyAtLeast:2,historyCapped:false,invitationsAtLeast:1,invitationsCapped:false});
+  await db.exec('reset role');assert.equal((await db.query('select participation_points from public.game9k_progress_profiles')).rows[0].participation_points,19);assert.equal((await db.query('select count(*)::int n from public.game9k_play_starts')).rows[0].n,3);assert.equal((await db.query('select count(*)::int n from public.game9k_family_invites')).rows[0].n,2);
+ }finally{await db.close()}
+});
