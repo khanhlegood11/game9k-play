@@ -71,20 +71,43 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await a.query('commit'); await assert.rejects(pending,/Invalid invitation/);
   assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links')).rows[0].n,0);
 
+  // Competing edits based on one revision: the first commit wins; the other
+  // must not silently overwrite it or rotate preview versions.
+  await as(c,parent);let nickSnapshot=(await a.query('select progress_epoch,nickname_revision from public.game9k_progress_profiles')).rows[0];
+  await a.query('begin');await a.query("select public.game9k_set_progress_nickname('First',auth.uid(),$1,$2)",[nickSnapshot.progress_epoch,nickSnapshot.nickname_revision]);
+  let nicknamePending=c.query("select public.game9k_set_progress_nickname('Second',auth.uid(),$1,$2)",[nickSnapshot.progress_epoch,nickSnapshot.nickname_revision]);nicknamePending.catch(()=>{});await blocked(c);
+  await a.query('commit');await assert.rejects(nicknamePending,/Progress not enabled or changed/);
+  assert.equal((await a.query('select nickname from public.game9k_progress_profiles')).rows[0].nickname,'First');
+  nickSnapshot=(await a.query('select progress_epoch,nickname_revision from public.game9k_progress_profiles')).rows[0];
+  await c.query('begin');await c.query("select public.game9k_set_progress_nickname('Second',auth.uid(),$1,$2)",[nickSnapshot.progress_epoch,nickSnapshot.nickname_revision]);
+  nicknamePending=a.query("select public.game9k_set_progress_nickname('First',auth.uid(),$1,$2)",[nickSnapshot.progress_epoch,nickSnapshot.nickname_revision]);nicknamePending.catch(()=>{});await blocked(a);
+  await c.query('commit');await assert.rejects(nicknamePending,/Progress not enabled or changed/);
+  assert.equal((await a.query('select nickname from public.game9k_progress_profiles')).rows[0].nickname,'Second');
+  // A fence waits for a committed edit and observes it; in the reverse
+  // ordering it invalidates an edit based on the older revision.
+  nickSnapshot=(await a.query('select progress_epoch,nickname_revision from public.game9k_progress_profiles')).rows[0];
+  await a.query('begin');await a.query("select public.game9k_set_progress_nickname('Fence observed',auth.uid(),$1,$2)",[nickSnapshot.progress_epoch,nickSnapshot.nickname_revision]);
+  let fencePending=c.query('select * from public.game9k_fence_progress_nickname(auth.uid(),$1)',[nickSnapshot.progress_epoch]);await blocked(c);
+  await a.query('commit');const observedNick=(await fencePending).rows[0];assert.equal(observedNick.nickname,'Fence observed');assert.notEqual(observedNick.nickname_revision,nickSnapshot.nickname_revision);
+  await a.query('begin');const fenced=(await a.query('select * from public.game9k_fence_progress_nickname(auth.uid(),$1)',[nickSnapshot.progress_epoch])).rows[0];
+  nicknamePending=c.query("select public.game9k_set_progress_nickname('Too late',auth.uid(),$1,$2)",[nickSnapshot.progress_epoch,observedNick.nickname_revision]);nicknamePending.catch(()=>{});await blocked(c);
+  await a.query('commit');await assert.rejects(nicknamePending,/Progress not enabled or changed/);assert.notEqual(fenced.nickname_revision,observedNick.nickname_revision);
+  await a.query("select public.game9k_set_progress_nickname('Sample',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select nickname_revision from public.game9k_progress_profiles))");
+
   // A nickname change committed while acceptance waits invalidates the preview.
   code=await invite(a,'parent');
-  await a.query('begin'); await a.query("select public.game9k_set_progress_nickname('Changed',auth.uid(),(select progress_epoch from public.game9k_progress_profiles))");
+  await a.query('begin'); await a.query("select public.game9k_set_progress_nickname('Changed',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select nickname_revision from public.game9k_progress_profiles))");
   pending=accept(b,code,'parent'); pending.catch(()=>{}); await blocked(b);
   await a.query('commit'); await assert.rejects(pending,/Invalid invitation/);
-  await a.query("select public.game9k_set_progress_nickname('Sample',auth.uid(),(select progress_epoch from public.game9k_progress_profiles))");
+  await a.query("select public.game9k_set_progress_nickname('Sample',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select nickname_revision from public.game9k_progress_profiles))");
   await a.query('select public.game9k_cancel_family_invites(auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles))');
 
   // The creator changes their nickname and changes it back while acceptance waits.
   code=await invite(a,'parent');
   const oldPreview=(await b.query('select * from public.game9k_preview_family_invite($1)',[code])).rows[0];
   await a.query('begin');
-  await a.query("select public.game9k_set_progress_nickname('Changed',auth.uid(),(select progress_epoch from public.game9k_progress_profiles))");
-  await a.query("select public.game9k_set_progress_nickname('Sample',auth.uid(),(select progress_epoch from public.game9k_progress_profiles))");
+  await a.query("select public.game9k_set_progress_nickname('Changed',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select nickname_revision from public.game9k_progress_profiles))");
+  await a.query("select public.game9k_set_progress_nickname('Sample',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select nickname_revision from public.game9k_progress_profiles))");
   pending=b.query("select public.game9k_accept_family_invite($1,'parent','Sample',true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),$2)",[code,oldPreview.creator_nickname_version]);pending.catch(()=>{});await blocked(b);
   await a.query('commit');await assert.rejects(pending,/Invalid invitation/);
   assert.notEqual((await b.query('select * from public.game9k_preview_family_invite($1)',[code])).rows[0].creator_nickname_version,oldPreview.creator_nickname_version);
