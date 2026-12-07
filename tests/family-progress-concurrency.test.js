@@ -331,8 +331,13 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   assert.equal((await a.query('select count(*)::int n from public.game9k_play_starts')).rows[0].n,1);
   let shareVersion=(await b.query('select activity_sharing_version from public.game9k_family_links where id=$1',[newLink])).rows[0].activity_sharing_version;
   await b.query('begin');await b.query('select public.game9k_set_family_activity_sharing($1,auth.uid(),$2,$3,false)',[newLink,playerEpoch,shareVersion]);
+  // A SELECT started before the pause commits can still observe the old MVCC
+  // snapshot. This illustrates why already-delivered data cannot be recalled.
+  const oldRead=(await a.query('select public.game9k_read_family_activity($1,auth.uid(),$2,$3) data',[newLink,parentEpoch,shareVersion])).rows[0].data;
+  assert.equal(oldRead.starts.length,1);
   pending=c.query('select public.game9k_set_family_activity_sharing($1,auth.uid(),$2,$3,true)',[newLink,playerEpoch,shareVersion]);pending.catch(()=>{});await blocked(c);
   await b.query('commit');await assert.rejects(pending,/Sharing changed/);
+  await assert.rejects(a.query('select public.game9k_read_family_activity($1,auth.uid(),$2,$3)',[newLink,parentEpoch,shareVersion]),/Activity unavailable/);
   assert.equal((await a.query('select count(*)::int n from public.game9k_play_starts')).rows[0].n,0);
   await assert.rejects(a.query('select public.game9k_family_score($1)',[newLink]),/Link unavailable/);
 

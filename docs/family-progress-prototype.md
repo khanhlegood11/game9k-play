@@ -610,3 +610,36 @@ PGlite, real PostgreSQL and mock Supabase transport, not live Supabase or the
 production UI. Legal/age and privacy review, rate limiting, disclosure,
 accessibility, session/cache invalidation and real-network E2E are release gates.
 No code from the referenced repositories was imported.
+
+### Experimental bounded parent activity reader
+
+`game9k_read_family_activity` is a draft, parent-only, account/epoch-bound read
+of one link and its captured sharing version. Within one SQL statement it checks
+that sharing remains enabled, then returns the cumulative participation score as
+a decimal string and at most eight recent game keys with UTC dates, ordered by
+date and key. It omits precise timestamps, names, account IDs, URLs and any
+claim of completion. A changed link version, unlinked relationship, wrong role,
+account or opt-in epoch fails closed. The version check prevents a delayed read
+from silently using an old link state after pause and resume; it cannot retract a
+query snapshot taken before a pause commits or data previously delivered.
+
+This is a bounded adapter, **not** a global eight-record access restriction: the
+existing draft RLS also permits an authorized parent to select up to the retained
+90-day start history directly. It is not pagination, a production data contract,
+or proof that a game was played to completion. The total is returned as a string
+because PostgreSQL `bigint` may exceed JavaScript's exact integer range. Display
+code must treat game keys as identifiers and avoid fabricating a title when a key
+is absent from an independently verified catalog.
+
+The unwired `lib/family-activity-reader.js` validates the limited response,
+requires both a verified account context and synchronous local session/link
+invalidation subscriptions, aborts pending requests on notifications and rejects
+late responses if the context revision changed. It never caches, retries, uses a
+service key or exposes provider error details. Its caller must recheck context,
+selection and sharing state before rendering and clear displayed data immediately
+on later invalidation. Those subscriptions do not themselves deliver other-device
+changes: remote updates, disconnected clients, UI caches and in-flight snapshots
+need an independently reviewed refresh/invalidation design. Isolated PGlite,
+real PostgreSQL and mock Supabase tests cover bounded reads, other-user/epoch
+rejection, pause/resume, 64-bit scores and a pre-commit MVCC read. The RPC and
+adapter are not deployed or wired to the sample UI or production accounts.
