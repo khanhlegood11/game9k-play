@@ -6,7 +6,10 @@ const languages = require('../data/translations.json');
 
 test('family demo copy covers every language without empty strings', () => {
  assert.deepEqual(Object.keys(translations).sort(),Object.keys(languages).sort());
- for(const [language,text] of Object.entries(translations)) assert.ok(text.length === 79 && text.every(value => typeof value === 'string' && value.trim()),language);
+ for(const [language,text] of Object.entries(translations)) {
+  assert.ok(text.length === 84 && text.every(value => typeof value === 'string' && value.trim()),language);
+  assert.equal(text[44],text[49],`${language}: consistent mutual sharing scope`);
+ }
 });
 test('family demo is development-only, opt-in, and never uses account or network data', () => {
  const route=fs.readFileSync('app/family-demo/page.js','utf8');
@@ -24,6 +27,9 @@ test('family demo is development-only, opt-in, and never uses account or network
  assert.match(demo,/activitySharing \? <><div className="family-demo-activity"/);
  assert.match(demo,/role === 'player' &&/);
  assert.match(demo,/expectedRevision:sharingPrompt.revision/);
+ assert.match(demo,/expectedRevision:unlinkPrompt.revision/);
+ assert.match(demo,/unlinkPromptHeading.current\?\.focus\(\)/);
+ assert.match(demo,/unlinkPrompt.role !== role/);
  assert.match(demo,/sharingPromptHeading.current\?\.focus\(\)/);
  assert.match(demo,/setSharingPrompt\(null\)/);
  assert.match(demo,/getSampleMilestoneProgress\(count\)/);
@@ -56,7 +62,7 @@ test('sample invites require both confirmations, support both orders and revocat
  const {initialFamilyDemoState, familyDemoReducer:r} = require('../lib/family-demo-state');
  for (const sender of ['parent','player']) {
   const receiver=sender === 'parent' ? 'player' : 'parent';
-  let s=r(initialFamilyDemoState,{type:'unlink',role:sender});
+  let s=r(initialFamilyDemoState,{type:'unlink',role:sender,confirmed:true,expectedRevision:0});
   assert.equal(s.linked,false); assert.deepEqual(s.suggestions,[]);
   assert.equal(r(s,{type:'invite',role:sender,confirmed:false}),s);
   s=r(s,{type:'invite',role:sender,confirmed:true});
@@ -94,10 +100,27 @@ test('sample activity sharing is player-controlled, revision-checked and resets 
  assert.equal(r(paused,{type:'set-sharing',role:'player',confirmed:true,enabled:true,expectedRevision:0}),paused);
  let resumed=r(paused,{type:'set-sharing',role:'player',confirmed:true,enabled:true,expectedRevision:1});
  assert.equal(resumed.activitySharing,true);assert.equal(resumed.sharingMessage,61);
- let unlinked=r(paused,{type:'unlink',role:'parent'});assert.equal(unlinked.activitySharing,false);
+ let unlinked=r(paused,{type:'unlink',role:'parent',confirmed:true,expectedRevision:paused.linkRevision});assert.equal(unlinked.activitySharing,false);
  assert.equal(r(unlinked,{type:'set-sharing',role:'player',confirmed:true,enabled:true,expectedRevision:unlinked.sharingRevision}),unlinked);
  unlinked=r(unlinked,{type:'invite',role:'parent',confirmed:true});
  const relink=r(unlinked,{type:'accept-invite',role:'player',confirmed:true});
  assert.equal(relink.activitySharing,true);assert.ok(relink.sharingRevision>paused.sharingRevision);
  assert.equal(r(relink,{type:'set-sharing',role:'player',confirmed:true,enabled:false,expectedRevision:0}),relink);
+});
+
+
+test('sample unlink requires explicit confirmation and rejects a stale relationship',()=>{
+ const {initialFamilyDemoState, familyDemoReducer:r}=require('../lib/family-demo-state');
+ const start=initialFamilyDemoState;
+ for(const action of [
+  {type:'unlink',role:'parent'},
+  {type:'unlink',role:'player',confirmed:false,expectedRevision:0},
+  {type:'unlink',role:'parent',confirmed:true,expectedRevision:1},
+  {type:'unlink',role:'other',confirmed:true,expectedRevision:0},
+ ]) assert.equal(r(start,action),start);
+ const unlinked=r(start,{type:'unlink',role:'player',confirmed:true,expectedRevision:0});
+ assert.equal(unlinked.linked,false);assert.equal(unlinked.linkRevision,1);assert.deepEqual(unlinked.suggestions,[]);
+ const invited=r(unlinked,{type:'invite',role:'parent',confirmed:true});
+ const relinked=r(invited,{type:'accept-invite',role:'player',confirmed:true});
+ assert.equal(relinked.linkRevision,2);assert.equal(r(relinked,{type:'unlink',role:'player',confirmed:true,expectedRevision:0}),relinked);
 });

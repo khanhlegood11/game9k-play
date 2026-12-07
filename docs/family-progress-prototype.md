@@ -88,8 +88,16 @@ not exercise the database's 20-per-link limit or multiple-parent behavior.
 The link panel now simulates unlinking, both initiation orders, sender and
 recipient checkboxes, acceptance, refusal, cancellation and expiry. Sample names
 are fictional and no actual invitation code, account, timer or sharing exists.
-Unlink clears sample suggestions but preserves the sample dismissed list until
-reload. The player can simulate pausing/resuming activity sharing for the one
+Unlink now requires a separate in-memory confirmation in either role. The text
+explains that the draft also revokes all pending invitations created by either
+participant, even invitations intended for others; it removes link suggestions
+but does not erase points, play history or the player's dismissed games. The
+last two are still available in the mock state until reload, and information
+already seen cannot be recalled. Cancel or switching roles dismisses the prompt;
+a sample link revision invalidates old prompts on relink. The mock does not
+issue or exercise actual SQL unlink challenges or cancellation. The two pairing
+checkboxes describe the same player-to-linked-parent sharing scope, regardless
+of which view starts the invitation. The player can simulate pausing/resuming activity sharing for the one
 sample link after an explicit confirmation. The parent view hides the sample
 activity while paused; suggestions and player points are unaffected. The
 confirmation explains that resuming a real implementation would reveal retained

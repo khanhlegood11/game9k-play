@@ -18,18 +18,22 @@ export default function FamilyDemo() {
   const [style, setStyle] = useState('direct');
   const [sharingConfirmed, setSharingConfirmed] = useState(false);
   const [sharingPrompt, setSharingPrompt] = useState(null);
-  const [{ linked, activitySharing, sharingRevision, sharingMessage, invitation, connectionMessage, suggestions, dismissed, parentMessage, playerMessage }, dispatch] = useReducer(familyDemoReducer, initialFamilyDemoState);
+  const [unlinkPrompt, setUnlinkPrompt] = useState(null);
+  const [{ linked, linkRevision, activitySharing, sharingRevision, sharingMessage, invitation, connectionMessage, suggestions, dismissed, parentMessage, playerMessage }, dispatch] = useReducer(familyDemoReducer, initialFamilyDemoState);
   const suggestionsHeading = useRef(null);
   const dismissedHeading = useRef(null);
   const connectionHeading = useRef(null);
   const sharingHeading = useRef(null);
   const sharingPromptHeading = useRef(null);
+  const unlinkPromptHeading = useRef(null);
   useEffect(() => { if (sharingPrompt) sharingPromptHeading.current?.focus(); }, [sharingPrompt]);
-  const changeRole = next => { setRole(next); setSharingConfirmed(false); setSharingPrompt(null); dispatch({type: next === 'player' ? 'clear-player-message' : 'clear-parent-message'}); };
+  useEffect(() => { if (unlinkPrompt) unlinkPromptHeading.current?.focus(); }, [unlinkPrompt]);
+  const changeRole = next => { setRole(next); setSharingConfirmed(false); setSharingPrompt(null); setUnlinkPrompt(null); dispatch({type: next === 'player' ? 'clear-player-message' : 'clear-parent-message'}); };
   const connectionAction = type => {
     dispatch({type, role, confirmed: sharingConfirmed});
     setSharingConfirmed(false);
     setSharingPrompt(null);
+    setUnlinkPrompt(null);
     connectionHeading.current?.focus();
   };
   const dismiss = gameName => {
@@ -48,6 +52,13 @@ export default function FamilyDemo() {
     sharingHeading.current?.focus();
   };
   const cancelSharing = () => { setSharingPrompt(null); sharingHeading.current?.focus(); };
+  const confirmUnlink = () => {
+    if (!unlinkPrompt || unlinkPrompt.role !== role) return;
+    dispatch({type:'unlink', role, confirmed:true, expectedRevision:unlinkPrompt.revision});
+    setUnlinkPrompt(null);
+    connectionHeading.current?.focus();
+  };
+  const cancelUnlink = () => { setUnlinkPrompt(null); connectionHeading.current?.focus(); };
   const count = played ? 4 : 3;
   const milestone = getSampleMilestoneProgress(count);
   const formatPoints = value => new Intl.NumberFormat(lang).format(value);
@@ -71,8 +82,8 @@ export default function FamilyDemo() {
           <section className="family-demo-card"><p className="family-demo-eyebrow">{t[11]}</p><h2>{t[18]}</h2><div className="family-demo-form"><label>{t[31]}<select value={game} onChange={e => {setGame(e.target.value); dispatch({type: 'clear-parent-message'});}}>{samples.map(g=><option key={g} value={g}>{g}</option>)}</select></label><fieldset><legend>{t[19]}</legend><label><input type="radio" name="style" value="direct" checked={style === 'direct'} onChange={e=>{setStyle(e.target.value);dispatch({type: 'clear-parent-message'});}} /> {t[20]}</label><label><input type="radio" name="style" value="gentle" checked={style === 'gentle'} onChange={e=>{setStyle(e.target.value);dispatch({type: 'clear-parent-message'});}} /> {t[21]}</label></fieldset><p>{t[22]}</p><button type="button" className="family-demo-action" onClick={suggest}>{t[23]}</button><p className="family-demo-feedback" role="status" aria-live="polite">{parentMessage !== null ? t[parentMessage] : ''}</p></div></section></> : <section className="family-demo-card"><p>{t[59]}</p><p>{t[55]}</p></section>}
         </>}
       </div>
-      <aside className="family-demo-side">{linked && <section className="family-demo-card family-demo-sharing"><h2 ref={sharingHeading} tabIndex={-1}>{t[60]}</h2><p><strong>{activitySharing ? t[61] : t[62]}</strong></p><p>{t[69]}</p>{role === 'player' && <><p>{t[71]}</p>{sharingPrompt ? <div className="family-demo-sharing-confirm"><p ref={sharingPromptHeading} tabIndex={-1}>{sharingPrompt.enabled ? t[66] : t[65]}</p><div className="family-demo-invite-buttons"><button type="button" className="family-demo-action" onClick={confirmSharing}>{t[67]}</button><button type="button" className="family-demo-secondary" onClick={cancelSharing}>{t[68]}</button></div></div> : <button type="button" className="family-demo-secondary" onClick={() => setSharingPrompt({enabled:!activitySharing,revision:sharingRevision})}>{activitySharing ? t[63] : t[64]}</button>}<p className="family-demo-feedback" role="status" aria-live="polite">{sharingMessage !== null ? t[sharingMessage] : ''}</p></>}</section>}<section className="family-demo-card family-demo-connection"><p className="family-demo-eyebrow">{t[13]}</p><h2 ref={connectionHeading} tabIndex={-1}>{linked ? t[30] : t[41]}</h2><p>{t[14]}</p>
-        {linked ? <button type="button" className="family-demo-secondary" onClick={() => connectionAction('unlink')}>{t[42]}</button> : !invitation ? <div className="family-demo-invite"><label><input type="checkbox" checked={sharingConfirmed} onChange={e=>setSharingConfirmed(e.target.checked)} /> <span>{t[44]}</span></label><button type="button" className="family-demo-action" disabled={!sharingConfirmed} onClick={() => connectionAction('invite')}>{t[43]}</button></div> : <div className="family-demo-invite"><p><strong>{t[46]}: </strong><span dir="auto">{invitation.creator === 'player' ? 'Alex' : 'Sam'}</span> · {invitation.creator === 'player' ? t[4] : t[5]}</p><p>{t[47]}</p><p>{t[48]}</p>{invitation.creator === role ? <><p>{t[45]}</p><div className="family-demo-invite-buttons"><button type="button" className="family-demo-secondary" onClick={() => connectionAction('cancel-invite')}>{t[52]}</button><button type="button" className="family-demo-secondary" onClick={() => connectionAction('expire-invite')}>{t[53]}</button></div></> : <><label><input type="checkbox" checked={sharingConfirmed} onChange={e=>setSharingConfirmed(e.target.checked)} /> <span>{t[49]}</span></label><div className="family-demo-invite-buttons"><button type="button" className="family-demo-action" disabled={!sharingConfirmed} onClick={() => connectionAction('accept-invite')}>{t[50]}</button><button type="button" className="family-demo-secondary" onClick={() => connectionAction('decline-invite')}>{t[51]}</button></div></>}</div>}
+      <aside className="family-demo-side">{linked && <section className="family-demo-card family-demo-sharing"><h2 ref={sharingHeading} tabIndex={-1}>{t[60]}</h2><p><strong>{activitySharing ? t[61] : t[62]}</strong></p><p>{t[69]}</p>{role === 'player' && <><p>{t[71]}</p>{sharingPrompt ? <div className="family-demo-sharing-confirm"><p ref={sharingPromptHeading} tabIndex={-1}>{sharingPrompt.enabled ? t[66] : t[65]}</p><div className="family-demo-invite-buttons"><button type="button" className="family-demo-action" onClick={confirmSharing}>{t[67]}</button><button type="button" className="family-demo-secondary" onClick={cancelSharing}>{t[68]}</button></div></div> : <button type="button" className="family-demo-secondary" onClick={() => {setUnlinkPrompt(null); setSharingPrompt({enabled:!activitySharing,revision:sharingRevision});}}>{activitySharing ? t[63] : t[64]}</button>}<p className="family-demo-feedback" role="status" aria-live="polite">{sharingMessage !== null ? t[sharingMessage] : ''}</p></>}</section>}<section className="family-demo-card family-demo-connection"><p className="family-demo-eyebrow">{t[13]}</p><h2 ref={connectionHeading} tabIndex={-1}>{linked ? t[30] : t[41]}</h2><p>{t[14]}</p>
+        {linked ? unlinkPrompt ? <div className="family-demo-unlink-confirm"><h3 ref={unlinkPromptHeading} tabIndex={-1}>{t[79]}</h3><p>{t[80]}</p><p>{t[81]}</p><div className="family-demo-invite-buttons"><button type="button" className="family-demo-action" onClick={confirmUnlink}>{t[82]}</button><button type="button" className="family-demo-secondary" onClick={cancelUnlink}>{t[83]}</button></div></div> : <button type="button" className="family-demo-secondary" onClick={() => {setSharingPrompt(null); setUnlinkPrompt({role,revision:linkRevision});}}>{t[42]}</button> : !invitation ? <div className="family-demo-invite"><label><input type="checkbox" checked={sharingConfirmed} onChange={e=>setSharingConfirmed(e.target.checked)} /> <span>{t[44]}</span></label><button type="button" className="family-demo-action" disabled={!sharingConfirmed} onClick={() => connectionAction('invite')}>{t[43]}</button></div> : <div className="family-demo-invite"><p><strong>{t[46]}: </strong><span dir="auto">{invitation.creator === 'player' ? 'Alex' : 'Sam'}</span> · {invitation.creator === 'player' ? t[4] : t[5]}</p><p>{t[47]}</p><p>{t[48]}</p>{invitation.creator === role ? <><p>{t[45]}</p><div className="family-demo-invite-buttons"><button type="button" className="family-demo-secondary" onClick={() => connectionAction('cancel-invite')}>{t[52]}</button><button type="button" className="family-demo-secondary" onClick={() => connectionAction('expire-invite')}>{t[53]}</button></div></> : <><label><input type="checkbox" checked={sharingConfirmed} onChange={e=>setSharingConfirmed(e.target.checked)} /> <span>{t[49]}</span></label><div className="family-demo-invite-buttons"><button type="button" className="family-demo-action" disabled={!sharingConfirmed} onClick={() => connectionAction('accept-invite')}>{t[50]}</button><button type="button" className="family-demo-secondary" onClick={() => connectionAction('decline-invite')}>{t[51]}</button></div></>}</div>}
         <p className="family-demo-feedback" role="status" aria-live="polite">{connectionMessage !== null ? t[connectionMessage] : ''}</p><div className="family-demo-divider" /><strong>{t[24]}</strong><p>{t[25]}</p></section></aside>
     </div>
   </main>;
