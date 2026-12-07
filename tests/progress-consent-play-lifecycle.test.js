@@ -55,7 +55,7 @@ test('isolated consent, play, ambiguous opt-out and re-enable lifecycle through 
   await committed.promise;loseDisable=true;failFence=true;
   const off=await changeProgressConsent({client,context:store,view:offView,action:'disable',confirmed:true,signal:sig()});assert.equal(off.status,'unknown');assert.equal(store.getContext(),null);assert.equal(playSignal.aborted,true);
   assert.equal(await start().tracking,'skipped');assert.deepEqual(await off.reconcile(sig()),{status:'unknown'});assert.equal(await store.refresh(),false);
-  deliver.resolve();assert.equal(await pending.tracking,'cancelled');assert.deepEqual(await off.reconcile(sig()),{status:'observed',userId:user,enabled:false});
+  assert.equal(await pending.tracking,'cancelled');deliver.resolve();assert.deepEqual(await off.reconcile(sig()),{status:'observed',userId:user,enabled:false});
   store.invalidate();assert.equal(await store.refresh(),false);assert.equal(store.getContext(),null);
   await db.exec('reset role');assert.equal((await db.query('select count(*)::int n from public.game9k_play_starts where user_id=$1',[user])).rows[0].n,0);assert.equal((await db.query('select count(*)::int n from public.game9k_progress_profiles where user_id=$1',[user])).rows[0].n,0);await db.exec('set role authenticated');
   const next=await prepareProgressConsent(client,user,sig());assert.equal(next.epoch,null);

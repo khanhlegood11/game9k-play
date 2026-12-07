@@ -48,3 +48,19 @@ test('recording, hashing and subscription failures are private and never stop pl
  const h=harness();h.opts.send=async()=>false;assert.equal(await startGameAndTrack(h.opts).tracking,'not-awarded');
  const bad=harness();bad.opts.launch=()=>{throw Error('launch failed')};assert.throws(()=>startGameAndTrack(bad.opts),/launch failed/);assert.equal(bad.sent.length,0);
 });
+
+test('invalidation stops waiting on hashing or sending even when it ignores abort',{timeout:3000},async()=>{
+ const h=harness(),hash=deferred();h.opts.cryptoApi={subtle:{digest:()=>hash.promise}};
+ const started=startGameAndTrack(h.opts);await new Promise(r=>setImmediate(r));h.setContext(null);
+ assert.equal(await started.tracking,'cancelled');assert.equal(h.removed,1);assert.equal(h.sent.length,0);
+ hash.resolve(new Uint8Array(32).buffer);await new Promise(r=>setImmediate(r));assert.equal(h.sent.length,0);
+ const otherH=harness(),sent=deferred(),seen=deferred();otherH.opts.send=args=>{otherH.sent.push(args);seen.resolve();return sent.promise};
+ const running=startGameAndTrack(otherH.opts);await seen.promise;otherH.setContext(null);
+ assert.equal(await running.tracking,'cancelled');assert.equal(otherH.removed,1);assert.equal(otherH.sent[0].signal.aborted,true);
+ sent.resolve(true);await new Promise(r=>setImmediate(r));assert.equal(otherH.sent.length,1);
+});
+test('context is rechecked immediately before the deferred send',async()=>{
+ const h=harness();let reads=0;const original=h.opts.getContext;
+ h.opts.getContext=()=>{reads++;if(reads===4)h.setContext({enabled:true,userId:other,epoch,revision:2},false);return original()};
+ const result=await startGameAndTrack(h.opts).tracking;assert.equal(result,'cancelled');assert.equal(h.sent.length,0);
+});
