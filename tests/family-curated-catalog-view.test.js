@@ -21,3 +21,10 @@ test('context changes and synchronous subscription invalidations fail closed',as
 test('reentrant observer cannot publish an older request over a newer one',async()=>{
  const f=fixture(success),view=createCuratedCatalogView(f.options);let nested;const unsub=view.subscribe(()=>{if(!nested&&view.getSnapshot().status==='loading'){nested=true;view.first()}});assert.equal(await view.first(),false);await new Promise(r=>setImmediate(r));assert.equal(view.getSnapshot().status,'ready');assert.equal(f.calls.length,1);unsub();view.dispose();
 });
+test('cursor history is bounded, reports the cap and can still navigate back', {timeout:15000},async()=>{
+ const make=i=>({...row(i),game_id:`g${String(i).padStart(6,'0')}`});
+ const f=fixture(async args=>{const start=args.p_after_game_id?Number(args.p_after_game_id.slice(1))+1:0;return {data:Array.from({length:8},(_,i)=>make(start+i))}}),view=createCuratedCatalogView(f.options);assert.equal(await view.first(),true);
+ for(let n=1;n<1250;n++)assert.equal(await view.next(),true);
+ const last=view.getSnapshot();assert.equal(last.items[7].gameId,'g009999');assert.equal(last.hasNext,false);assert.equal(last.limitReached,true);assert.equal(await view.next(),false);assert.equal(f.calls.length,1250);
+ assert.equal(await view.previous(),true);assert.equal(view.getSnapshot().limitReached,false);assert.equal(view.getSnapshot().hasNext,true);view.dispose();
+});
