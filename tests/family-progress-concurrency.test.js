@@ -452,6 +452,15 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   assert.equal((await admin.query("select count(*)::int n from public.game9k_play_starts where user_id=$1 and game_id='purgeCutoff'",[player])).rows[0].n,1);
   assert.equal((await admin.query('select participation_points from public.game9k_progress_profiles where user_id=$1',[player])).rows[0].participation_points,scoreBefore);
 
+  // Expired invitation batches skip locks; zero while locked is not a clean backlog.
+  await admin.query("delete from public.game9k_family_invites where expires_at <= clock_timestamp()");
+  await admin.query("insert into public.game9k_family_invites(creator_id,creator_role,code_hash,expires_at) values($1,'parent','retention-a',clock_timestamp()-interval '2 hours'),($1,'parent','retention-b',clock_timestamp()-interval '1 hour'),($1,'parent','retention-live',clock_timestamp()+interval '1 hour')",[parent]);
+  await admin.query('begin');await admin.query("select 1 from public.game9k_family_invites where code_hash='retention-a' for update");
+  assert.equal((await b.query('select public.game9k_purge_expired_family_invites_batch(1) n')).rows[0].n,1);
+  assert.equal((await b.query('select public.game9k_purge_expired_family_invites_batch(1) n')).rows[0].n,0);
+  await admin.query('commit');assert.equal((await b.query('select public.game9k_purge_expired_family_invites_batch(1) n')).rows[0].n,1);
+  assert.equal((await admin.query("select count(*)::int n from public.game9k_family_invites where code_hash='retention-live'")).rows[0].n,1);
+
  } finally {
   await Promise.all(clients.map(c=>c.end().catch(()=>{})));
   if(started) run('pg_ctl',['-D',data,'-m','immediate','-w','stop']);
