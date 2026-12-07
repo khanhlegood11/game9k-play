@@ -464,6 +464,31 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await admin.query('commit');assert.equal((await b.query('select public.game9k_purge_expired_family_invites_batch(1) n')).rows[0].n,1);
   assert.equal((await admin.query("select count(*)::int n from public.game9k_family_invites where code_hash='retention-live'")).rows[0].n,1);
 
+
+  // The cutoff clock can advance while REPEATABLE READ retains an older MVCC
+  // snapshot: a timestamp is not a freshness certificate for the rows seen.
+  await admin.query("insert into public.game9k_play_starts(user_id,game_id,play_date) values($1,'mvcc-retention',(clock_timestamp() at time zone 'UTC')::date-100)",[player]);
+  await c.query('reset role;set role service_role;begin isolation level repeatable read');
+  const snap=(await c.query('select public.game9k_retention_backlog() v')).rows[0].v;
+  assert.equal(snap.history_at_least,1);
+  assert.equal((await b.query("select public.game9k_purge_old_play_starts_batch((clock_timestamp() at time zone 'UTC')::date-90,100) n")).rows[0].n,1);
+  const stale=(await c.query('select public.game9k_retention_backlog() v')).rows[0].v;
+  assert.equal(stale.history_at_least,1);assert.ok(stale.cutoff_at>=snap.cutoff_at);
+  await c.query('commit');assert.equal((await c.query('select public.game9k_retention_backlog() v')).rows[0].v.history_at_least,0);
+
+  // New expired data may commit after a zero observation.
+  await admin.query('begin');await admin.query("insert into public.game9k_play_starts(user_id,game_id,play_date) values($1,'later-retention',(clock_timestamp() at time zone 'UTC')::date-100)",[player]);
+  assert.equal((await c.query('select public.game9k_retention_backlog() v')).rows[0].v.history_at_least,0);
+  await admin.query('commit');assert.equal((await c.query('select public.game9k_retention_backlog() v')).rows[0].v.history_at_least,1);
+
+  // SKIP LOCKED does not skip table locks. An explicit database-side timeout
+  // cancels the blocked statement, unlike the JavaScript wait timeout.
+  await admin.query('begin;lock table public.game9k_play_starts in access exclusive mode');
+  await b.query("set statement_timeout='200ms'");
+  const waiting=b.query("select public.game9k_purge_old_play_starts_batch((clock_timestamp() at time zone 'UTC')::date-90,1)");waiting.catch(()=>{});await blocked(b);
+  await assert.rejects(waiting,e=>e.code==='57014');await b.query('reset statement_timeout');await admin.query('commit');
+  assert.equal((await c.query('select public.game9k_retention_backlog() v')).rows[0].v.history_at_least,1);
+
  } finally {
   await Promise.all(clients.map(c=>c.end().catch(()=>{})));
   if(started) run('pg_ctl',['-D',data,'-m','immediate','-w','stop']);
