@@ -106,7 +106,14 @@
     "Không có tiến trình hoặc liên kết mẫu. Bật lại để bắt đầu từ 0; bạn cần tạo lại liên kết.",
     "Tôi xác nhận mình từ 13 tuổi trở lên trong bản thử này.",
     "Bật điểm mẫu",
-    "Bản thử sau khi bật lại bắt đầu từ 0. Chỉ có ba game mô phỏng và danh sách lượt bắt đầu trong phiên này."
+    "Bản thử sau khi bật lại bắt đầu từ 0. Chỉ có ba game mô phỏng và danh sách lượt bắt đầu trong phiên này.",
+    "Tên mẫu",
+    "Tên do mỗi người tự chọn, không xác minh danh tính. Hãy xác nhận người gửi qua cách khác.",
+    "Đổi tên mẫu",
+    "Tên mới (tối đa 40 ký tự)",
+    "Lưu tên mẫu",
+    "Nhập tên hợp lệ, từ 1 đến 40 ký tự, không có ký tự điều khiển.",
+    "Đã lưu tên mẫu."
   ],
   "en": [
     "Preview · Sample data",
@@ -215,7 +222,14 @@
     "There is no sample progress or link. Turn it on to start from zero; the link must be created again.",
     "I confirm I am at least 13 years old in this demo.",
     "Turn on sample progress",
-    "The restarted sample begins at zero. This preview simulates only three games and lists starts from this session."
+    "The restarted sample begins at zero. This preview simulates only three games and lists starts from this session.",
+    "Sample name",
+    "A name is self-chosen, not verified identity. Verify the sender another way.",
+    "Change sample name",
+    "New name (up to 40 characters)",
+    "Save sample name",
+    "Enter a valid name of 1 to 40 characters without control characters.",
+    "Sample name saved."
   ],
   "zh": [
     "预览 · 示例数据",
@@ -324,7 +338,14 @@
     "没有示例进度或关联。重新开启后从零开始；需要重新建立关联。",
     "我在此演示中确认自己年满13岁。",
     "开启示例进度",
-    "重新开启后的示例从零开始。此预览仅模拟三个游戏，并列出本次会话的开始记录。"
+    "重新开启后的示例从零开始。此预览仅模拟三个游戏，并列出本次会话的开始记录。",
+    "示例名称",
+    "名称由本人选择，不能验证身份。请通过其他方式确认发送者。",
+    "更改示例名称",
+    "新名称（最多40个字符）",
+    "保存示例名称",
+    "请输入1至40个字符的有效名称，不含控制字符。",
+    "示例名称已保存。"
   ],
   "es": [
     "Vista previa · Datos de ejemplo",
@@ -433,7 +454,14 @@
     "No hay progreso ni vínculo de ejemplo. Actívalo para empezar desde cero; tendrás que crear el vínculo de nuevo.",
     "Confirmo que tengo al menos 13 años en esta demostración.",
     "Activar progreso de ejemplo",
-    "El ejemplo reiniciado comienza desde cero. Esta vista simula solo tres juegos y muestra los inicios de esta sesión."
+    "El ejemplo reiniciado comienza desde cero. Esta vista simula solo tres juegos y muestra los inicios de esta sesión.",
+    "Nombre de ejemplo",
+    "Cada persona elige su nombre; no verifica su identidad. Confirma quién envía la invitación por otro medio.",
+    "Cambiar nombre de ejemplo",
+    "Nombre nuevo (hasta 40 caracteres)",
+    "Guardar nombre de ejemplo",
+    "Introduce un nombre válido de 1 a 40 caracteres, sin caracteres de control.",
+    "Nombre de ejemplo guardado."
   ],
   "hi": [
     "पूर्वावलोकन · नमूना डेटा",
@@ -542,7 +570,14 @@
     "कोई नमूना प्रगति या लिंक नहीं है। शून्य से शुरू करने के लिए चालू करें; लिंक फिर से बनाना होगा।",
     "मैं इस डेमो में पुष्टि करता/करती हूँ कि मेरी आयु कम से कम 13 वर्ष है।",
     "नमूना प्रगति चालू करें",
-    "दोबारा शुरू किया गया नमूना शून्य से शुरू होता है। इस पूर्वावलोकन में केवल तीन खेलों का अनुकरण और इस सत्र की शुरुआत दिखाई जाती है।"
+    "दोबारा शुरू किया गया नमूना शून्य से शुरू होता है। इस पूर्वावलोकन में केवल तीन खेलों का अनुकरण और इस सत्र की शुरुआत दिखाई जाती है।",
+    "नमूना नाम",
+    "हर व्यक्ति अपना नाम चुनता है; इससे पहचान सत्यापित नहीं होती। भेजने वाले की पुष्टि किसी दूसरे तरीके से करें।",
+    "नमूना नाम बदलें",
+    "नया नाम (अधिकतम 40 अक्षर)",
+    "नमूना नाम सहेजें",
+    "बिना नियंत्रण अक्षरों के 1 से 40 अक्षरों का मान्य नाम लिखें।",
+    "नमूना नाम सहेज लिया गया।"
   ],
   "ar": [
     "معاينة · بيانات تجريبية",
@@ -651,7 +686,14 @@
     "لا يوجد تقدم أو رابط تجريبي. أعد التشغيل للبدء من الصفر؛ يجب إنشاء الرابط مجدداً.",
     "أؤكد في هذا العرض أن عمري 13 عاماً على الأقل.",
     "تشغيل التقدم التجريبي",
-    "يبدأ المثال بعد إعادة التشغيل من الصفر. يحاكي هذا العرض ثلاث ألعاب فقط ويعرض بدايات هذه الجلسة."
+    "يبدأ المثال بعد إعادة التشغيل من الصفر. يحاكي هذا العرض ثلاث ألعاب فقط ويعرض بدايات هذه الجلسة.",
+    "الاسم التجريبي",
+    "يختار كل شخص اسمه؛ الاسم لا يثبت الهوية. تحقق من المرسل بطريقة أخرى.",
+    "تغيير الاسم التجريبي",
+    "الاسم الجديد (حتى 40 محرفاً)",
+    "حفظ الاسم التجريبي",
+    "أدخل اسماً صالحاً من 1 إلى 40 محرفاً دون محارف تحكم.",
+    "تم حفظ الاسم التجريبي."
   ],
   "fr": [
     "Aperçu · Données fictives",
@@ -760,7 +802,14 @@
     "Il n’y a ni progression ni lien de démonstration. Réactivez pour repartir de zéro ; le lien devra être recréé.",
     "Je confirme avoir au moins 13 ans dans cette démonstration.",
     "Activer la progression de démonstration",
-    "La démonstration redémarrée commence à zéro. Cet aperçu simule seulement trois jeux et affiche les démarrages de cette session."
+    "La démonstration redémarrée commence à zéro. Cet aperçu simule seulement trois jeux et affiche les démarrages de cette session.",
+    "Nom de démonstration",
+    "Chaque personne choisit son nom ; il ne vérifie pas son identité. Vérifiez l’expéditeur autrement.",
+    "Changer le nom de démonstration",
+    "Nouveau nom (40 caractères maximum)",
+    "Enregistrer le nom de démonstration",
+    "Saisissez un nom valide de 1 à 40 caractères, sans caractères de contrôle.",
+    "Nom de démonstration enregistré."
   ],
   "pt": [
     "Prévia · Dados de exemplo",
@@ -869,7 +918,14 @@
     "Não há progresso nem vínculo de exemplo. Ative para começar do zero; será necessário criar o vínculo novamente.",
     "Confirmo que tenho pelo menos 13 anos nesta demonstração.",
     "Ativar progresso de exemplo",
-    "O exemplo reiniciado começa do zero. Esta prévia simula apenas três jogos e lista os inícios desta sessão."
+    "O exemplo reiniciado começa do zero. Esta prévia simula apenas três jogos e lista os inícios desta sessão.",
+    "Nome de exemplo",
+    "Cada pessoa escolhe seu nome; ele não verifica a identidade. Confirme o remetente de outra maneira.",
+    "Alterar nome de exemplo",
+    "Novo nome (até 40 caracteres)",
+    "Salvar nome de exemplo",
+    "Digite um nome válido de 1 a 40 caracteres, sem caracteres de controle.",
+    "Nome de exemplo salvo."
   ],
   "ru": [
     "Предпросмотр · Пример данных",
@@ -978,7 +1034,14 @@
     "Прогресса и связи в примере нет. Включите их, чтобы начать с нуля; связь потребуется создать заново.",
     "В этой демонстрации я подтверждаю, что мне не менее 13 лет.",
     "Включить пример прогресса",
-    "После перезапуска пример начинается с нуля. Здесь имитируются только три игры и показаны запуски текущего сеанса."
+    "После перезапуска пример начинается с нуля. Здесь имитируются только три игры и показаны запуски текущего сеанса.",
+    "Пример имени",
+    "Каждый выбирает имя сам; оно не подтверждает личность. Проверьте отправителя другим способом.",
+    "Изменить пример имени",
+    "Новое имя (до 40 символов)",
+    "Сохранить пример имени",
+    "Введите допустимое имя от 1 до 40 символов без управляющих символов.",
+    "Пример имени сохранён."
   ],
   "ja": [
     "プレビュー · サンプルデータ",
@@ -1087,7 +1150,14 @@
     "サンプルの進捗と連携はありません。オンにするとゼロから始まり、連携は再作成が必要です。",
     "このデモで、私は13歳以上であることを確認します。",
     "サンプルの進捗をオンにする",
-    "再開したサンプルはゼロから始まります。このプレビューでは3つのゲームのみをシミュレーションし、このセッションでの開始を表示します。"
+    "再開したサンプルはゼロから始まります。このプレビューでは3つのゲームのみをシミュレーションし、このセッションでの開始を表示します。",
+    "サンプル名",
+    "名前は本人が選ぶもので、本人確認にはなりません。送信者は別の方法で確認してください。",
+    "サンプル名を変更",
+    "新しい名前（40文字以内）",
+    "サンプル名を保存",
+    "制御文字を含まない1〜40文字の名前を入力してください。",
+    "サンプル名を保存しました。"
   ],
   "ko": [
     "미리보기 · 샘플 데이터",
@@ -1196,7 +1266,14 @@
     "샘플 진행과 연결이 없습니다. 다시 켜면 0부터 시작하며 연결을 다시 만들어야 합니다.",
     "이 데모에서 만 13세 이상임을 확인합니다.",
     "샘플 진행 켜기",
-    "다시 시작한 샘플은 0부터 시작합니다. 이 미리보기는 게임 세 개만 시뮬레이션하며 이번 세션의 시작 기록을 표시합니다."
+    "다시 시작한 샘플은 0부터 시작합니다. 이 미리보기는 게임 세 개만 시뮬레이션하며 이번 세션의 시작 기록을 표시합니다.",
+    "샘플 이름",
+    "이름은 각자 정하며 신원 확인 수단이 아닙니다. 다른 방법으로 보낸 사람을 확인하세요.",
+    "샘플 이름 변경",
+    "새 이름 (최대 40자)",
+    "샘플 이름 저장",
+    "제어 문자 없이 1~40자의 올바른 이름을 입력하세요.",
+    "샘플 이름을 저장했습니다."
   ],
   "it": [
     "Anteprima · Dati di esempio",
@@ -1305,6 +1382,13 @@
     "Non ci sono progressi o collegamenti di esempio. Riattiva per iniziare da zero; il collegamento dovrà essere ricreato.",
     "Confermo di avere almeno 13 anni in questa dimostrazione.",
     "Attiva progressi di esempio",
-    "L’esempio riavviato parte da zero. Questa anteprima simula solo tre giochi e mostra gli avvii di questa sessione."
+    "L’esempio riavviato parte da zero. Questa anteprima simula solo tre giochi e mostra gli avvii di questa sessione.",
+    "Nome di esempio",
+    "Ogni persona sceglie il proprio nome; non verifica l’identità. Verifica il mittente in un altro modo.",
+    "Cambia nome di esempio",
+    "Nuovo nome (massimo 40 caratteri)",
+    "Salva nome di esempio",
+    "Inserisci un nome valido da 1 a 40 caratteri, senza caratteri di controllo.",
+    "Nome di esempio salvato."
   ]
 }

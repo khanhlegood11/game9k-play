@@ -7,7 +7,7 @@ const languages = require('../data/translations.json');
 test('family demo copy covers every language without empty strings', () => {
  assert.deepEqual(Object.keys(translations).sort(),Object.keys(languages).sort());
  for(const [language,text] of Object.entries(translations)) {
-  assert.ok(text.length === 107 && text.every(value => typeof value === 'string' && value.trim()),language);
+  assert.ok(text.length === 114 && text.every(value => typeof value === 'string' && value.trim()),language);
   assert.equal(text[44],text[49],`${language}: consistent mutual sharing scope`);
  }
 });
@@ -27,6 +27,9 @@ test('family demo is development-only, opt-in, and never uses account or network
  assert.match(demo,/family-demo-suggestion-preview/);
  assert.match(demo,/expectedRevision:removePrompt.revision/);
  assert.match(demo,/expectedRevision:invitationRevision/);
+ assert.match(demo,/expectedRevision:nameEdit.revision/);
+ assert.match(demo,/useReducer\(familyDemoReducer, initialFamilyDemoState\)/);
+ assert.match(demo,/nicknames\[invitation.creator\]/);
  assert.match(demo,/removePromptHeading.current\?\.focus\(\)/);
  assert.match(demo,/aria-live="polite"/);
  assert.match(demo,/activitySharing \? <>{played.length \?/);
@@ -214,4 +217,26 @@ test('sample opt-out clears progress and links; only a new explicit player opt-i
  assert.equal(erased.invitation,null);assert.ok(erased.invitationRevision>prior);
  const restarted=r(erased,{type:'enable-progress',role:'player',confirmed:true,expectedRevision:erased.consentRevision});
  assert.equal(r(restarted,{type:'accept-invite',role:'parent',confirmed:true,expectedRevision:prior}),restarted);
+});
+
+test('sample nickname changes invalidate a creator preview, even when changed back',()=>{
+ const {initialFamilyDemoState, familyDemoReducer:r,normalizeSampleNickname:normalize}=require('../lib/family-demo-state');
+ for(const sender of ['player','parent']){
+  const receiver=sender==='player'?'parent':'player';let s=r(initialFamilyDemoState,{type:'unlink',role:sender,confirmed:true,expectedRevision:0});
+  s=r(s,{type:'invite',role:sender,confirmed:true,expectedRevision:s.invitationRevision});const old=s.invitationRevision,oldName=s.nicknames[sender];
+  const rename=(state,role,name)=>r(state,{type:'rename',role,name,confirmed:true,expectedRevision:state.nicknameRevision});
+  let recipientRename=rename(s,receiver,'Other');assert.equal(recipientRename.invitationRevision,old);
+  s=rename(s,sender,'  New Name  ');assert.equal(s.nicknames[sender],'New Name');assert.ok(s.invitationRevision>old);
+  assert.equal(r(s,{type:'accept-invite',role:receiver,confirmed:true,expectedRevision:old}),s);
+  s=rename(s,sender,oldName);assert.equal(s.nicknames[sender],oldName);assert.equal(r(s,{type:'accept-invite',role:receiver,confirmed:true,expectedRevision:old}),s);
+  const rev=s.invitationRevision;s=rename(s,sender,oldName);assert.ok(s.invitationRevision>rev);
+  const accepted=r(s,{type:'accept-invite',role:receiver,confirmed:true,expectedRevision:s.invitationRevision});assert.equal(accepted.linked,true);
+  assert.equal(r(accepted,{type:'rename',role:sender,name:'Stale',confirmed:true,expectedRevision:0}),accepted);
+ }
+ for(const bad of ['', '  ','\u00a0','x'.repeat(41),'bad\n','\ud800'])assert.equal(normalize(bad),null);
+ assert.equal(normalize(' 🐱 '),'🐱');
+ const base=initialFamilyDemoState;assert.equal(r(base,{type:'rename',role:'parent',name:'Test',confirmed:false,expectedRevision:0}),base);
+ const renamed=r(base,{type:'rename',role:'player',name:'Changed',confirmed:true,expectedRevision:0});
+ const off=r(renamed,{type:'disable-progress',role:'player',confirmed:true,expectedRevision:0});assert.deepEqual(off.nicknames,{player:'Alex',parent:'Sam'});assert.ok(off.nicknameRevision>renamed.nicknameRevision);
+ const on=r(off,{type:'enable-progress',role:'player',confirmed:true,expectedRevision:off.consentRevision});assert.equal(r(on,{type:'rename',role:'player',name:'Old',confirmed:true,expectedRevision:renamed.nicknameRevision}),on);
 });
