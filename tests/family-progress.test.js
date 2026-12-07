@@ -508,3 +508,29 @@ test('unlink fence resolves only the caller confirmation and does not disclose u
   await db.exec('reset role;set role anon');await assert.rejects(db.query('select public.game9k_fence_unlink_family($1,$2,$3)',[link,child,childEpoch]));
  }finally {await db.close()}
 });
+
+test('invitation fence scopes account and epoch and invalidates old intent',async()=>{
+ const db=new PGlite();const as=async id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+ try {
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));await db.query('insert into auth.users(id) values ($1),($2)',[parent,child]);await db.exec('set role authenticated');
+  for(const id of [parent,child]){await as(id);await db.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))")}
+  const childEpoch=(await db.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  await as(parent);const before=(await db.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];
+  await assert.rejects(db.query('select public.game9k_fence_family_invites($1,$2)',[child,before.progress_epoch]),/Invalid request/);
+  await assert.rejects(db.query('select public.game9k_fence_family_invites($1,$2)',[parent,childEpoch]),/Progress not enabled or changed/);
+  assert.equal((await db.query('select public.game9k_fence_family_invites($1,$2) n',[parent,before.progress_epoch])).rows[0].n,0);
+  await assert.rejects(db.query("select public.game9k_create_family_invite('parent',true,$1,$2,$3)",[parent,before.progress_epoch,before.invitation_version]),/Invitations changed/);
+  await assert.rejects(db.query('select public.game9k_cancel_family_invites($1,$2,$3)',[parent,before.progress_epoch,before.invitation_version]),/Invitations changed/);
+  const after=(await db.query('select invitation_version from public.game9k_progress_profiles')).rows[0].invitation_version;
+  const code=(await db.query("select public.game9k_create_family_invite('parent',true,$1,$2,$3) code",[parent,before.progress_epoch,after])).rows[0].code;
+  assert.equal((await db.query('select public.game9k_fence_family_invites($1,$2) n',[parent,before.progress_epoch])).rows[0].n,1);
+  await as(child);assert.equal((await db.query('select * from public.game9k_preview_family_invite($1)',[code])).rows.length,1);
+  assert.equal((await db.query('select public.game9k_fence_family_invites($1,$2) n',[child,childEpoch])).rows[0].n,0);
+  await as(parent);await db.exec('reset role');await db.query("update public.game9k_family_invites set expires_at=clock_timestamp()-interval '1 second' where creator_id=$1",[parent]);await db.exec('set role authenticated');
+  assert.equal((await db.query('select public.game9k_fence_family_invites($1,$2) n',[parent,before.progress_epoch])).rows[0].n,0);
+  await db.query('select public.game9k_disable_progress(auth.uid(),$1,(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))',[before.progress_epoch]);
+  await assert.rejects(db.query('select public.game9k_fence_family_invites($1,$2)',[parent,before.progress_epoch]),/Progress not enabled or changed/);
+  await db.exec('reset role;set role anon');await assert.rejects(db.query('select public.game9k_fence_family_invites($1,$2)',[parent,before.progress_epoch]));
+ }finally{await db.close()}
+});
