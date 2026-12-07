@@ -333,6 +333,23 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   assert.equal((await admin.query('select count(*)::int n from public.game9k_family_recommendations')).rows[0].n,0);
   assert.equal((await admin.query('select count(*)::int n from public.game9k_family_suppressed_games')).rows[0].n,1);
 
+  // A player's fence that wins first prevents a delayed restore of that game.
+  await as(c,player);
+  const restoreEpoch=(await b.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  let restoreVersion=(await b.query("select suppression_version from public.game9k_family_suppressed_games where game_id='game1'")).rows[0].suppression_version;
+  await b.query('begin');assert.equal((await b.query("select public.game9k_fence_suppressed_game('game1',auth.uid(),$1) suppressed",[restoreEpoch])).rows[0].suppressed,true);
+  pending=c.query("select public.game9k_restore_suppressed_game('game1',auth.uid(),$1,$2)",[restoreEpoch,restoreVersion]);pending.catch(()=>{});await blocked(c);
+  await b.query('commit');await assert.rejects(pending,/Game unavailable/);
+  restoreVersion=(await b.query("select suppression_version from public.game9k_family_suppressed_games where game_id='game1'")).rows[0].suppression_version;
+  // Conversely, fence waits for restore and sees the suppression was removed.
+  await b.query('begin');await b.query("select public.game9k_restore_suppressed_game('game1',auth.uid(),$1,$2)",[restoreEpoch,restoreVersion]);
+  pending=c.query("select public.game9k_fence_suppressed_game('game1',auth.uid(),$1) suppressed",[restoreEpoch]);await blocked(c);
+  await b.query('commit');assert.equal((await pending).rows[0].suppressed,false);
+  // Recreate suppression for subsequent stale-confirmation tests.
+  await a.query("select public.game9k_recommend_game($1,'game1','gentle',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[newLink]);
+  const rerec=(await b.query("select id from public.game9k_family_recommendations where game_id='game1'")).rows[0].id;
+  await b.query('select public.game9k_dismiss_recommendation($1,auth.uid(),$2)',[rerec,restoreEpoch]);
+
   // A restore confirmed before a later dismissal cannot undo that dismissal.
   const suppression=(await b.query("select suppression_version from public.game9k_family_suppressed_games where game_id='game1'")).rows[0].suppression_version;
   const playerEpoch=(await b.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
