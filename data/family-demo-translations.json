@@ -71,7 +71,14 @@
     "Hủy",
     "Đây chỉ là thay đổi giả lập, không ảnh hưởng tài khoản thật.",
     "Người chơi đã tạm dừng chia sẻ lịch sử và điểm với bạn.",
-    "Bạn có thể thay đổi lựa chọn này cho liên kết mẫu."
+    "Bạn có thể thay đổi lựa chọn này cho liên kết mẫu.",
+    "Mốc điểm tham gia mẫu",
+    "Mốc tiếp theo",
+    "điểm tham gia",
+    "Đã đạt mốc mẫu",
+    "Đã đạt tất cả mốc mẫu",
+    "Chỉ tính lượt bắt đầu, không phải thắng hay hoàn thành game.",
+    "Tiến độ đến mốc mẫu tiếp theo"
   ],
   "en": [
     "Preview · Sample data",
@@ -145,7 +152,14 @@
     "Cancel",
     "This change is simulated and does not affect real accounts.",
     "The player has paused sharing history and points with you.",
-    "You can change this choice for the sample link."
+    "You can change this choice for the sample link.",
+    "Sample participation milestones",
+    "Next sample milestone",
+    "participation points",
+    "Sample milestone reached",
+    "All sample milestones reached",
+    "Starts only, not wins or completed games.",
+    "Progress toward the next sample milestone"
   ],
   "zh": [
     "预览 · 示例数据",
@@ -219,7 +233,14 @@
     "取消",
     "此更改仅为模拟，不影响真实账户。",
     "玩家已暂停向您分享记录和积分。",
-    "您可以更改此示例关联的选择。"
+    "您可以更改此示例关联的选择。",
+    "示例参与里程碑",
+    "下一个示例里程碑",
+    "参与积分",
+    "已达到示例里程碑",
+    "已达到所有示例里程碑",
+    "仅计游戏开始次数，不代表获胜或完成游戏。",
+    "距下一个示例里程碑的进度"
   ],
   "es": [
     "Vista previa · Datos de ejemplo",
@@ -293,7 +314,14 @@
     "Cancelar",
     "Este cambio es simulado y no afecta a cuentas reales.",
     "El jugador ha pausado el uso compartido de su historial y sus puntos contigo.",
-    "Puedes cambiar esta opción para el vínculo de ejemplo."
+    "Puedes cambiar esta opción para el vínculo de ejemplo.",
+    "Hitos de participación de ejemplo",
+    "Próximo hito de ejemplo",
+    "puntos de participación",
+    "Hito de ejemplo alcanzado",
+    "Todos los hitos de ejemplo alcanzados",
+    "Solo cuenta el inicio, no las victorias ni los juegos completados.",
+    "Progreso hacia el próximo hito de ejemplo"
   ],
   "hi": [
     "पूर्वावलोकन · नमूना डेटा",
@@ -367,7 +395,14 @@
     "रद्द करें",
     "यह बदलाव केवल उदाहरण है और असली खातों को प्रभावित नहीं करता।",
     "खिलाड़ी ने आपके साथ इतिहास और अंक साझा करना रोक दिया है।",
-    "आप उदाहरण वाले लिंक के लिए यह विकल्प बदल सकते हैं।"
+    "आप उदाहरण वाले लिंक के लिए यह विकल्प बदल सकते हैं।",
+    "भागीदारी के उदाहरण मील के पत्थर",
+    "अगला उदाहरण मील का पत्थर",
+    "भागीदारी अंक",
+    "उदाहरण मील का पत्थर पूरा हुआ",
+    "सभी उदाहरण मील के पत्थर पूरे हुए",
+    "सिर्फ गेम शुरू करना गिना जाता है, जीत या गेम पूरा करना नहीं।",
+    "अगले उदाहरण मील के पत्थर तक प्रगति"
   ],
   "ar": [
     "معاينة · بيانات تجريبية",
@@ -441,7 +476,14 @@
     "إلغاء",
     "هذا التغيير تجريبي ولا يؤثر في حسابات حقيقية.",
     "أوقف اللاعب مشاركة السجل والنقاط معك مؤقتًا.",
-    "يمكنك تغيير هذا الخيار للرابط التجريبي."
+    "يمكنك تغيير هذا الخيار للرابط التجريبي.",
+    "مراحل المشاركة التجريبية",
+    "المرحلة التجريبية التالية",
+    "نقاط مشاركة",
+    "تم بلوغ مرحلة تجريبية",
+    "تم بلوغ جميع المراحل التجريبية",
+    "يُحتسب بدء اللعبة فقط، وليس الفوز أو إكمالها.",
+    "التقدم نحو المرحلة التجريبية التالية"
   ],
   "fr": [
     "Aperçu · Données fictives",
@@ -515,7 +557,14 @@
     "Annuler",
     "Ce changement est simulé et ne touche aucun compte réel.",
     "Le joueur a mis en pause le partage de son historique et de ses points avec vous.",
-    "Vous pouvez modifier ce choix pour le lien d’exemple."
+    "Vous pouvez modifier ce choix pour le lien d’exemple.",
+    "Jalons de participation fictifs",
+    "Prochain jalon fictif",
+    "points de participation",
+    "Jalon fictif atteint",
+    "Tous les jalons fictifs atteints",
+    "Seuls les lancements comptent, pas les victoires ni les jeux terminés.",
+    "Progression vers le prochain jalon fictif"
   ],
   "pt": [
     "Prévia · Dados de exemplo",
@@ -589,7 +638,14 @@
     "Cancelar",
     "Esta alteração é simulada e não afeta contas reais.",
     "O jogador pausou o compartilhamento do histórico e dos pontos com você.",
-    "Você pode alterar esta escolha para o vínculo de exemplo."
+    "Você pode alterar esta escolha para o vínculo de exemplo.",
+    "Marcos de participação de exemplo",
+    "Próximo marco de exemplo",
+    "pontos de participação",
+    "Marco de exemplo alcançado",
+    "Todos os marcos de exemplo alcançados",
+    "Conta apenas o início, não vitórias ou jogos concluídos.",
+    "Progresso para o próximo marco de exemplo"
   ],
   "ru": [
     "Предпросмотр · Пример данных",
@@ -663,7 +719,14 @@
     "Отмена",
     "Это изменение показано для примера и не влияет на реальные аккаунты.",
     "Игрок приостановил доступ к своей истории и баллам для вас.",
-    "Это можно изменить для демонстрационной связи."
+    "Это можно изменить для демонстрационной связи.",
+    "Примерные этапы участия",
+    "Следующий примерный этап",
+    "баллов участия",
+    "Примерный этап достигнут",
+    "Все примерные этапы достигнуты",
+    "Учитывается только запуск игры, а не победа или завершение.",
+    "Прогресс до следующего примерного этапа"
   ],
   "ja": [
     "プレビュー · サンプルデータ",
@@ -737,7 +800,14 @@
     "キャンセル",
     "この変更はシミュレーションであり、実際のアカウントには影響しません。",
     "プレイヤーはあなたへの履歴とポイントの共有を一時停止しました。",
-    "サンプルの連携について、この選択を変更できます。"
+    "サンプルの連携について、この選択を変更できます。",
+    "参加ポイントのサンプル到達目標",
+    "次のサンプル目標",
+    "参加ポイント",
+    "サンプル目標に到達",
+    "すべてのサンプル目標に到達",
+    "ゲームの開始のみを数え、勝利やクリアは示しません。",
+    "次のサンプル目標までの進捗"
   ],
   "ko": [
     "미리보기 · 샘플 데이터",
@@ -811,7 +881,14 @@
     "취소",
     "이 변경은 시뮬레이션이며 실제 계정에 영향을 주지 않습니다.",
     "플레이어가 회원님과 기록 및 점수 공유를 일시 중지했습니다.",
-    "예시 연결의 이 선택을 변경할 수 있습니다."
+    "예시 연결의 이 선택을 변경할 수 있습니다.",
+    "예시 참여 점수 단계",
+    "다음 예시 단계",
+    "참여 점수",
+    "예시 단계 달성",
+    "모든 예시 단계 달성",
+    "게임 시작만 집계하며 승리나 완료를 뜻하지 않습니다.",
+    "다음 예시 단계까지의 진행률"
   ],
   "it": [
     "Anteprima · Dati di esempio",
@@ -885,6 +962,13 @@
     "Annulla",
     "Questa modifica è simulata e non influisce su account reali.",
     "Il giocatore ha sospeso la condivisione della cronologia e dei punti con te.",
-    "Puoi cambiare questa scelta per il collegamento di esempio."
+    "Puoi cambiare questa scelta per il collegamento di esempio.",
+    "Traguardi di partecipazione di esempio",
+    "Prossimo traguardo di esempio",
+    "punti di partecipazione",
+    "Traguardo di esempio raggiunto",
+    "Tutti i traguardi di esempio raggiunti",
+    "Conta solo l’avvio, non le vittorie o i giochi completati.",
+    "Avanzamento verso il prossimo traguardo di esempio"
   ]
 }

@@ -96,7 +96,14 @@ confirmation explains that resuming a real implementation would reveal retained
 history and points and that already viewed information cannot be recalled.
 Switching roles cancels a pending confirmation; mutual re-linking resets the
 sample to sharing on. All changes remain in memory; this does not test RLS,
-consent or real-time access. No conclusions about age assurance, identity or legal consent can be
+consent or real-time access. The sample participation card shows illustrative
+milestones at 4, 10, 25 and 50 points, with a live announcement when the fake
+start reaches 4. These thresholds are for UX testing only, not a production
+scoring policy, reward, verified achievement or promise. The demo starts with
+three fictional points and resets on reload; it does not inspect games, issue
+points, read accounts or persist milestones. Participation means an unverified
+start, never a win or game completion. Before real use the point/milestone
+policy, opt-in, abuse limits, accessibility and privacy need review. No conclusions about age assurance, identity or legal consent can be
 drawn from these interactions.
 
 ## What the isolated prototype covers

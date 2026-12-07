@@ -63,3 +63,5 @@
 .family-demo-invite-buttons button { flex: 1 1 140px; }
 .family-demo-sharing-confirm { display: grid; gap: 12px; }
 .family-demo-sharing-confirm p { margin: 0; }
+.family-demo-card .family-demo-milestone-heading { margin-bottom: 10px; }
+.family-demo-score .family-demo-milestone-heading ~ progress { margin-top: 0; }

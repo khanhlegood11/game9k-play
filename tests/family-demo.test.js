@@ -6,7 +6,7 @@ const languages = require('../data/translations.json');
 
 test('family demo copy covers every language without empty strings', () => {
  assert.deepEqual(Object.keys(translations).sort(),Object.keys(languages).sort());
- for(const [language,text] of Object.entries(translations)) assert.ok(text.length === 72 && text.every(value => typeof value === 'string' && value.trim()),language);
+ for(const [language,text] of Object.entries(translations)) assert.ok(text.length === 79 && text.every(value => typeof value === 'string' && value.trim()),language);
 });
 test('family demo is development-only, opt-in, and never uses account or network data', () => {
  const route=fs.readFileSync('app/family-demo/page.js','utf8');
@@ -26,6 +26,10 @@ test('family demo is development-only, opt-in, and never uses account or network
  assert.match(demo,/expectedRevision:sharingPrompt.revision/);
  assert.match(demo,/sharingPromptHeading.current\?\.focus\(\)/);
  assert.match(demo,/setSharingPrompt\(null\)/);
+ assert.match(demo,/getSampleMilestoneProgress\(count\)/);
+ assert.match(demo,/aria-valuetext=/);
+ assert.match(demo,/played && milestone.achieved/);
+ assert.match(demo,/disabled=\{played\}/);
 });
 
 
