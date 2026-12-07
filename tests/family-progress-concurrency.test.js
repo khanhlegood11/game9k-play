@@ -326,6 +326,31 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await b.query('commit');await assert.rejects(pending,/Game unavailable/);
   assert.notEqual((await b.query("select suppression_version from public.game9k_family_suppressed_games where game_id='game1'")).rows[0].suppression_version,suppression);
 
+  // A pause that commits first invalidates a previously captured enable.
+  await b.query("select public.game9k_record_play_start('game2',$1,auth.uid())",[playerEpoch]);
+  assert.equal((await a.query('select count(*)::int n from public.game9k_play_starts')).rows[0].n,1);
+  let shareVersion=(await b.query('select activity_sharing_version from public.game9k_family_links where id=$1',[newLink])).rows[0].activity_sharing_version;
+  await b.query('begin');await b.query('select public.game9k_set_family_activity_sharing($1,auth.uid(),$2,$3,false)',[newLink,playerEpoch,shareVersion]);
+  pending=c.query('select public.game9k_set_family_activity_sharing($1,auth.uid(),$2,$3,true)',[newLink,playerEpoch,shareVersion]);pending.catch(()=>{});await blocked(c);
+  await b.query('commit');await assert.rejects(pending,/Sharing changed/);
+  assert.equal((await a.query('select count(*)::int n from public.game9k_play_starts')).rows[0].n,0);
+  await assert.rejects(a.query('select public.game9k_family_score($1)',[newLink]),/Link unavailable/);
+
+  // Reconciliation wins first: the old change cannot undo the observed pause.
+  shareVersion=(await b.query('select activity_sharing_version from public.game9k_family_links where id=$1',[newLink])).rows[0].activity_sharing_version;
+  await b.query('begin');assert.equal((await b.query('select public.game9k_fence_family_activity_sharing($1,auth.uid(),$2) enabled',[newLink,playerEpoch])).rows[0].enabled,false);
+  pending=c.query('select public.game9k_set_family_activity_sharing($1,auth.uid(),$2,$3,true)',[newLink,playerEpoch,shareVersion]);pending.catch(()=>{});await blocked(c);
+  await b.query('commit');await assert.rejects(pending,/Sharing changed/);
+
+  // An enable that wins first is observed by a waiting fence; a stale pause
+  // must conflict rather than falsely reporting success.
+  shareVersion=(await b.query('select activity_sharing_version from public.game9k_family_links where id=$1',[newLink])).rows[0].activity_sharing_version;
+  await b.query('begin');await b.query('select public.game9k_set_family_activity_sharing($1,auth.uid(),$2,$3,true)',[newLink,playerEpoch,shareVersion]);
+  pending=c.query('select public.game9k_fence_family_activity_sharing($1,auth.uid(),$2) enabled',[newLink,playerEpoch]);await blocked(c);
+  await b.query('commit');assert.equal((await pending).rows[0].enabled,true);
+  await assert.rejects(b.query('select public.game9k_set_family_activity_sharing($1,auth.uid(),$2,$3,false)',[newLink,playerEpoch,shareVersion]),/Sharing changed/);
+  assert.equal((await a.query('select count(*)::int n from public.game9k_play_starts')).rows[0].n,1);
+
   // A successful fence invalidates an unlink queued under the old challenge.
   const unlinkEpoch=(await b.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
   let unlinkChallenge=(await b.query('select public.game9k_prepare_unlink_family($1,auth.uid(),$2) token',[newLink,unlinkEpoch])).rows[0].token;

@@ -24,7 +24,8 @@ apply it to a live project without the design, privacy and security work below.
   sender's self-chosen nickname, declared role and expiry before accepting;
   a changed nickname or role requires a fresh preview. The code is a secret and
   must not be placed in a URL, analytics, server logs or browser storage. Pairing
-  shares starts with the linked parent; each participant may unlink. A nickname,
+  initially shares starts with the linked parent after explicit confirmation;
+  the player can pause activity sharing per link without unlinking. A nickname,
   role and code do not verify identity, age, parenthood or legal consent. Unlinking deletes the link and suggestions
   and invalidates outstanding invitations created by either participant.
 - A linked parent can suggest games directly or gently. Both variants must be
@@ -56,6 +57,18 @@ apply it to a live project without the design, privacy and security work below.
   It depends on Tailwind/shadcn; no code or dependency was copied.
 - [FamilyGuard](https://github.com/hamxa8769/familyguard): transparency and
   consent as design principles, not a vetted implementation for this project.
+- [SafeGuardian consent RLS](https://github.com/karunakarmala/SafeGuardian/blob/9be9efde18f32a5cd0b0bed2eb79f389c037a6bd/supabase/migrations/20261104000200_secure_adult_live_location_sharing.sql):
+  separately gates a linked parent's access on the adult owner's sharing choice.
+  Its example concerns adult location data, which this project does **not** collect.
+  No license was identified in the GitHub metadata; no code was copied.
+- [family-app invitations](https://github.com/marymeljoyce/family-app/blob/154b11e4228ce91b45c4e3b863dcee2bd1a133f5/supabase/migrations/20261129000000_family_invites.sql):
+  uses confirmed-email matching for co-parent invitations. Our prototype instead
+  uses bearer codes and does not identify the intended recipient; an email match
+  alone would not prove parenthood. No license was identified; no code was copied.
+- [Gami.Fied idempotency](https://github.com/gami-fied/gami.fied/blob/45ff7123754d98d1226d138074c519ec79406ca2/docs/idempotency.md):
+  describes scoped event idempotency and payload mismatch handling. Our simpler
+  draft only deduplicates a start per game and UTC day and does not verify game
+  completion. No code was copied or package added.
 - [FTC COPPA rule](https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule): for services subject to it,
   under-13 collection has specific notice and verifiable parental-consent rules.
   Other countries and ages can have different requirements. This is not legal advice.
@@ -525,3 +538,47 @@ claim success. The caller must discard results after account, consent or session
 revision changes. Isolated PGlite tests and real PostgreSQL lock-order tests
 exercise a lost response and the fence, but there is no live RPC, production UI,
 identity verification, privacy/security review or real-network end-to-end test.
+
+
+### Player-controlled per-link activity sharing (draft)
+
+A newly accepted link enables sharing **only in this draft's explicitly confirmed
+pairing protocol**. Before any release, the confirmation must state that the
+linked parent can see the player's last 90 days of recorded starts and cumulative
+participation points, and must disclose the per-link pause control. The player
+can pause or resume those two views for each linked parent. Only that player can
+change the setting; the parent and unrelated accounts cannot. Pausing does not
+stop recording or delete the player's progress, unlink accounts, hide nicknames,
+block recommendations or remove recommendations already sent. Other linked
+parents retain access according to their own link. Resuming exposes the retained
+90-day history and cumulative total again, not just activity recorded afterward;
+the UI must make this explicit before the player confirms.
+
+Authenticated reads of starts and `game9k_family_score` check the setting;
+parents see a generic unavailable score while paused. The link and its current
+sharing state/version remain visible to both participants, so a parent can tell
+that sharing was paused or resumed. Existing RLS, score RPC and player-only
+controls are tested in isolated SQL against two parents. Previously delivered
+information, screenshots, caches or already-running queries cannot be retracted;
+long-lived transaction snapshots may still see older state. This is not covert
+monitoring prevention or a complete privacy solution.
+
+Each action checks the captured player account, opt-in epoch, link and sharing
+version under ordered profile locks; success rotates that version, including a
+pause while already paused. A competing change may win first, so an older pause
+can conflict instead of winning automatically. The player must be told of any
+conflict and explicitly reconfirm against fresh state. If a response is lost,
+`game9k_fence_family_activity_sharing` rotates the version and observes the
+current setting under the same locks, rejecting older in-flight changes; a fence
+can also time out and repeating it may invalidate later confirmations. An
+observed state can change again. A repeated acceptance of an existing link does
+not turn sharing back on. `lib/family-activity-sharing-actions.js` is an unwired
+user-scoped adapter that requires explicit confirmation, preserves unknown
+outcomes and performs no automatic retry. Account/session revision checks remain
+a UI responsibility.
+
+The RLS controls, race ordering and lost response were exercised only in isolated
+PGlite, real PostgreSQL and mock Supabase transport, not live Supabase or the
+production UI. Legal/age and privacy review, rate limiting, disclosure,
+accessibility, session/cache invalidation and real-network E2E are release gates.
+No code from the referenced repositories was imported.

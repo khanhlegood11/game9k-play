@@ -534,3 +534,41 @@ test('invitation fence scopes account and epoch and invalidates old intent',asyn
   await db.exec('reset role;set role anon');await assert.rejects(db.query('select public.game9k_fence_family_invites($1,$2)',[parent,before.progress_epoch]));
  }finally{await db.close()}
 });
+
+test('only the player can pause and resume activity sharing per parent',async()=>{
+ const db=new PGlite();const as=async id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+ const snapshot=async id=>(await db.query('select activity_sharing_enabled,activity_sharing_version from public.game9k_family_links where id=$1',[id])).rows[0];
+ try {
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));await db.query('insert into auth.users(id) values ($1),($2),($3)',[parent,child,stranger]);await db.exec("insert into public.game9k_progress_catalog(game_id) values('game1');set role authenticated");
+  for(const id of [parent,child,stranger]){await as(id);await db.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))")}
+  await as(child);const childEpoch=(await db.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  await assert.rejects(db.query("select public.game9k_record_play_start('game1',auth.uid()::uuid,auth.uid())")); // invalid epoch never records
+  await db.query("select public.game9k_record_play_start('game1',$1,auth.uid())",[childEpoch]);
+  const issue=async()=>(await db.query("select public.game9k_create_family_invite('player',true,auth.uid(),$1,(select invitation_version from public.game9k_progress_profiles)) code",[childEpoch])).rows[0].code;
+  const code1=await issue(),code2=await issue();
+  const accept=async code=>(await db.query("select public.game9k_accept_family_invite($1,'player','Sample',true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select creator_nickname_version from public.game9k_preview_family_invite($1)),(select invitation_version from public.game9k_progress_profiles)) id",[code])).rows[0].id;
+  await as(parent);const link1=await accept(code1);assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,1);assert.equal((await db.query('select public.game9k_family_score($1) n',[link1])).rows[0].n,1);
+  const parentEpoch=(await db.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;const original=await snapshot(link1);
+  await assert.rejects(db.query('select public.game9k_set_family_activity_sharing($1,$2,$3,$4,false)',[link1,parent,parentEpoch,original.activity_sharing_version]),/Link unavailable/);
+  await assert.rejects(db.query('select public.game9k_fence_family_activity_sharing($1,$2,$3)',[link1,parent,parentEpoch]),/Link unavailable/);
+  await assert.rejects(db.query('update public.game9k_family_links set activity_sharing_enabled=false where id=$1',[link1]));
+  await as(stranger);const link2=await accept(code2);assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,1);
+  await as(child);assert.equal((await db.query('select public.game9k_family_score($1) n',[link1])).rows[0].n,1);
+  await assert.rejects(db.query('select public.game9k_set_family_activity_sharing($1,$2,$3,$4,false)',[link1,parent,childEpoch,original.activity_sharing_version]),/Invalid request/);
+  await assert.rejects(db.query('select public.game9k_set_family_activity_sharing($1,$2,$3,$4,false)',[link1,child,parentEpoch,original.activity_sharing_version]),/Link unavailable/);
+  await db.query('select public.game9k_set_family_activity_sharing($1,$2,$3,$4,false)',[link1,child,childEpoch,original.activity_sharing_version]);
+  const paused=await snapshot(link1);assert.equal(paused.activity_sharing_enabled,false);assert.notEqual(paused.activity_sharing_version,original.activity_sharing_version);
+  await assert.rejects(db.query('select public.game9k_set_family_activity_sharing($1,$2,$3,$4,true)',[link1,child,childEpoch,original.activity_sharing_version]),/Sharing changed/);
+  await as(parent);assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,0);await assert.rejects(db.query('select public.game9k_family_score($1)',[link1]),/Link unavailable/);assert.equal((await db.query('select * from public.game9k_family_links where id=$1',[link1])).rows.length,1);
+  await db.query("select public.game9k_recommend_game($1,'game1','gentle',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[link1]);
+  await as(stranger);assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,1);assert.equal((await db.query('select public.game9k_family_score($1) n',[link2])).rows[0].n,1);
+  await as(child);assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,1);assert.equal((await db.query('select * from public.game9k_family_recommendations')).rows.length,1);
+  const code3=await issue();await as(parent);assert.equal(await accept(code3),link1);assert.equal((await snapshot(link1)).activity_sharing_enabled,false);
+  await as(child);assert.equal((await db.query('select public.game9k_fence_family_activity_sharing($1,$2,$3) enabled',[link1,child,childEpoch])).rows[0].enabled,false);
+  await assert.rejects(db.query('select public.game9k_set_family_activity_sharing($1,$2,$3,$4,true)',[link1,child,childEpoch,paused.activity_sharing_version]),/Sharing changed/);
+  const fresh=await snapshot(link1);await db.query('select public.game9k_set_family_activity_sharing($1,$2,$3,$4,true)',[link1,child,childEpoch,fresh.activity_sharing_version]);
+  await as(parent);assert.equal((await db.query('select * from public.game9k_play_starts')).rows.length,1);assert.equal((await db.query('select public.game9k_family_score($1) n',[link1])).rows[0].n,1);
+  await db.exec('reset role;set role anon');await assert.rejects(db.query('select public.game9k_fence_family_activity_sharing($1,$2,$3)',[link1,child,childEpoch]));
+ }finally{await db.close()}
+});
