@@ -56,14 +56,14 @@ export default function FamilyDemo() {
     connectionHeading.current?.focus();
   };
   const dismiss = gameName => {
-    dispatch({ type: 'dismiss', game: gameName });
+    dispatch({ type: 'dismiss', role, game: gameName, expectedRevision:suggestionRevision });
     suggestionsHeading.current?.focus();
   };
   const restore = gameName => {
-    dispatch({ type: 'restore', game: gameName });
+    dispatch({ type: 'restore', role, game: gameName, expectedRevision:suggestionRevision });
     dismissedHeading.current?.focus();
   };
-  const suggest = () => dispatch({ type: 'suggest', game, style });
+  const suggest = () => dispatch({ type: 'suggest', role, game, style, expectedRevision:suggestionRevision });
   const confirmRemove = () => {
     if (!removePrompt || role !== 'parent') return;
     dispatch({ type:'remove-suggestion', role, confirmed:true, game:removePrompt.game, expectedRevision:removePrompt.revision });

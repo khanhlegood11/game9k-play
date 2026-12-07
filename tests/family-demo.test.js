@@ -55,17 +55,17 @@ test('family demo is development-only, opt-in, and never uses account or network
 test('demo dismissal, blocking, duplicates and restoration remain local and predictable', () => {
  const {initialFamilyDemoState, familyDemoReducer: reduce} = require('../lib/family-demo-state');
  let state=initialFamilyDemoState;
- state=reduce(state,{type:'dismiss',game:'Falling Fruits'});
+ state=reduce(state,{type:'dismiss',role:'player',game:'Falling Fruits',expectedRevision:state.suggestionRevision});
  assert.deepEqual(state.suggestions,[]); assert.deepEqual(state.dismissed,['Falling Fruits']);
- state=reduce(state,{type:'suggest',game:'Falling Fruits',style:'direct'});
+ state=reduce(state,{type:'suggest',role:'parent',game:'Falling Fruits',style:'direct',expectedRevision:state.suggestionRevision});
  assert.equal(state.parentMessage,38); assert.deepEqual(state.suggestions,[]);
- state=reduce(state,{type:'restore',game:'Falling Fruits'});
+ state=reduce(state,{type:'restore',role:'player',game:'Falling Fruits',expectedRevision:state.suggestionRevision});
  assert.equal(state.playerMessage,37); assert.deepEqual(state.dismissed,[]); assert.deepEqual(state.suggestions,[]);
- state=reduce(state,{type:'suggest',game:'Falling Fruits',style:'direct'});
- state=reduce(state,{type:'suggest',game:'Falling Fruits',style:'gentle'});
+ state=reduce(state,{type:'suggest',role:'parent',game:'Falling Fruits',style:'direct',expectedRevision:state.suggestionRevision});
+ state=reduce(state,{type:'suggest',role:'parent',game:'Falling Fruits',style:'gentle',expectedRevision:state.suggestionRevision});
  assert.equal(state.parentMessage,39); assert.deepEqual(state.suggestions,[{game:'Falling Fruits',style:'direct'}]);
- state=reduce(state,{type:'suggest',game:'Merge Royal',style:'gentle'});
- state=reduce(state,{type:'dismiss',game:'Falling Fruits'});
+ state=reduce(state,{type:'suggest',role:'parent',game:'Merge Royal',style:'gentle',expectedRevision:state.suggestionRevision});
+ state=reduce(state,{type:'dismiss',role:'player',game:'Falling Fruits',expectedRevision:state.suggestionRevision});
  assert.deepEqual(state.suggestions,[{game:'Merge Royal',style:'gentle'}]);
  assert.deepEqual(initialFamilyDemoState.suggestions,[{game:'Falling Fruits',style:'gentle'}]);
 });
@@ -148,10 +148,10 @@ test('parent withdraws only a current sample suggestion, without changing player
  ])assert.equal(r(start,action),start);
  let removed=r(start,{type:'remove-suggestion',role:'parent',confirmed:true,game:'Falling Fruits',expectedRevision:0});
  assert.deepEqual(removed.suggestions,[]);assert.deepEqual(removed.dismissed,[]);assert.equal(removed.parentMessage,95);
- removed=r(removed,{type:'suggest',game:'Falling Fruits',style:'direct'});
+ removed=r(removed,{type:'suggest',role:'parent',game:'Falling Fruits',style:'direct',expectedRevision:removed.suggestionRevision});
  const stale=r(removed,{type:'remove-suggestion',role:'parent',confirmed:true,game:'Falling Fruits',expectedRevision:0});
  assert.equal(stale.parentMessage,96);assert.deepEqual(stale.suggestions,removed.suggestions);
- let dismissed=r(removed,{type:'dismiss',game:'Falling Fruits'});
+ let dismissed=r(removed,{type:'dismiss',role:'player',game:'Falling Fruits',expectedRevision:removed.suggestionRevision});
  const after=r(dismissed,{type:'remove-suggestion',role:'parent',confirmed:true,game:'Falling Fruits',expectedRevision:removed.suggestionRevision});
  assert.deepEqual(after.dismissed,['Falling Fruits']);assert.equal(after.parentMessage,96);
  const unlinked=r(removed,{type:'unlink',role:'parent',confirmed:true,expectedRevision:0});
@@ -188,7 +188,7 @@ test('sample opt-out clears progress and links; only a new explicit player opt-i
  const {initialFamilyDemoState, familyDemoReducer:r}=require('../lib/family-demo-state');
  let s=initialFamilyDemoState;
  s=r(s,{type:'play',role:'player',game:'Merge Royal',expectedRevision:0});
- s=r(s,{type:'dismiss',game:'Falling Fruits'});assert.equal(s.played.length,1);assert.equal(s.dismissed.length,1);
+ s=r(s,{type:'dismiss',role:'player',game:'Falling Fruits',expectedRevision:s.suggestionRevision});assert.equal(s.played.length,1);assert.equal(s.dismissed.length,1);
  for(const action of [
   {type:'disable-progress',role:'parent',confirmed:true,expectedRevision:0},
   {type:'disable-progress',role:'player',confirmed:false,expectedRevision:0},
@@ -239,4 +239,23 @@ test('sample nickname changes invalidate a creator preview, even when changed ba
  const renamed=r(base,{type:'rename',role:'player',name:'Changed',confirmed:true,expectedRevision:0});
  const off=r(renamed,{type:'disable-progress',role:'player',confirmed:true,expectedRevision:0});assert.deepEqual(off.nicknames,{player:'Alex',parent:'Sam'});assert.ok(off.nicknameRevision>renamed.nicknameRevision);
  const on=r(off,{type:'enable-progress',role:'player',confirmed:true,expectedRevision:off.consentRevision});assert.equal(r(on,{type:'rename',role:'player',name:'Old',confirmed:true,expectedRevision:renamed.nicknameRevision}),on);
+});
+
+test('sample recommendation actions reject stale revisions, roles and non-sample content',()=>{
+ const {initialFamilyDemoState:initial,familyDemoReducer:r}=require('../lib/family-demo-state');
+ const dismiss={type:'dismiss',role:'player',game:'Falling Fruits',expectedRevision:initial.suggestionRevision};
+ const oldSuggest={type:'suggest',role:'parent',game:'Merge Royal',style:'direct',expectedRevision:initial.suggestionRevision};
+ for(const action of [{...dismiss,role:'parent'},{...dismiss,expectedRevision:99},{...dismiss,game:'Unlisted'}, {...oldSuggest,role:'player'}, {...oldSuggest,game:'Unlisted'}, {...oldSuggest,style:'free text'}])assert.equal(r(initial,action),initial);
+ let s=r(initial,dismiss);assert.equal(r(s,oldSuggest),s);assert.deepEqual(s.dismissed,['Falling Fruits']);
+ const oldRestore={type:'restore',role:'player',game:'Falling Fruits',expectedRevision:s.suggestionRevision};
+ assert.equal(r(s,{...oldRestore,role:'parent'}),s);s=r(s,oldRestore);assert.deepEqual(s.dismissed,[]);
+ s=r(s,{type:'suggest',role:'parent',game:'Falling Fruits',style:'gentle',expectedRevision:s.suggestionRevision});
+ s=r(s,{...dismiss,expectedRevision:s.suggestionRevision});assert.deepEqual(s.dismissed,['Falling Fruits']);
+ assert.equal(r(s,oldRestore),s);assert.equal(r(s,dismiss),s);
+ const unlinked=r(s,{type:'unlink',role:'player',confirmed:true,expectedRevision:s.linkRevision});
+ assert.equal(r(unlinked,{...oldRestore,expectedRevision:s.suggestionRevision}),unlinked);
+ const invited=r(unlinked,{type:'invite',role:'parent',confirmed:true,expectedRevision:unlinked.invitationRevision});
+ const relinked=r(invited,{type:'accept-invite',role:'player',confirmed:true,expectedRevision:invited.invitationRevision});
+ assert.equal(r(relinked,oldSuggest),relinked);
+ const restored=r(relinked,{...oldRestore,expectedRevision:relinked.suggestionRevision});assert.deepEqual(restored.dismissed,[]);
 });
