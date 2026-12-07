@@ -361,8 +361,15 @@ This does not solve all stale intent. Unlink invalidates **all** pending codes
 for both participants, including codes created after the unlink confirmation;
 its UI and cross-device behavior need further review. Opting out deletes links
 but does not rotate the other participant's invitation version or cancel their
-other invitations. Preview does not bind a unique creator profile version: a
-nickname can change and change back. Recommendation mutations need further
+other invitations. Preview now includes an opaque, per-invitation nickname version. Every nickname
+update rotates versions on pending invitations under the creator profile lock.
+Acceptance checks the exact version shown before confirmation under the same
+lock, so changing a nickname and changing it back invalidates the old preview.
+It is per invitation to avoid exposing a stable cross-invitation profile marker.
+The bearer still grants limited preview access, and neither the nickname nor its
+version proves identity. The UI must capture the complete preview and account/
+epoch before confirmation, never silently re-preview and reuse consent. A new
+preview requires a new confirmation. Recommendation mutations need further
 account and epoch review. Delivery failure of an issued bearer code, timeout
 after acceptance or cancellation, and reconciliation remain ambiguous. Do not
 wire this draft or deploy it until those races, privacy, authorization and
