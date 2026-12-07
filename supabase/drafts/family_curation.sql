@@ -149,4 +149,31 @@ create policy recommendations_participant on public.game9k_family_recommendation
  public.game9k_family_review_matches(game_id,curation_epoch,review_revision) and
  exists (select 1 from public.game9k_family_links l where l.id=link_id and (l.parent_id=auth.uid() or l.player_id=auth.uid()))
 );
+-- Service-only cleanup: select at most p_limit hidden, permanently stale rows.
+-- This relies on the invariant that epoch/revision tokens are never reused and
+-- only the guarded RPC inserts versioned suggestions. Do not reuse tokens or
+-- write suggestion rows directly from any future privileged workflow.
+-- The ordering index doesn't bound scans, table locks or statement duration.
+create index game9k_family_recommendations_cleanup_idx on public.game9k_family_recommendations(created_at,id);
+create function public.game9k_purge_stale_family_suggestions(p_limit integer) returns integer
+language plpgsql security definer set search_path = '' as $$
+declare n integer;
+begin
+ if p_limit is null or p_limit < 1 or p_limit > 1000 then raise exception 'Invalid purge request'; end if;
+ with picked as (
+  select rec.id from public.game9k_family_recommendations rec
+  where not exists (
+   select 1 from public.game9k_progress_catalog_state s
+   join public.game9k_progress_catalog c on c.game_id=rec.game_id and c.active
+   join public.game9k_family_game_reviews rev on rev.game_id=c.game_id and rev.approved and rev.catalog_sha=s.commit_sha and rev.catalog_epoch=s.curation_epoch
+   where s.singleton and s.commit_sha ~ '^[0-9a-f]{40}$' and rec.curation_epoch=s.curation_epoch and rec.review_revision=rev.review_revision
+  )
+  order by rec.created_at,rec.id limit p_limit for update of rec skip locked
+ )
+ delete from public.game9k_family_recommendations rec using picked where rec.id=picked.id;
+ get diagnostics n = row_count;
+ return n;
+end $$;
+revoke all on function public.game9k_purge_stale_family_suggestions(integer) from public, anon, authenticated;
+grant execute on function public.game9k_purge_stale_family_suggestions(integer) to service_role;
 commit;

@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const os=require('node:os');const path=require('node:path');const {execFileSync}=require('node:child_process');const {Client}=require('pg');
 const bin=process.env.FAMILY_TEST_PG_BIN,parent='11111111-1111-4111-8111-111111111111',player='22222222-2222-4222-8222-222222222222',key='a'.repeat(64),sha='1'.repeat(40);
-test('curation review withdrawal and recommendation serialize in real PostgreSQL', {skip:!bin,timeout:120000},async()=>{
+test('curation actions and bounded cleanup under real PostgreSQL concurrency', {skip:!bin,timeout:120000},async()=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'curation-pg-')),data=path.join(root,'data'),socket=path.join(root,'socket');fs.mkdirSync(socket);const run=(exe,args)=>execFileSync(path.join(bin,exe),args,{stdio:'pipe'});let started=false;const clients=[];
  try{
   run('initdb',['-D',data,'-A','trust','-U','postgres','--no-locale','--encoding=UTF8']);run('pg_ctl',['-D',data,'-l',path.join(root,'log'),'-o',`-F -c listen_addresses='' -c unix_socket_directories=${socket}`,'-w','start']);started=true;
@@ -45,5 +45,20 @@ test('curation review withdrawal and recommendation serialize in real PostgreSQL
   // Removal first: the reviewer waits until the operation commits.
   await actor.query('begin');await remove(id);pending=reviewer.query('update public.game9k_family_game_reviews set approved=false where game_id=$1',[key]);await blocked(reviewer);await actor.query('commit');await pending;
   assert.equal((await actor.query('select * from public.game9k_family_recommendations')).rows.length,0);
+  // A skipped row is not proof the stale backlog is empty.
+  await approve();tokens=await snapshot();await recommend(tokens);id=(await actor.query('select id from public.game9k_family_recommendations')).rows[0].id;await reviewer.query('update public.game9k_family_game_reviews set approved=false where game_id=$1',[key]);
+  await admin.query('begin');await admin.query('select id from public.game9k_family_recommendations where id=$1 for update',[id]);await reviewer.query('set role service_role');
+  assert.equal((await reviewer.query('select public.game9k_purge_stale_family_suggestions(1) n')).rows[0].n,0);await admin.query('commit');assert.equal((await reviewer.query('select public.game9k_purge_stale_family_suggestions(1) n')).rows[0].n,1);
+  // A stale repeatable-read snapshot may miss a newly stale row; later passes
+  // are necessary. The old snapshot does not delete a current row.
+  await reviewer.query('reset role');await approve();tokens=await snapshot();await recommend(tokens);id=(await actor.query('select id from public.game9k_family_recommendations')).rows[0].id;
+  await reviewer.query('set role service_role');await reviewer.query('begin isolation level repeatable read');await reviewer.query('select txid_current_snapshot()');await admin.query('update public.game9k_family_game_reviews set approved=false where game_id=$1',[key]);
+  assert.equal((await reviewer.query('select public.game9k_purge_stale_family_suggestions(1) n')).rows[0].n,0);await reviewer.query('commit');assert.equal((await reviewer.query('select public.game9k_purge_stale_family_suggestions(1) n')).rows[0].n,1);
+  // A stale snapshot cannot delete a newly inserted current suggestion after
+  // reapproval; PostgreSQL may abort it as a concurrent-update conflict.
+  await reviewer.query('reset role');await approve();tokens=await snapshot();await recommend(tokens);await reviewer.query('update public.game9k_family_game_reviews set approved=false where game_id=$1',[key]);await reviewer.query('set role service_role');await reviewer.query('begin isolation level repeatable read');await reviewer.query('select txid_current_snapshot()');
+  await admin.query('update public.game9k_family_game_reviews set approved=true where game_id=$1',[key]);tokens=await snapshot();await recommend(tokens);
+  try{assert.equal((await reviewer.query('select public.game9k_purge_stale_family_suggestions(1) n')).rows[0].n,0);await reviewer.query('commit')}catch(error){assert.equal(error.code,'40001');await reviewer.query('rollback')}
+  assert.equal((await actor.query('select * from public.game9k_family_recommendations')).rows.length,1);
  }finally{for(const c of clients)await c.end().catch(()=>{});if(started)run('pg_ctl',['-D',data,'-m','immediate','-w','stop']);fs.rmSync(root,{recursive:true,force:true})}
 });
