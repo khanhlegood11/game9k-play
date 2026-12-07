@@ -52,6 +52,8 @@ create table public.game9k_family_links (
   -- Visible to link participants: changes can reveal player action timing.
   -- Privacy review required; this does not expose which game changed.
   suggestion_version uuid not null default gen_random_uuid(),
+  activity_sharing_enabled boolean not null default true,
+  activity_sharing_version uuid not null default gen_random_uuid(),
   created_at timestamptz not null default now(),
   check (parent_id <> player_id), unique(parent_id, player_id)
 );
@@ -101,7 +103,7 @@ create policy progress_own on public.game9k_progress_profiles for select to auth
 create policy links_participant on public.game9k_family_links for select to authenticated using (parent_id = auth.uid() or player_id = auth.uid());
 create policy starts_owner_or_parent on public.game9k_play_starts for select to authenticated using (
   play_date >= (now() at time zone 'UTC')::date - 90 and
-  (user_id = auth.uid() or exists (select 1 from public.game9k_family_links l where l.player_id = game9k_play_starts.user_id and l.parent_id = auth.uid()))
+  (user_id = auth.uid() or exists (select 1 from public.game9k_family_links l where l.player_id = game9k_play_starts.user_id and l.parent_id = auth.uid() and l.activity_sharing_enabled))
 );
 create policy suppressed_own on public.game9k_family_suppressed_games for select to authenticated using (player_id=auth.uid());
 create policy recommendations_participant on public.game9k_family_recommendations for select to authenticated using (
@@ -284,9 +286,40 @@ begin
  if auth.uid() is null then raise exception 'Authentication required'; end if;
  select p.participation_points into total from public.game9k_family_links l
  join public.game9k_progress_profiles p on p.user_id=l.player_id
- where l.id=p_link_id and (l.parent_id=auth.uid() or l.player_id=auth.uid());
+ where l.id=p_link_id and (l.player_id=auth.uid() or (l.parent_id=auth.uid() and l.activity_sharing_enabled));
  if not found then raise exception 'Link unavailable'; end if;
  return total;
+end $$;
+-- Only the player can change visibility of their own starts and aggregate for
+-- a particular parent. Links and recommendations remain intact. A captured
+-- version prevents an old enable from undoing a later pause.
+create function public.game9k_set_family_activity_sharing(p_link_id uuid, p_expected_user_id uuid, p_progress_epoch uuid, p_sharing_version uuid, p_enabled boolean) returns void language plpgsql security definer set search_path = '' as $$
+declare parent uuid; uid uuid := auth.uid(); locked integer;
+begin
+ if uid is null or p_expected_user_id is distinct from uid or p_progress_epoch is null or p_sharing_version is null or p_enabled is null then raise exception 'Invalid request'; end if;
+ select parent_id into parent from public.game9k_family_links where id=p_link_id and player_id=uid;
+ if not found then raise exception 'Link unavailable'; end if;
+ perform 1 from public.game9k_progress_profiles where user_id in (parent,uid) order by user_id for update;
+ get diagnostics locked = row_count;
+ if locked<>2 or not exists(select 1 from public.game9k_progress_profiles where user_id=uid and progress_epoch=p_progress_epoch) then raise exception 'Link unavailable'; end if;
+ update public.game9k_family_links set activity_sharing_enabled=p_enabled,activity_sharing_version=gen_random_uuid()
+ where id=p_link_id and parent_id=parent and player_id=uid and activity_sharing_version=p_sharing_version;
+ if not found then raise exception 'Sharing changed or link unavailable'; end if;
+end $$;
+-- A fence invalidates this link's older changes before observing its state.
+-- It cannot retract data already read by the parent or prevent later changes.
+create function public.game9k_fence_family_activity_sharing(p_link_id uuid, p_expected_user_id uuid, p_progress_epoch uuid) returns boolean language plpgsql security definer set search_path = '' as $$
+declare parent uuid; uid uuid := auth.uid(); locked integer; enabled boolean;
+begin
+ if uid is null or p_expected_user_id is distinct from uid or p_progress_epoch is null then raise exception 'Invalid request'; end if;
+ select parent_id into parent from public.game9k_family_links where id=p_link_id and player_id=uid;
+ if not found then raise exception 'Link unavailable'; end if;
+ perform 1 from public.game9k_progress_profiles where user_id in (parent,uid) order by user_id for update;
+ get diagnostics locked = row_count;
+ if locked<>2 or not exists(select 1 from public.game9k_progress_profiles where user_id=uid and progress_epoch=p_progress_epoch) then raise exception 'Link unavailable'; end if;
+ update public.game9k_family_links set activity_sharing_version=gen_random_uuid() where id=p_link_id and parent_id=parent and player_id=uid returning activity_sharing_enabled into enabled;
+ if not found then raise exception 'Link unavailable'; end if;
+ return enabled;
 end $$;
 -- The creator can invalidate all of their pending invitations at any time.
 create function public.game9k_cancel_family_invites(p_expected_user_id uuid, p_progress_epoch uuid, p_invitation_version uuid) returns void language plpgsql security definer set search_path = '' as $$
@@ -489,5 +522,5 @@ begin
 end $$;
 revoke all on function public.game9k_purge_expired_unlink_challenges() from public, anon, authenticated;
 grant execute on function public.game9k_purge_expired_unlink_challenges() to service_role;
-revoke all on function public.game9k_prepare_progress_consent(uuid), public.game9k_fence_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid,uuid), public.game9k_fence_progress_nickname(uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean,uuid,uuid,uuid), public.game9k_accept_family_invite(text,text,text,boolean,uuid,uuid,uuid,uuid), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(uuid,uuid,uuid), public.game9k_fence_family_invites(uuid,uuid), public.game9k_prepare_unlink_family(uuid,uuid,uuid), public.game9k_unlink_family(uuid,uuid,uuid,uuid), public.game9k_fence_unlink_family(uuid,uuid,uuid), public.game9k_recommend_game(uuid,text,text,uuid,uuid,uuid), public.game9k_dismiss_recommendation(uuid,uuid,uuid), public.game9k_restore_suppressed_game(text,uuid,uuid,uuid), public.game9k_remove_recommendation(uuid,uuid,uuid) from public, anon;
-grant execute on function public.game9k_prepare_progress_consent(uuid), public.game9k_fence_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid,uuid), public.game9k_fence_progress_nickname(uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean,uuid,uuid,uuid), public.game9k_accept_family_invite(text,text,text,boolean,uuid,uuid,uuid,uuid), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(uuid,uuid,uuid), public.game9k_fence_family_invites(uuid,uuid), public.game9k_prepare_unlink_family(uuid,uuid,uuid), public.game9k_unlink_family(uuid,uuid,uuid,uuid), public.game9k_fence_unlink_family(uuid,uuid,uuid), public.game9k_recommend_game(uuid,text,text,uuid,uuid,uuid), public.game9k_dismiss_recommendation(uuid,uuid,uuid), public.game9k_restore_suppressed_game(text,uuid,uuid,uuid), public.game9k_remove_recommendation(uuid,uuid,uuid) to authenticated;
+revoke all on function public.game9k_prepare_progress_consent(uuid), public.game9k_fence_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid,uuid), public.game9k_fence_progress_nickname(uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean,uuid,uuid,uuid), public.game9k_accept_family_invite(text,text,text,boolean,uuid,uuid,uuid,uuid), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_set_family_activity_sharing(uuid,uuid,uuid,uuid,boolean), public.game9k_fence_family_activity_sharing(uuid,uuid,uuid), public.game9k_cancel_family_invites(uuid,uuid,uuid), public.game9k_fence_family_invites(uuid,uuid), public.game9k_prepare_unlink_family(uuid,uuid,uuid), public.game9k_unlink_family(uuid,uuid,uuid,uuid), public.game9k_fence_unlink_family(uuid,uuid,uuid), public.game9k_recommend_game(uuid,text,text,uuid,uuid,uuid), public.game9k_dismiss_recommendation(uuid,uuid,uuid), public.game9k_restore_suppressed_game(text,uuid,uuid,uuid), public.game9k_remove_recommendation(uuid,uuid,uuid) from public, anon;
+grant execute on function public.game9k_prepare_progress_consent(uuid), public.game9k_fence_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid,uuid), public.game9k_fence_progress_nickname(uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean,uuid,uuid,uuid), public.game9k_accept_family_invite(text,text,text,boolean,uuid,uuid,uuid,uuid), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_set_family_activity_sharing(uuid,uuid,uuid,uuid,boolean), public.game9k_fence_family_activity_sharing(uuid,uuid,uuid), public.game9k_cancel_family_invites(uuid,uuid,uuid), public.game9k_fence_family_invites(uuid,uuid), public.game9k_prepare_unlink_family(uuid,uuid,uuid), public.game9k_unlink_family(uuid,uuid,uuid,uuid), public.game9k_fence_unlink_family(uuid,uuid,uuid), public.game9k_recommend_game(uuid,text,text,uuid,uuid,uuid), public.game9k_dismiss_recommendation(uuid,uuid,uuid), public.game9k_restore_suppressed_game(text,uuid,uuid,uuid), public.game9k_remove_recommendation(uuid,uuid,uuid) to authenticated;
