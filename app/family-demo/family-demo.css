@@ -74,3 +74,5 @@
 .family-demo-play-form label { display: grid; gap: 8px; max-width: 100%; font-weight: 700; }
 .family-demo-play-form select { min-height: 48px; max-width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-field); color: var(--ink); }
 @media (max-width: 760px) { .family-demo-play-form, .family-demo-play-form label { width: 100%; } }
+.family-demo-remove-confirm { display: grid; gap: 12px; margin-top: 16px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-control); }
+.family-demo-remove-confirm h4, .family-demo-remove-confirm p { margin: 0; }

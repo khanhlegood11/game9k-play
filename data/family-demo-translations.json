@@ -90,7 +90,13 @@
     "Xem trước gợi ý",
     "Chưa có lượt bắt đầu giả lập nào trong phiên này.",
     "Chọn game để mô phỏng",
-    "Ba điểm ban đầu là dữ liệu mẫu. Bản xem trước chỉ mô phỏng ba game và chỉ liệt kê lượt bắt đầu trong phiên này."
+    "Ba điểm ban đầu là dữ liệu mẫu. Bản xem trước chỉ mô phỏng ba game và chỉ liệt kê lượt bắt đầu trong phiên này.",
+    "Gợi ý mẫu đang có",
+    "Rút lại gợi ý",
+    "Rút lại gợi ý mẫu này?",
+    "Gợi ý có thể biến mất vì lý do khác. Rút lại không thể thu hồi thông tin đã xem và không bỏ chặn game người chơi đã ẩn.",
+    "Đã rút lại gợi ý trong bản xem trước.",
+    "Danh sách đã thay đổi. Hãy xem lại trước khi rút gợi ý."
   ],
   "en": [
     "Preview · Sample data",
@@ -183,7 +189,13 @@
     "Suggestion preview",
     "No simulated game starts in this session yet.",
     "Choose a game to simulate",
-    "The initial three points are examples. This preview simulates only three games and lists only starts from this session."
+    "The initial three points are examples. This preview simulates only three games and lists only starts from this session.",
+    "Current sample suggestions",
+    "Withdraw suggestion",
+    "Withdraw this sample suggestion?",
+    "Suggestions may disappear for other reasons. Withdrawing cannot recall information already seen or unblock a game dismissed by the player.",
+    "Suggestion withdrawn in this preview.",
+    "The list changed. Review it before withdrawing a suggestion."
   ],
   "zh": [
     "预览 · 示例数据",
@@ -276,7 +288,13 @@
     "推荐预览",
     "本次会话还没有模拟的游戏开始记录。",
     "选择要模拟的游戏",
-    "最初的三分是示例数据。此预览只模拟三款游戏，并只列出本次会话的开始记录。"
+    "最初的三分是示例数据。此预览只模拟三款游戏，并只列出本次会话的开始记录。",
+    "当前示例推荐",
+    "撤回推荐",
+    "撤回此示例推荐？",
+    "推荐可能因其他原因消失。撤回无法收回已看到的信息，也不会解除玩家隐藏游戏的限制。",
+    "已在预览中撤回推荐。",
+    "列表已更改。撤回推荐前请重新查看。"
   ],
   "es": [
     "Vista previa · Datos de ejemplo",
@@ -369,7 +387,13 @@
     "Vista previa de la sugerencia",
     "Aún no hay inicios de juego simulados en esta sesión.",
     "Elige un juego para simular",
-    "Los tres puntos iniciales son de ejemplo. Esta vista solo simula tres juegos y muestra los inicios de esta sesión."
+    "Los tres puntos iniciales son de ejemplo. Esta vista solo simula tres juegos y muestra los inicios de esta sesión.",
+    "Sugerencias de ejemplo actuales",
+    "Retirar sugerencia",
+    "¿Retirar esta sugerencia de ejemplo?",
+    "Las sugerencias pueden desaparecer por otros motivos. Retirarlas no borra lo que ya se vio ni desbloquea un juego ocultado por el jugador.",
+    "Sugerencia retirada en esta vista previa.",
+    "La lista cambió. Revísala antes de retirar una sugerencia."
   ],
   "hi": [
     "पूर्वावलोकन · नमूना डेटा",
@@ -462,7 +486,13 @@
     "सुझाव का पूर्वावलोकन",
     "इस सत्र में अभी कोई नकली खेल शुरुआत नहीं है।",
     "नमूने के लिए खेल चुनें",
-    "शुरू के तीन अंक उदाहरण हैं। यह पूर्वावलोकन केवल तीन खेलों का नमूना देता है और इसी सत्र की शुरुआत दिखाता है।"
+    "शुरू के तीन अंक उदाहरण हैं। यह पूर्वावलोकन केवल तीन खेलों का नमूना देता है और इसी सत्र की शुरुआत दिखाता है।",
+    "मौजूदा नमूना सुझाव",
+    "सुझाव वापस लें",
+    "क्या यह नमूना सुझाव वापस लें?",
+    "सुझाव अन्य कारणों से भी हट सकते हैं। वापस लेने से देखी गई जानकारी नहीं मिटती और खिलाड़ी द्वारा छिपाया खेल फिर से उपलब्ध नहीं होता।",
+    "इस पूर्वावलोकन में सुझाव वापस लिया गया।",
+    "सूची बदल गई है। सुझाव वापस लेने से पहले इसे फिर देखें।"
   ],
   "ar": [
     "معاينة · بيانات تجريبية",
@@ -555,7 +585,13 @@
     "معاينة الاقتراح",
     "لا توجد بدايات لعب محاكاة في هذه الجلسة بعد.",
     "اختر لعبة للمحاكاة",
-    "النقاط الثلاث الأولية أمثلة. تحاكي هذه المعاينة ثلاث ألعاب فقط وتعرض بدايات هذه الجلسة فقط."
+    "النقاط الثلاث الأولية أمثلة. تحاكي هذه المعاينة ثلاث ألعاب فقط وتعرض بدايات هذه الجلسة فقط.",
+    "الاقتراحات التجريبية الحالية",
+    "سحب الاقراح",
+    "هل تريد سحب هذا الاقتراح التجريبي؟",
+    "قد تختفي الاقتراحات لأسباب أخرى. لا يمحو السحب ما شوهد بالفعل ولا يلغي حظر لعبة أخفاها اللاعب.",
+    "سُحب الاقتراح في هذه المعاينة.",
+    "تغيرت القائمة. راجعها قبل سحب الاقتراح."
   ],
   "fr": [
     "Aperçu · Données fictives",
@@ -648,7 +684,13 @@
     "Aperçu de la suggestion",
     "Aucun lancement simulé dans cette session pour le moment.",
     "Choisir un jeu à simuler",
-    "Les trois points initiaux sont des exemples. Cet aperçu ne simule que trois jeux et ne liste que les lancements de cette session."
+    "Les trois points initiaux sont des exemples. Cet aperçu ne simule que trois jeux et ne liste que les lancements de cette session.",
+    "Suggestions fictives en cours",
+    "Retirer la suggestion",
+    "Retirer cette suggestion fictive ?",
+    "Les suggestions peuvent disparaître pour d’autres raisons. Les retirer n’efface pas ce qui a été vu et ne débloque pas un jeu masqué par le joueur.",
+    "Suggestion retirée dans cet aperçu.",
+    "La liste a changé. Vérifiez-la avant de retirer une suggestion."
   ],
   "pt": [
     "Prévia · Dados de exemplo",
@@ -741,7 +783,13 @@
     "Prévia da sugestão",
     "Ainda não há inícios de jogo simulados nesta sessão.",
     "Escolha um jogo para simular",
-    "Os três pontos iniciais são exemplos. Esta prévia simula apenas três jogos e lista apenas os inícios desta sessão."
+    "Os três pontos iniciais são exemplos. Esta prévia simula apenas três jogos e lista apenas os inícios desta sessão.",
+    "Sugestões de exemplo atuais",
+    "Retirar sugestão",
+    "Retirar esta sugestão de exemplo?",
+    "As sugestões podem desaparecer por outros motivos. Retirar não apaga o que já foi visto nem libera um jogo ocultado pelo jogador.",
+    "Sugestão retirada nesta prévia.",
+    "A lista mudou. Revise-a antes de retirar uma sugestão."
   ],
   "ru": [
     "Предпросмотр · Пример данных",
@@ -834,7 +882,13 @@
     "Предпросмотр рекомендации",
     "В этом сеансе пока нет имитаций запуска игр.",
     "Выберите игру для имитации",
-    "Три начальных очка — пример. Здесь можно имитировать только три игры, а список содержит запуски текущего сеанса."
+    "Три начальных очка — пример. Здесь можно имитировать только три игры, а список содержит запуски текущего сеанса.",
+    "Текущие примеры рекомендаций",
+    "Отозвать рекомендацию",
+    "Отозвать эту примерную рекомендацию?",
+    "Рекомендации могут исчезнуть по другим причинам. Отзыв не отменяет уже увиденное и не разблокирует игру, скрытую игроком.",
+    "Рекомендация отозвана в этом примере.",
+    "Список изменился. Проверьте его перед отзывом рекомендации."
   ],
   "ja": [
     "プレビュー · サンプルデータ",
@@ -927,7 +981,13 @@
     "おすすめのプレビュー",
     "このセッションでは、まだゲーム開始をシミュレーションしていません。",
     "シミュレーションするゲームを選択",
-    "最初の3ポイントはサンプルです。このプレビューでは3つのゲームのみをシミュレーションし、このセッションの開始だけを表示します。"
+    "最初の3ポイントはサンプルです。このプレビューでは3つのゲームのみをシミュレーションし、このセッションの開始だけを表示します。",
+    "現在のサンプルおすすめ",
+    "おすすめを取り下げる",
+    "このサンプルおすすめを取り下げますか？",
+    "おすすめは別の理由で消えることもあります。取り下げても閲覧済みの情報は取り消せず、プレイヤーが非表示にしたゲームの制限も解除されません。",
+    "このプレビューでおすすめを取り下げました。",
+    "一覧が変わりました。取り下げる前に確認してください。"
   ],
   "ko": [
     "미리보기 · 샘플 데이터",
@@ -1020,7 +1080,13 @@
     "추천 미리보기",
     "이번 세션에는 아직 시뮬레이션한 게임 시작이 없어요.",
     "시뮬레이션할 게임 선택",
-    "처음 3점은 예시입니다. 이 미리보기에서는 세 게임만 시뮬레이션하고 이번 세션의 시작만 표시합니다."
+    "처음 3점은 예시입니다. 이 미리보기에서는 세 게임만 시뮬레이션하고 이번 세션의 시작만 표시합니다.",
+    "현재 샘플 추천",
+    "추천 철회",
+    "이 샘플 추천을 철회할까요?",
+    "추천은 다른 이유로 사라질 수도 있어요. 철회해도 이미 본 정보는 되돌릴 수 없고 플레이어가 숨긴 게임의 차단은 해제되지 않아요.",
+    "이 미리보기에서 추천을 철회했어요.",
+    "목록이 변경되었어요. 추천을 철회하기 전에 다시 확인하세요."
   ],
   "it": [
     "Anteprima · Dati di esempio",
@@ -1113,6 +1179,12 @@
     "Anteprima del suggerimento",
     "Non ci sono ancora avvii simulati in questa sessione.",
     "Scegli un gioco da simulare",
-    "I tre punti iniziali sono esempi. Questa anteprima simula solo tre giochi e mostra solo gli avvii di questa sessione."
+    "I tre punti iniziali sono esempi. Questa anteprima simula solo tre giochi e mostra solo gli avvii di questa sessione.",
+    "Suggerimenti di esempio attuali",
+    "Ritira suggerimento",
+    "Ritirare questo suggerimento di esempio?",
+    "I suggerimenti possono sparire per altri motivi. Ritirarli non cancella ciò che è già stato visto né sblocca un gioco nascosto dal giocatore.",
+    "Suggerimento ritirato in questa anteprima.",
+    "L’elenco è cambiato. Controllalo prima di ritirare un suggerimento."
   ]
 }
