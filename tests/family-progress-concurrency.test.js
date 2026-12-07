@@ -34,8 +34,8 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   const as=async(c,id)=>{await c.query('set role authenticated'); await c.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);};
   for(const id of [parent,player,other]) { await as(a,id); await a.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))"); }
   await as(a,parent); await as(b,player);
-  const invite=async(c,role)=> (await c.query('select public.game9k_create_family_invite($1,true) code',[role])).rows[0].code;
-  const accept=(c,code,role)=>c.query("select public.game9k_accept_family_invite($1,$2,'Sample',true) id",[code,role]);
+  const invite=async(c,role)=> (await c.query('select public.game9k_create_family_invite($1,true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles)) code',[role])).rows[0].code;
+  const accept=(c,code,role)=>c.query("select public.game9k_accept_family_invite($1,$2,'Sample',true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles)) id",[code,role]);
   // Observe a real server-side lock wait, not a timing guess.
   const blocked=async(c)=>{
    const pid=(await admin.query('select pid from pg_stat_activity where application_name=$1',[c._familyName])).rows[0]?.pid;
@@ -92,8 +92,26 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await b.query('commit'); await assert.rejects(pending,/Invalid invitation/);
   assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links')).rows[0].n,0);
 
-  // Concurrent starts are serialized, including the tenth-event daily limit.
+  // A queued invitation creation must not survive an opt-out and re-enable.
   await b.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))");
+  const inviteEpoch=(await b.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  await b.query('begin');
+  await b.query('select public.game9k_disable_progress(auth.uid(),$1,(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))',[inviteEpoch]);
+  await b.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))");
+  await as(a,player);pending=a.query("select public.game9k_create_family_invite('player',true,auth.uid(),$1)",[inviteEpoch]);pending.catch(()=>{});await blocked(a);
+  await b.query('commit');await assert.rejects(pending,/Progress not enabled or changed/);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_invites where creator_id=$1 and used_at is null',[player])).rows[0].n,0);
+
+  // Acceptance queued with a previously confirmed recipient epoch also fails.
+  await as(a,parent);code=await invite(a,'parent');await as(c,player);
+  const acceptingEpoch=(await b.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  await b.query('begin');await b.query('select public.game9k_disable_progress(auth.uid(),$1,(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))',[acceptingEpoch]);
+  await b.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))");
+  pending=c.query("select public.game9k_accept_family_invite($1,'parent','Sample',true,auth.uid(),$2)",[code,acceptingEpoch]);pending.catch(()=>{});await blocked(c);
+  await b.query('commit');await assert.rejects(pending,/Invalid invitation/);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links')).rows[0].n,0);
+
+  // Concurrent starts are serialized, including the tenth-event daily limit.
   for(let i=0;i<9;i++) await b.query('select public.game9k_record_play_start($1,(select progress_epoch from public.game9k_progress_profiles),auth.uid())',[`game${i}`]);
   await as(a,player); await b.query('begin');
   assert.equal((await b.query("select public.game9k_record_play_start('game9',(select progress_epoch from public.game9k_progress_profiles),auth.uid()) ok")).rows[0].ok,true);
