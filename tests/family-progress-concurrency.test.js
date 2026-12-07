@@ -287,6 +287,24 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   // Dismissal holds the player's lock; a racing suggestion cannot recreate it.
   await as(a,parent); code=await invite(a,'parent');
   const newLink=(await accept(b,code,'parent')).rows[0].id;
+  // A suggestion fence winning first invalidates a queued old recommendation,
+  // including another game's confirmation captured under the same link version.
+  await as(c,parent);
+  const recEpoch=(await a.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  let recVersion=(await a.query('select suggestion_version from public.game9k_family_links where id=$1',[newLink])).rows[0].suggestion_version;
+  await a.query('begin');assert.equal((await a.query('select public.game9k_fence_family_suggestions($1,auth.uid(),$2) ok',[newLink,recEpoch])).rows[0].ok,true);
+  pending=c.query("select public.game9k_recommend_game($1,'game2','gentle',auth.uid(),$2,$3)",[newLink,recEpoch,recVersion]);pending.catch(()=>{});await blocked(c);
+  await a.query('commit');await assert.rejects(pending,/Suggestion unavailable/);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_recommendations')).rows[0].n,0);
+  // If recommendation commits first, the fence waits and preserves it, but
+  // its boolean cannot tell whether this or another request created it.
+  recVersion=(await a.query('select suggestion_version from public.game9k_family_links where id=$1',[newLink])).rows[0].suggestion_version;
+  await a.query('begin');await a.query("select public.game9k_recommend_game($1,'game2','gentle',auth.uid(),$2,$3)",[newLink,recEpoch,recVersion]);
+  pending=c.query('select public.game9k_fence_family_suggestions($1,auth.uid(),$2) ok',[newLink,recEpoch]);await blocked(c);
+  await a.query('commit');assert.equal((await pending).rows[0].ok,true);
+  const recToRemove=(await a.query("select id from public.game9k_family_recommendations where game_id='game2'")).rows[0].id;
+  await assert.rejects(a.query("select public.game9k_recommend_game($1,'game3','direct',auth.uid(),$2,$3)",[newLink,recEpoch,recVersion]),/Suggestion unavailable/);
+  await a.query('select public.game9k_remove_recommendation($1,auth.uid(),$2)',[recToRemove,recEpoch]);
   await a.query("select public.game9k_recommend_game($1,'game1','gentle',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[newLink]);
   let rec=(await b.query("select id from public.game9k_family_recommendations where game_id='game1'")).rows[0].id;
   // Parent's previously captured request is queued while the player dismisses
