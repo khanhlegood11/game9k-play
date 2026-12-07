@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');const assert=require('node:assert/strict');const {readCuratedFamilyCatalog}=require('../lib/family-curated-catalog-reader');
 const user='11111111-1111-4111-8111-111111111111',epoch='22222222-2222-4222-8222-222222222222',link='33333333-3333-4333-8333-333333333333',version='44444444-4444-4444-8444-444444444444',review='55555555-5555-4555-8555-555555555555';
-const row=id=>({game_id:id,curation_epoch:version,review_revision:review});
+const row=id=>({game_id:id,curation_epoch:version,review_revision:review,catalog_sha:'a'.repeat(40)});
 function setup(data){
  let context={enabled:true,userId:user,epoch,revision:1},auth,linkFn,catalog,stops=0,calls=0;
  const client={rpc:(name,args)=>({abortSignal:async signal=>{calls++;assert.equal(name,'game9k_family_curated_catalog');assert.equal(args.p_link_id,link);return typeof data==='function'?data(signal):{data,error:null}}})};
@@ -14,7 +14,7 @@ test('reader validates, scopes and freezes a page; a full page provides only a t
  const short=await readCuratedFamilyCatalog(setup([row('game1')]).params);assert.equal(short.nextCursor,null);
 });
 test('malformed, unbounded, unordered, extra-field and cross-epoch responses fail closed',async()=>{
- const bad=[null,{},Array(9).fill(row('x')),[row('x'),row('x')],[row('z'),row('a')],[{...row('x'),private:'x'}],[row('x'),{...row('y'),curation_epoch:epoch}],[{...row('https://x')}],[{...row('x'),review_revision:'bad'}]];
+ const bad=[null,{},Array(9).fill(row('x')),[row('x'),row('x')],[row('z'),row('a')],[{...row('x'),private:'x'}],[row('x'),{...row('y'),curation_epoch:epoch}],[row('x'),{...row('y'),catalog_sha:'b'.repeat(40)}],[{...row('https://x')}],[{...row('x'),review_revision:'bad'}]];
  for(const data of bad)assert.deepEqual(await readCuratedFamilyCatalog(setup(data).params),{status:'unavailable'});
  const mismatch=setup([row('b')]);assert.deepEqual(await readCuratedFamilyCatalog({...mismatch.params,cursor:{afterGameId:'a',curationEpoch:epoch}}),{status:'unavailable'});
  const f=setup([row('a')]);assert.deepEqual(await readCuratedFamilyCatalog({...f.params,cursor:{afterGameId:'a',curationEpoch:version}}),{status:'unavailable'});assert.deepEqual(await readCuratedFamilyCatalog({...f.params,cursor:{afterGameId:'https://x',curationEpoch:version}}),{status:'unavailable'});
