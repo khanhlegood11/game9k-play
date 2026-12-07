@@ -304,9 +304,27 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await a.query('commit');assert.equal((await pending).rows[0].ok,true);
   const recToRemove=(await a.query("select id from public.game9k_family_recommendations where game_id='game2'")).rows[0].id;
   await assert.rejects(a.query("select public.game9k_recommend_game($1,'game3','direct',auth.uid(),$2,$3)",[newLink,recEpoch,recVersion]),/Suggestion unavailable/);
-  await a.query('select public.game9k_remove_recommendation($1,auth.uid(),$2)',[recToRemove,recEpoch]);
+  // Fence first invalidates a queued removal using an older parent token.
+  const oldRemoval=(await a.query('select removal_version from public.game9k_progress_profiles')).rows[0].removal_version;
+  await a.query('begin');assert.equal((await a.query('select public.game9k_fence_remove_recommendation($1,auth.uid(),$2) v',[recToRemove,recEpoch])).rows[0].v,true);
+  pending=c.query('select public.game9k_remove_recommendation($1,auth.uid(),$2,$3)',[recToRemove,recEpoch,oldRemoval]);pending.catch(()=>{});await blocked(c);
+  await a.query('commit');await assert.rejects(pending,/Recommendation unavailable/);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_recommendations where id=$1',[recToRemove])).rows[0].n,1);
+  // If removal commits first the fence waits and sees the recommendation absent.
+  const freshRemoval=(await a.query('select removal_version from public.game9k_progress_profiles')).rows[0].removal_version;
+  await a.query('begin');await a.query('select public.game9k_remove_recommendation($1,auth.uid(),$2,$3)',[recToRemove,recEpoch,freshRemoval]);
+  pending=c.query('select public.game9k_fence_remove_recommendation($1,auth.uid(),$2) v',[recToRemove,recEpoch]);await blocked(c);
+  await a.query('commit');assert.equal((await pending).rows[0].v,false);
   await a.query("select public.game9k_recommend_game($1,'game1','gentle',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[newLink]);
   let rec=(await b.query("select id from public.game9k_family_recommendations where game_id='game1'")).rows[0].id;
+  // A player dismissal in another transaction can be uncommitted while the
+  // parent's fence observes the previous MVCC snapshot. It is not a guarantee.
+  await a.query("select public.game9k_recommend_game($1,'game3','direct',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[newLink]);
+  const racingRec=(await b.query("select id from public.game9k_family_recommendations where game_id='game3'")).rows[0].id;
+  await b.query('begin');await b.query('select public.game9k_dismiss_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select dismiss_version from public.game9k_progress_profiles))',[racingRec]);
+  assert.equal((await a.query('select public.game9k_fence_remove_recommendation($1,auth.uid(),$2) v',[racingRec,recEpoch])).rows[0].v,true);
+  await b.query('commit');assert.equal((await admin.query('select count(*)::int n from public.game9k_family_recommendations where id=$1',[racingRec])).rows[0].n,0);
+  await b.query("select public.game9k_restore_suppressed_game('game3',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suppression_version from public.game9k_family_suppressed_games where game_id='game3'))");
   // Fence first invalidates a delayed dismissal, without modifying the suggestion.
   await as(c,player);
   const dismissState=(await b.query('select progress_epoch,dismiss_version from public.game9k_progress_profiles')).rows[0];

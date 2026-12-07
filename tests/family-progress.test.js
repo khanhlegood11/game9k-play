@@ -223,13 +223,13 @@ test('player dismisses suggestions across links, controls restoration, and paren
   const parentEpoch=(await db.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
   const parentToken=(await db.query('select suggestion_version from public.game9k_family_links where id=$1',[link1])).rows[0].suggestion_version;
   assert.notEqual(parentToken,strangerToken);
-  await assert.rejects(db.query('select public.game9k_remove_recommendation($1,$2,$3)',[rec.id,child,parentEpoch]),/Invalid request/);
-  await assert.rejects(db.query('select public.game9k_remove_recommendation($1,$2,$3)',[rec.id,parent,strangerEpoch]),/Recommendation unavailable/);
+  await assert.rejects(db.query('select public.game9k_remove_recommendation($1,$2,$3,(select removal_version from public.game9k_progress_profiles))',[rec.id,child,parentEpoch]),/Invalid request/);
+  await assert.rejects(db.query('select public.game9k_remove_recommendation($1,$2,$3,(select removal_version from public.game9k_progress_profiles))',[rec.id,parent,strangerEpoch]),/Recommendation unavailable/);
   await assert.rejects(db.query("select public.game9k_recommend_game($1,'game1','direct',$2,$3,(select suggestion_version from public.game9k_family_links where id=$1))",[link1,parent,strangerEpoch]),/Link unavailable/);
   await db.query("select public.game9k_recommend_game($1,'game1','direct',$2,$3,(select suggestion_version from public.game9k_family_links where id=$1))",[link1,parent,parentEpoch]);
   const removable=(await db.query("select id from public.game9k_family_recommendations where game_id='game1'")).rows[0].id;
-  await db.query('select public.game9k_remove_recommendation($1,$2,$3)',[removable,parent,parentEpoch]);
-  await assert.rejects(db.query('select public.game9k_remove_recommendation($1,$2,$3)',[removable,parent,parentEpoch]),/Recommendation unavailable/);
+  await db.query('select public.game9k_remove_recommendation($1,$2,$3,(select removal_version from public.game9k_progress_profiles))',[removable,parent,parentEpoch]);
+  await assert.rejects(db.query('select public.game9k_remove_recommendation($1,$2,$3,(select removal_version from public.game9k_progress_profiles))',[removable,parent,parentEpoch]),/Recommendation unavailable/);
   await db.query("select public.game9k_recommend_game($1,'game0','direct',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[link1]);
   assert.deepEqual((await db.query('select * from public.game9k_family_recommendations')).rows[0],rec);
   await assert.rejects(db.query('select public.game9k_dismiss_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select dismiss_version from public.game9k_progress_profiles))',[rec.id]));
