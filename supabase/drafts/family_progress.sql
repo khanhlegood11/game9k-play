@@ -630,15 +630,17 @@ grant execute on function public.game9k_purge_old_play_starts_batch(date,integer
 -- LIMIT bounds visible counts, not execution time. No rows are locked; an
 -- in-flight deletion, later commit or insertion can make results stale.
 create function public.game9k_retention_backlog() returns jsonb language plpgsql security definer set search_path = '' as $$
-declare observed timestamptz := clock_timestamp(); history_count integer; invite_count integer;
+declare observed timestamptz := clock_timestamp(); history_count integer; invite_count integer; challenge_count integer;
 begin
  select (select count(*) from (select 1 from public.game9k_play_starts where play_date < (observed at time zone 'UTC')::date - 90 limit 1001) h),
-        (select count(*) from (select 1 from public.game9k_family_invites where expires_at <= observed limit 1001) i)
- into history_count,invite_count;
+        (select count(*) from (select 1 from public.game9k_family_invites where expires_at <= observed limit 1001) i),
+        (select count(*) from (select 1 from public.game9k_family_unlink_challenges where expires_at <= observed limit 1001) c)
+ into history_count,invite_count,challenge_count;
  return jsonb_build_object('cutoff_at',to_char(observed at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
    'history_before',((observed at time zone 'UTC')::date - 90)::text,
    'history_at_least',least(history_count,1000),'history_capped',history_count>1000,
-   'invitations_at_least',least(invite_count,1000),'invitations_capped',invite_count>1000);
+   'invitations_at_least',least(invite_count,1000),'invitations_capped',invite_count>1000,
+   'unlink_challenges_at_least',least(challenge_count,1000),'unlink_challenges_capped',challenge_count>1000);
 end $$;
 revoke all on function public.game9k_retention_backlog() from public, anon, authenticated;
 grant execute on function public.game9k_retention_backlog() to service_role;

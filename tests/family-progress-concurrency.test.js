@@ -496,13 +496,16 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await admin.query("insert into public.game9k_family_unlink_challenges(link_id,actor_id,parent_invitation_version,player_invitation_version,expires_at) values($1,$2,gen_random_uuid(),gen_random_uuid(),clock_timestamp()-interval '1 hour')",[retentionLink,parent]);
   await admin.query('begin');await admin.query("update public.game9k_family_unlink_challenges set expires_at=clock_timestamp()+interval '10 minutes' where link_id=$1 and actor_id=$2",[retentionLink,parent]);
   assert.equal((await b.query('select public.game9k_purge_expired_unlink_challenges_batch(1) n')).rows[0].n,0);
+  assert.equal((await b.query('select public.game9k_retention_backlog() v')).rows[0].v.unlink_challenges_at_least,1);
   await admin.query('commit');assert.equal((await b.query('select public.game9k_purge_expired_unlink_challenges_batch(1) n')).rows[0].n,0);
+  assert.equal((await b.query('select public.game9k_retention_backlog() v')).rows[0].v.unlink_challenges_at_least,0);
   assert.equal((await admin.query('select count(*)::int n from public.game9k_family_unlink_challenges where link_id=$1',[retentionLink])).rows[0].n,1);
 
   // Conversely, a purge holding the row makes a real preparation wait; once
   // committed the upsert creates a fresh usable token, not a deleted one.
   await admin.query("update public.game9k_family_unlink_challenges set expires_at=clock_timestamp()-interval '1 hour' where link_id=$1",[retentionLink]);
   await b.query('begin');assert.equal((await b.query('select public.game9k_purge_expired_unlink_challenges_batch(1) n')).rows[0].n,1);
+  assert.equal((await c.query('select public.game9k_retention_backlog() v')).rows[0].v.unlink_challenges_at_least,1);
   await a.query('reset role');await as(a,parent);const retentionEpoch=(await a.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
   const preparation=a.query('select public.game9k_prepare_unlink_family($1,auth.uid(),$2) token',[retentionLink,retentionEpoch]);preparation.catch(()=>{});await blocked(a);
   await b.query('commit');const freshToken=(await preparation).rows[0].token;
