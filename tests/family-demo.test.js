@@ -7,7 +7,7 @@ const languages = require('../data/translations.json');
 test('family demo copy covers every language without empty strings', () => {
  assert.deepEqual(Object.keys(translations).sort(),Object.keys(languages).sort());
  for(const [language,text] of Object.entries(translations)) {
-  assert.ok(text.length === 97 && text.every(value => typeof value === 'string' && value.trim()),language);
+  assert.ok(text.length === 107 && text.every(value => typeof value === 'string' && value.trim()),language);
   assert.equal(text[44],text[49],`${language}: consistent mutual sharing scope`);
  }
 });
@@ -31,7 +31,7 @@ test('family demo is development-only, opt-in, and never uses account or network
  assert.match(demo,/aria-live="polite"/);
  assert.match(demo,/activitySharing \? <>{played.length \?/);
  assert.match(demo,/played.map\(name =>/);
- assert.match(demo,/addSampleStart\(current, gameToPlay\)/);
+ assert.match(demo,/type:'play',role,game:gameToPlay,expectedRevision:consentRevision/);
  assert.match(demo,/role === 'player' &&/);
  assert.match(demo,/expectedRevision:sharingPrompt.revision/);
  assert.match(demo,/expectedRevision:unlinkPrompt.revision/);
@@ -42,6 +42,7 @@ test('family demo is development-only, opt-in, and never uses account or network
  assert.match(demo,/getSampleMilestoneProgress\(count\)/);
  assert.match(demo,/activitySharing && <section className="family-demo-card family-demo-shared-score"/);
  assert.match(demo,/family-demo-shared-total/);
+ assert.match(demo,/basePoints === 3 \? t\[90\] : t\[106\]/);
  assert.match(demo,/aria-valuetext=/);
  assert.match(demo,/played.length > 0 && milestone.achieved/);
  assert.match(demo,/disabled=\{hasPlayed\}/);
@@ -178,4 +179,39 @@ test('sample invitation revisions reject stale actions after replacement or reli
   s=r(s,{type:'invite',role:receiver,confirmed:true,expectedRevision:s.invitationRevision});
   assert.equal(s.invitation.creator,receiver);
  }
+});
+
+test('sample opt-out clears progress and links; only a new explicit player opt-in restarts at zero',()=>{
+ const {initialFamilyDemoState, familyDemoReducer:r}=require('../lib/family-demo-state');
+ let s=initialFamilyDemoState;
+ s=r(s,{type:'play',role:'player',game:'Merge Royal',expectedRevision:0});
+ s=r(s,{type:'dismiss',game:'Falling Fruits'});assert.equal(s.played.length,1);assert.equal(s.dismissed.length,1);
+ for(const action of [
+  {type:'disable-progress',role:'parent',confirmed:true,expectedRevision:0},
+  {type:'disable-progress',role:'player',confirmed:false,expectedRevision:0},
+  {type:'disable-progress',role:'player',confirmed:true,expectedRevision:1},
+ ])assert.equal(r(s,action),s);
+ const off=r(s,{type:'disable-progress',role:'player',confirmed:true,expectedRevision:0});
+ assert.equal(off.progressEnabled,false);assert.equal(off.basePoints,0);assert.deepEqual(off.played,[]);assert.equal(off.linked,false);assert.equal(off.invitation,null);assert.equal(off.activitySharing,false);assert.deepEqual(off.suggestions,[]);assert.deepEqual(off.dismissed,[]);
+ for(const action of [
+  {type:'play',role:'player',game:'Merge Royal',expectedRevision:off.consentRevision},
+  {type:'invite',role:'parent',confirmed:true,expectedRevision:off.invitationRevision},
+  {type:'enable-progress',role:'parent',confirmed:true,expectedRevision:off.consentRevision},
+  {type:'enable-progress',role:'player',confirmed:false,expectedRevision:off.consentRevision},
+  {type:'enable-progress',role:'player',confirmed:true,expectedRevision:0},
+ ])assert.equal(r(off,action),off);
+ const on=r(off,{type:'enable-progress',role:'player',confirmed:true,expectedRevision:off.consentRevision});
+ assert.equal(on.progressEnabled,true);assert.equal(on.linked,false);assert.equal(on.basePoints,0);assert.deepEqual(on.played,[]);
+ assert.equal(r(on,{type:'play',role:'player',game:'Merge Royal',expectedRevision:0}),on);
+ assert.equal(r(on,{type:'disable-progress',role:'player',confirmed:true,expectedRevision:0}),on);
+ assert.equal(r(on,{type:'invite',role:'parent',confirmed:true,expectedRevision:0}),on);
+ const replay=r(on,{type:'play',role:'player',game:'Merge Royal',expectedRevision:on.consentRevision});assert.deepEqual(replay.played,['Merge Royal']);
+ assert.equal(replay.basePoints+replay.played.length,1);
+ let unlinked=r(initialFamilyDemoState,{type:'unlink',role:'player',confirmed:true,expectedRevision:0});
+ unlinked=r(unlinked,{type:'invite',role:'player',confirmed:true,expectedRevision:unlinked.invitationRevision});
+ const prior=unlinked.invitationRevision;
+ const erased=r(unlinked,{type:'disable-progress',role:'player',confirmed:true,expectedRevision:unlinked.consentRevision});
+ assert.equal(erased.invitation,null);assert.ok(erased.invitationRevision>prior);
+ const restarted=r(erased,{type:'enable-progress',role:'player',confirmed:true,expectedRevision:erased.consentRevision});
+ assert.equal(r(restarted,{type:'accept-invite',role:'parent',confirmed:true,expectedRevision:prior}),restarted);
 });
