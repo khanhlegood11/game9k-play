@@ -60,5 +60,9 @@ test('curation actions and bounded cleanup under real PostgreSQL concurrency', {
   await admin.query('update public.game9k_family_game_reviews set approved=true where game_id=$1',[key]);tokens=await snapshot();await recommend(tokens);
   try{assert.equal((await reviewer.query('select public.game9k_purge_stale_family_suggestions(1) n')).rows[0].n,0);await reviewer.query('commit')}catch(error){assert.equal(error.code,'40001');await reviewer.query('rollback')}
   assert.equal((await actor.query('select * from public.game9k_family_recommendations')).rows.length,1);
+  // A transaction's existing MVCC snapshot can still see an approved page
+  // after withdrawal commits elsewhere; a fresh transaction sees no entry.
+  const list=()=>actor.query('select * from public.game9k_family_curated_catalog($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),null)',[link]);
+  await actor.query('begin isolation level repeatable read');assert.equal((await list()).rows.length,1);await admin.query('update public.game9k_family_game_reviews set approved=false where game_id=$1',[key]);assert.equal((await list()).rows.length,1);await actor.query('commit');assert.equal((await list()).rows.length,0);
  }finally{for(const c of clients)await c.end().catch(()=>{});if(started)run('pg_ctl',['-D',data,'-m','immediate','-w','stop']);fs.rmSync(root,{recursive:true,force:true})}
 });

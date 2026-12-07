@@ -39,6 +39,29 @@ $$;
 revoke all on function public.game9k_prepare_family_game_review(text) from public, anon;
 grant execute on function public.game9k_prepare_family_game_review(text) to authenticated;
 
+-- Fixed-size keyset page of approved active game keys for a linked parent.
+-- This is a point-in-time read, not a guarantee about live third-party content.
+-- Do not filter by the player's private suppressions: doing so would disclose
+-- suppression state through this list. The mutation will still enforce it.
+create function public.game9k_family_curated_catalog(p_link_id uuid,p_expected_user_id uuid,p_progress_epoch uuid,p_after_game_id text default null,p_expected_catalog_epoch uuid default null)
+returns table(game_id text,curation_epoch uuid,review_revision uuid)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+ if auth.uid() is null or p_expected_user_id is distinct from auth.uid() or p_link_id is null or p_progress_epoch is null or (p_after_game_id is not null and p_after_game_id !~ '^[a-zA-Z0-9_-]{1,80}$') or (p_after_game_id is null) <> (p_expected_catalog_epoch is null) then raise exception 'Catalog unavailable'; end if;
+ -- A cursor is bound to the catalog epoch; it is not a frozen review snapshot.
+ if p_expected_catalog_epoch is not null and not exists(select 1 from public.game9k_progress_catalog_state s where s.singleton and s.curation_epoch=p_expected_catalog_epoch) then raise exception 'Catalog unavailable'; end if;
+ return query select c.game_id,s.curation_epoch,r.review_revision
+ from public.game9k_progress_catalog_state s
+ join public.game9k_progress_catalog c on c.active
+ join public.game9k_family_game_reviews r on r.game_id=c.game_id and r.approved and r.catalog_sha=s.commit_sha and r.catalog_epoch=s.curation_epoch
+ where s.singleton and s.commit_sha ~ '^[0-9a-f]{40}$'
+ and (p_after_game_id is null or c.game_id collate "C" > p_after_game_id collate "C")
+ and exists(select 1 from public.game9k_family_links l join public.game9k_progress_profiles p on p.user_id=l.parent_id where l.id=p_link_id and l.parent_id=auth.uid() and p.progress_epoch=p_progress_epoch)
+ order by c.game_id collate "C" limit 8;
+end $$;
+revoke all on function public.game9k_family_curated_catalog(uuid,uuid,uuid,text,uuid) from public,anon;
+grant execute on function public.game9k_family_curated_catalog(uuid,uuid,uuid,text,uuid) to authenticated;
+
 -- RLS compares the exact captured approval and catalog epoch. Old rows cannot
 -- reappear after review withdrawal/reapproval, deletion, or catalog rollback.
 create function public.game9k_family_review_matches(p_game_id text,p_epoch uuid,p_review uuid) returns boolean
