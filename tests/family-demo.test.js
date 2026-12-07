@@ -7,7 +7,7 @@ const languages = require('../data/translations.json');
 test('family demo copy covers every language without empty strings', () => {
  assert.deepEqual(Object.keys(translations).sort(),Object.keys(languages).sort());
  for(const [language,text] of Object.entries(translations)) {
-  assert.ok(text.length === 91 && text.every(value => typeof value === 'string' && value.trim()),language);
+  assert.ok(text.length === 97 && text.every(value => typeof value === 'string' && value.trim()),language);
   assert.equal(text[44],text[49],`${language}: consistent mutual sharing scope`);
  }
 });
@@ -25,6 +25,8 @@ test('family demo is development-only, opt-in, and never uses account or network
  assert.match(demo,/item\.style === 'direct' \? t\[85\] : t\[86\]/);
  assert.match(demo,/style === 'direct' \? t\[85\] : t\[86\]/);
  assert.match(demo,/family-demo-suggestion-preview/);
+ assert.match(demo,/expectedRevision:removePrompt.revision/);
+ assert.match(demo,/removePromptHeading.current\?\.focus\(\)/);
  assert.match(demo,/aria-live="polite"/);
  assert.match(demo,/activitySharing \? <>{played.length \?/);
  assert.match(demo,/played.map\(name =>/);
@@ -129,4 +131,24 @@ test('sample unlink requires explicit confirmation and rejects a stale relations
  const invited=r(unlinked,{type:'invite',role:'parent',confirmed:true});
  const relinked=r(invited,{type:'accept-invite',role:'player',confirmed:true});
  assert.equal(relinked.linkRevision,2);assert.equal(r(relinked,{type:'unlink',role:'player',confirmed:true,expectedRevision:0}),relinked);
+});
+
+
+test('parent withdraws only a current sample suggestion, without changing player suppression',()=>{
+ const {initialFamilyDemoState, familyDemoReducer:r}=require('../lib/family-demo-state');
+ const start=initialFamilyDemoState;
+ for(const action of [
+  {type:'remove-suggestion',role:'player',confirmed:true,game:'Falling Fruits',expectedRevision:0},
+  {type:'remove-suggestion',role:'parent',confirmed:false,game:'Falling Fruits',expectedRevision:0}
+ ])assert.equal(r(start,action),start);
+ let removed=r(start,{type:'remove-suggestion',role:'parent',confirmed:true,game:'Falling Fruits',expectedRevision:0});
+ assert.deepEqual(removed.suggestions,[]);assert.deepEqual(removed.dismissed,[]);assert.equal(removed.parentMessage,95);
+ removed=r(removed,{type:'suggest',game:'Falling Fruits',style:'direct'});
+ const stale=r(removed,{type:'remove-suggestion',role:'parent',confirmed:true,game:'Falling Fruits',expectedRevision:0});
+ assert.equal(stale.parentMessage,96);assert.deepEqual(stale.suggestions,removed.suggestions);
+ let dismissed=r(removed,{type:'dismiss',game:'Falling Fruits'});
+ const after=r(dismissed,{type:'remove-suggestion',role:'parent',confirmed:true,game:'Falling Fruits',expectedRevision:removed.suggestionRevision});
+ assert.deepEqual(after.dismissed,['Falling Fruits']);assert.equal(after.parentMessage,96);
+ const unlinked=r(removed,{type:'unlink',role:'parent',confirmed:true,expectedRevision:0});
+ assert.equal(r(unlinked,{type:'remove-suggestion',role:'parent',confirmed:true,game:'Falling Fruits',expectedRevision:removed.suggestionRevision}),unlinked);
 });
