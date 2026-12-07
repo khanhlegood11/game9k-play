@@ -439,6 +439,19 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await b.query('commit');assert.equal((await pending).rows[0].linked,false);
   assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links where id=$1',[newLink])).rows[0].n,0);
 
+
+  // Locked retention rows are skipped, not treated as proof that no work exists.
+  await admin.query("insert into public.game9k_play_starts(user_id,game_id,play_date) values($1,'purgeA',(clock_timestamp() at time zone 'UTC')::date-101),($1,'purgeB',(clock_timestamp() at time zone 'UTC')::date-100),($1,'purgeCutoff',(clock_timestamp() at time zone 'UTC')::date-90)",[player]);
+  const scoreBefore=(await admin.query('select participation_points from public.game9k_progress_profiles where user_id=$1',[player])).rows[0].participation_points;
+  await admin.query('begin');await admin.query("select 1 from public.game9k_play_starts where user_id=$1 and game_id='purgeA' for update",[player]);
+  await b.query('reset role;set role service_role');
+  assert.equal((await b.query("select public.game9k_purge_old_play_starts_batch((clock_timestamp() at time zone 'UTC')::date-90,1) n")).rows[0].n,1);
+  assert.equal((await b.query("select public.game9k_purge_old_play_starts_batch((clock_timestamp() at time zone 'UTC')::date-90,1) n")).rows[0].n,0);
+  await admin.query('commit');
+  assert.equal((await b.query("select public.game9k_purge_old_play_starts_batch((clock_timestamp() at time zone 'UTC')::date-90,1) n")).rows[0].n,1);
+  assert.equal((await admin.query("select count(*)::int n from public.game9k_play_starts where user_id=$1 and game_id='purgeCutoff'",[player])).rows[0].n,1);
+  assert.equal((await admin.query('select participation_points from public.game9k_progress_profiles where user_id=$1',[player])).rows[0].participation_points,scoreBefore);
+
  } finally {
   await Promise.all(clients.map(c=>c.end().catch(()=>{})));
   if(started) run('pg_ctl',['-D',data,'-m','immediate','-w','stop']);

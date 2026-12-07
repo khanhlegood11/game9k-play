@@ -39,6 +39,8 @@ create table public.game9k_play_starts (
   primary key (user_id, game_id, play_date)
 );
 create index game9k_play_starts_date_idx on public.game9k_play_starts(user_id, play_date desc);
+-- Supports ordered retention batches without scanning every user.
+create index game9k_play_starts_purge_idx on public.game9k_play_starts(play_date,user_id,game_id);
 create table public.game9k_family_invites (
   id uuid primary key default gen_random_uuid(),
   creator_id uuid not null references public.game9k_progress_profiles(user_id) on delete cascade,
@@ -588,6 +590,24 @@ begin
 end $$;
 revoke all on function public.game9k_purge_old_play_starts(date) from public, anon, authenticated;
 grant execute on function public.game9k_purge_old_play_starts(date) to service_role;
+-- Bounded alternative for a future trusted retention job. A zero count may
+-- mean rows were locked by another transaction; it does NOT prove completion.
+create function public.game9k_purge_old_play_starts_batch(p_before date,p_limit integer) returns integer language plpgsql security definer set search_path = '' as $$
+declare removed integer;
+begin
+ if p_before is null or p_before > (clock_timestamp() at time zone 'UTC')::date - 90 or p_limit is null or p_limit < 1 or p_limit > 1000 then raise exception 'Invalid purge request'; end if;
+ with picked as (
+  select user_id,game_id,play_date from public.game9k_play_starts
+  where play_date < p_before order by play_date,user_id,game_id
+  limit p_limit for update skip locked
+ )
+ delete from public.game9k_play_starts s using picked p
+ where s.user_id=p.user_id and s.game_id=p.game_id and s.play_date=p.play_date;
+ get diagnostics removed = row_count;
+ return removed;
+end $$;
+revoke all on function public.game9k_purge_old_play_starts_batch(date,integer) from public, anon, authenticated;
+grant execute on function public.game9k_purge_old_play_starts_batch(date,integer) to service_role;
 -- Expired challenge rows are useless; schedule this service-only cleanup.
 create function public.game9k_purge_expired_unlink_challenges() returns bigint language plpgsql security definer set search_path = '' as $$
 declare removed bigint;
