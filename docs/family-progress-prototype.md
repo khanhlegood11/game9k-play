@@ -387,12 +387,24 @@ of the same game. The marker is deleted with the suppression or opt-out, not a
 permanent profile identifier. Tests cover account/epoch mismatches, competing
 suggestions/dismissals and a queued restore against a newer dismissal.
 
-These guards do not bind a parent's suggestion to the player's suppression
-history: a suggestion queued before dismissal can still arrive after the player
-has restored that game. Product/security review must decide whether restoration
-permits that previously queued suggestion and, if not, add an ordering protocol
-without exposing suppression history to parents. Failed/timed-out mutations are
-ambiguous, and cross-device refresh, confirmation, abuse/rate limiting and privacy
-remain unresolved. Future UI must capture context and any version before the
-user acts; inline fresh-state queries in tests are not a confirmation protocol.
-This remains unwired and must not be applied to production.
+Each link now has an independent random suggestion version. A parent captures
+that link version, account and epoch before confirming a suggestion. Whenever a
+player dismisses or restores a game, every existing link for that player rotates
+its version under the player profile lock. Old requests therefore fail even if a
+game was dismissed and restored before the request arrived. This deliberately
+also invalidates pending suggestions for other games. A conflict must not be
+silently retried with a new version; refresh and obtain a new confirmation.
+Real PostgreSQL lock tests cover both request orderings, including dismiss and
+restore in one transaction, and tests cover independently rotated multiple links.
+
+**Privacy tradeoff / release blocker:** link participants can read their own
+link's version. A parent who polls it can detect timing of a player's dismissal
+or restoration, even though the token does not identify the game and differs per
+link. Existing errors and disappearing recommendations can also reveal signals.
+Do not describe this as hiding dismissal activity; mitigation, disclosure,
+rate limits and an independent privacy review are required before deployment.
+Failed/timed-out mutations remain ambiguous, and cross-device refresh,
+confirmation, abuse/rate limiting and privacy remain unresolved. Future UI must
+capture context and versions before the user acts; inline fresh-state queries in
+tests are not a confirmation protocol. This remains unwired and must not be
+applied to production.
