@@ -48,3 +48,10 @@ test('browser invocation and synchronous abort fail closed without unhandled rej
  const controller=new AbortController();const client={rpc:()=>{controller.abort();return {abortSignal:async()=>({data:1})}}};
  assert.deepEqual(await runFamilyRetentionPass({client,kind:'invitations',signal:controller.signal}),{status:'unknown',batches:0,removed:0});
 });
+
+test('unlink challenge pass is bounded and stops on uncertain outcomes',async()=>{
+ const calls=[];const client=mock([{data:1},{error:{message:'private'}}],calls);
+ const result=await runFamilyRetentionPass({client,kind:'unlink_challenges',signal:sig(),batchSize:1,maxBatches:4});
+ assert.deepEqual(result,{status:'unknown',batches:1,removed:1});assert.equal(calls.length,2);
+ for(const call of calls){assert.equal(call.name,'game9k_purge_expired_unlink_challenges_batch');assert.deepEqual(call.args,{p_limit:1})}
+});
