@@ -61,3 +61,15 @@ test('Supabase RPC builder uses the captured version with mocked HTTP',async()=>
  const f=setup();f.input.client=client;assert.equal((await readFamilyActivity(f.input)).status,'ok');
  assert.equal(seen[0].url,'https://project.invalid/rest/v1/rpc/game9k_read_family_activity');assert.deepEqual(seen[0].body,{p_link_id:link,p_expected_user_id:parent,p_progress_epoch:epoch,p_sharing_version:version});
 });
+
+test('reader stops locally on link invalidation before an abort-ignoring Supabase transport settles',async()=>{
+ const {createClient}=require('@supabase/supabase-js');let release,entered;const started=new Promise(r=>entered=r),gate=new Promise(r=>release=r);let requests=0;
+ const client=createClient('https://project.invalid','mock-key',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},accessToken:async()=> 'mock-user-jwt',global:{fetch:async(url,options)=>{requests++;assert.equal(new URL(url).pathname,'/rest/v1/rpc/game9k_read_family_activity');assert.equal(JSON.parse(options.body).p_link_id,link);entered();await gate;return Response.json(data)}}});
+ const f=setup();f.input.client=client;const pending=readFamilyActivity(f.input);
+ try{await started;f.emitLink();assert.deepEqual(await pending,{status:'cancelled'});assert.deepEqual(f.unsubs,[1,1]);assert.equal(requests,1)}finally{release()}
+ await new Promise(r=>setImmediate(r));assert.equal(requests,1);
+});
+test('late reader rejection is consumed after local cancellation',async()=>{
+ let reject,entered;const started=new Promise(r=>entered=r);const f=setup(()=>{entered();return new Promise((_,r)=>reject=r)});
+ const pending=readFamilyActivity(f.input);await started;f.emitAuth();assert.deepEqual(await pending,{status:'cancelled'});assert.deepEqual(f.unsubs,[1,1]);reject(Error('private'));await new Promise(r=>setImmediate(r));
+});

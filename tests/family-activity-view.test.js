@@ -85,3 +85,21 @@ test('a reentrant newer selection wins over an older selection request',async()=
  view.subscribe(()=>{if(once){once=false;view.selectLink(link2)}});
  assert.equal(view.selectLink(link),false);assert.equal(await view.refresh(),true);assert.equal(view.getSnapshot().linkId,link2);view.dispose();
 });
+
+test('link and activity requests settle hidden immediately after invalidation without transport cooperation',async()=>{
+ for(const stage of ['link','activity']){
+  const h=harness(),view=createFamilyActivityView(h.options);view.selectLink(link);let reject,entered;const started=new Promise(r=>entered=r);
+  const hang=()=>{entered();return new Promise((_,r)=>reject=r)};if(stage==='link')h.linkRead=hang;else h.rpcRead=hang;
+  const pending=view.refresh();await started;h.emitLink();assert.equal(await pending,false);assert.deepEqual(view.getSnapshot(),{status:'hidden'});
+  reject(Error('private'));await new Promise(r=>setImmediate(r));assert.deepEqual(view.getSnapshot(),{status:'hidden'});view.dispose();
+ }
+});
+test('reentrant refresh invalidation preserves the newer request',async()=>{
+ const h=harness(),view=createFamilyActivityView(h.options);view.selectLink(link);let inner,once=true;
+ const unsub=view.subscribe(()=>{if(once){once=false;inner=view.refresh()}});
+ try{assert.equal(await view.refresh(),false);assert.equal(await inner,true);assert.equal(view.getSnapshot().linkId,link);assert.equal(h.linkReaders.length,1)}finally{unsub();view.dispose()}
+});
+test('refresh reports failure if a listener immediately invalidates its displayed result',async()=>{
+ const h=harness(),view=createFamilyActivityView(h.options);view.selectLink(link);const unsub=view.subscribe(()=>{if(view.getSnapshot().status==='ok')view.invalidate()});
+ try{assert.equal(await view.refresh(),false);assert.deepEqual(view.getSnapshot(),{status:'hidden'})}finally{unsub();view.dispose()}
+});
