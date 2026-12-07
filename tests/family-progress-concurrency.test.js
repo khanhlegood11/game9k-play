@@ -447,6 +447,8 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await b.query('reset role;set role service_role');
   assert.equal((await b.query("select public.game9k_purge_old_play_starts_batch((clock_timestamp() at time zone 'UTC')::date-90,1) n")).rows[0].n,1);
   assert.equal((await b.query("select public.game9k_purge_old_play_starts_batch((clock_timestamp() at time zone 'UTC')::date-90,1) n")).rows[0].n,0);
+  // The aggregate read sees a committed row despite its lock.
+  assert.equal((await b.query('select public.game9k_retention_backlog() v')).rows[0].v.history_at_least,1);
   await admin.query('commit');
   assert.equal((await b.query("select public.game9k_purge_old_play_starts_batch((clock_timestamp() at time zone 'UTC')::date-90,1) n")).rows[0].n,1);
   assert.equal((await admin.query("select count(*)::int n from public.game9k_play_starts where user_id=$1 and game_id='purgeCutoff'",[player])).rows[0].n,1);
@@ -458,6 +460,7 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await admin.query('begin');await admin.query("select 1 from public.game9k_family_invites where code_hash='retention-a' for update");
   assert.equal((await b.query('select public.game9k_purge_expired_family_invites_batch(1) n')).rows[0].n,1);
   assert.equal((await b.query('select public.game9k_purge_expired_family_invites_batch(1) n')).rows[0].n,0);
+  assert.equal((await b.query('select public.game9k_retention_backlog() v')).rows[0].v.invitations_at_least,1);
   await admin.query('commit');assert.equal((await b.query('select public.game9k_purge_expired_family_invites_batch(1) n')).rows[0].n,1);
   assert.equal((await admin.query("select count(*)::int n from public.game9k_family_invites where code_hash='retention-live'")).rows[0].n,1);
 
