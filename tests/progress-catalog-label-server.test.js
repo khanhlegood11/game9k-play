@@ -22,3 +22,22 @@ test('errors and bad credentials do not leak tokens, bodies or network exception
  await assert.rejects(readVerifiedProgressCatalogLabels({token:'bad token',fetchImpl:async()=>{throw Error('should not call')}}),/Catalog label verification unavailable/);
  await assert.rejects(readVerifiedProgressCatalogLabels({token,fetchImpl:async()=>{throw Error(`private ${token}`)}}),e=>e.message==='Catalog label verification unavailable'&&!e.stack.includes(token));
 });
+test('deadline settles a stalled fetch and a late response cannot trigger later phases',{timeout:5000},async()=>{
+ let resolve,seenSignal,calls=0,cancelled=false;const fetchImpl=(url,opts)=>{calls++;seenSignal=opts.signal;return new Promise(r=>resolve=r)};
+ const pending=readVerifiedProgressCatalogLabels({token,fetchImpl,timeoutMs:40});await new Promise(r=>setImmediate(r));await assert.rejects(pending,/Catalog label verification unavailable/);assert.equal(seenSignal.aborted,true);assert.equal(calls,1);
+ const body=new ReadableStream({cancel(){cancelled=true}});resolve(new Response(body,{headers:{'content-type':'application/json'}}));await new Promise(r=>setImmediate(r));assert.equal(cancelled,true);assert.equal(calls,1);
+});
+test('deadline stops a blocked response body and fences later Vercel requests',{timeout:5000},async()=>{
+ let stream,calls=0,seenSignal;const fetchImpl=async(url,opts)=>{calls++;seenSignal=opts.signal;return new Response(new ReadableStream({start(c){stream=c}}),{headers:{'content-type':'application/json'}})};
+ const pending=readVerifiedProgressCatalogLabels({token,fetchImpl,timeoutMs:40});await assert.rejects(pending,/Catalog label verification unavailable/);assert.equal(seenSignal.aborted,true);assert.equal(calls,1);stream.enqueue(new TextEncoder().encode(JSON.stringify(alias)));stream.close();await new Promise(r=>setImmediate(r));assert.equal(calls,1);
+});
+test('caller cancellation is honored and removed listeners do not affect a later independent request',{timeout:5000},async()=>{
+ const already=new AbortController();already.abort();let calls=0;await assert.rejects(readVerifiedProgressCatalogLabels({token,signal:already.signal,fetchImpl:()=>{calls++}}),/Catalog label verification unavailable/);assert.equal(calls,0);
+ const control=new AbortController();let resolve;const pending=readVerifiedProgressCatalogLabels({token,signal:control.signal,fetchImpl:()=>{calls++;return new Promise(r=>resolve=r)}});await new Promise(r=>setImmediate(r));control.abort();await assert.rejects(pending,/Catalog label verification unavailable/);resolve(Response.json(alias));await new Promise(r=>setImmediate(r));assert.equal(calls,1);
+ const f=fixture({alterManifest:goodManifest});assert.equal((await readVerifiedProgressCatalogLabels({token,fetchImpl:f.fetchImpl})).catalogSha,sha);assert.equal(f.calls.length,8);
+ for(const timeoutMs of [0,-1,60001,NaN,1.5])await assert.rejects(readVerifiedProgressCatalogLabels({token,fetchImpl:f.fetchImpl,timeoutMs}),/Catalog label verification unavailable/);
+});
+test('a timed-out manifest cannot start GitHub reads even if its response eventually arrives',{timeout:5000},async()=>{
+ const f=fixture({alterManifest:goodManifest});let release,seen;const delayed=(url,opts)=>{if(url===`https://${host}/api/progress-label-catalog-manifest/`){seen=opts.signal;return new Promise(r=>release=()=>r(goodManifest(createProgressCatalogLabelManifest(require('../data/games.json'),{id:'dpl_123',sha,branch:'main',environment:'production'}))))}return f.fetchImpl(url,opts)};
+ const pending=readVerifiedProgressCatalogLabels({token,fetchImpl:delayed,timeoutMs:40});await assert.rejects(pending,/Catalog label verification unavailable/);assert.ok(seen.aborted);release();await new Promise(r=>setImmediate(r));assert.equal(f.calls.length,2);assert.ok(f.calls.every(c=>c.url.startsWith('https://api.vercel.com/')));
+});
