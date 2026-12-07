@@ -216,6 +216,16 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await b.query('commit');await assert.rejects(pending,/Invalid invitation/);
   assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links')).rows[0].n,0);
 
+  // A start that holds the profile lock first commits before opt-out. The
+  // waiting opt-out then removes both its history and the aggregate profile.
+  await as(a,player);const offSnapshot=(await a.query('select * from public.game9k_prepare_progress_consent(auth.uid())')).rows[0];
+  await b.query('begin');assert.equal((await b.query("select public.game9k_record_play_start('game0',$1,auth.uid()) ok",[offSnapshot.progress_epoch])).rows[0].ok,true);
+  pending=a.query('select public.game9k_disable_progress(auth.uid(),$1,$2) removed',[offSnapshot.progress_epoch,offSnapshot.consent_version]);await blocked(a);
+  await b.query('commit');assert.equal((await pending).rows[0].removed,true);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_play_starts where user_id=$1',[player])).rows[0].n,0);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_progress_profiles where user_id=$1',[player])).rows[0].n,0);
+  await b.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))");
+
   // Concurrent starts are serialized, including the tenth-event daily limit.
   for(let i=0;i<9;i++) await b.query('select public.game9k_record_play_start($1,(select progress_epoch from public.game9k_progress_profiles),auth.uid())',[`game${i}`]);
   await as(a,player); await b.query('begin');
