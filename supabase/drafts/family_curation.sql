@@ -44,13 +44,13 @@ grant execute on function public.game9k_prepare_family_game_review(text) to auth
 -- Do not filter by the player's private suppressions: doing so would disclose
 -- suppression state through this list. The mutation will still enforce it.
 create function public.game9k_family_curated_catalog(p_link_id uuid,p_expected_user_id uuid,p_progress_epoch uuid,p_after_game_id text default null,p_expected_catalog_epoch uuid default null)
-returns table(game_id text,curation_epoch uuid,review_revision uuid)
+returns table(game_id text,curation_epoch uuid,review_revision uuid,catalog_sha text)
 language plpgsql stable security definer set search_path = '' as $$
 begin
  if auth.uid() is null or p_expected_user_id is distinct from auth.uid() or p_link_id is null or p_progress_epoch is null or (p_after_game_id is not null and p_after_game_id !~ '^[a-zA-Z0-9_-]{1,80}$') or (p_after_game_id is null) <> (p_expected_catalog_epoch is null) then raise exception 'Catalog unavailable'; end if;
  -- A cursor is bound to the catalog epoch; it is not a frozen review snapshot.
  if p_expected_catalog_epoch is not null and not exists(select 1 from public.game9k_progress_catalog_state s where s.singleton and s.curation_epoch=p_expected_catalog_epoch) then raise exception 'Catalog unavailable'; end if;
- return query select c.game_id,s.curation_epoch,r.review_revision
+ return query select c.game_id,s.curation_epoch,r.review_revision,s.commit_sha
  from public.game9k_progress_catalog_state s
  join public.game9k_progress_catalog c on c.active
  join public.game9k_family_game_reviews r on r.game_id=c.game_id and r.approved and r.catalog_sha=s.commit_sha and r.catalog_epoch=s.curation_epoch
