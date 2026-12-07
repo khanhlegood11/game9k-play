@@ -33,6 +33,13 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   for(let i=0;i<12;i++) await admin.query('insert into public.game9k_progress_catalog(game_id) values($1)',[`game${i}`]);
   const as=async(c,id)=>{await c.query('set role authenticated'); await c.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);};
   for(const id of [parent,player,other]) { await as(a,id); await a.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))"); }
+  // Run the draft nickname restrictions on real PostgreSQL as well as PGlite.
+  await as(b,player);let unicodeProfile=(await b.query('select progress_epoch,nickname_revision from public.game9k_progress_profiles')).rows[0];
+  for(const point of [0x61c,0x200e,0x200f,0x2028,0x2029,0x202a,0x202b,0x202c,0x202d,0x202e,0x2066,0x2067,0x2068,0x2069])
+   await assert.rejects(b.query('select public.game9k_set_progress_nickname($1,auth.uid(),$2,$3)',['A'+String.fromCodePoint(point)+'B',unicodeProfile.progress_epoch,unicodeProfile.nickname_revision]),/Invalid nickname/);
+  await b.query('select public.game9k_set_progress_nickname($1,auth.uid(),$2,$3)',['علي',unicodeProfile.progress_epoch,unicodeProfile.nickname_revision]);
+  unicodeProfile=(await b.query('select progress_epoch,nickname_revision from public.game9k_progress_profiles')).rows[0];
+  await b.query("select public.game9k_set_progress_nickname('Sample',auth.uid(),$1,$2)",[unicodeProfile.progress_epoch,unicodeProfile.nickname_revision]);
   await as(a,parent); await as(b,player);
   const invite=async(c,role)=> (await c.query('select public.game9k_create_family_invite($1,true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles)) code',[role])).rows[0].code;
   const accept=(c,code,role)=>c.query("select public.game9k_accept_family_invite($1,$2,'Sample',true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select creator_nickname_version from public.game9k_preview_family_invite($1)),(select invitation_version from public.game9k_progress_profiles)) id",[code,role]);
