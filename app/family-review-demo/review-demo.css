@@ -1,0 +1,25 @@
+.review-demo-grid { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,.75fr); align-items:start; gap:20px; }
+.review-demo-primary { display:grid; gap:20px; min-width:0; }
+.review-demo-form { display:grid; gap:12px; }
+.review-demo-form h2,.review-demo-form p { margin:0; }
+.review-demo-form label,.review-demo-form legend { font-weight:700; }
+.review-demo-form select,.review-demo-form textarea { width:100%; min-width:0; padding:12px; border:1px solid var(--border); border-radius:var(--radius-control); background:var(--surface-field); color:var(--ink); font:inherit; }
+.review-demo-form textarea { resize:vertical; }
+.review-demo-form select { min-height:48px; }
+.review-demo-form fieldset { display:flex; flex-wrap:wrap; gap:12px 24px; min-width:0; margin:0; padding:16px; border:1px solid var(--border); border-radius:var(--radius-control); }
+.review-demo-form fieldset label { display:flex; align-items:center; gap:8px; min-height:44px; }
+.review-demo-form input { width:18px; height:18px; accent-color:var(--accent); }
+.review-demo-form > button { justify-self:start; }
+.review-demo-status { padding:12px; border-radius:var(--radius-control); background:var(--surface-field); }
+.review-demo-confirm { display:grid; gap:12px; border:1px solid var(--border); border-radius:var(--radius-control); padding:16px; }
+.review-demo-confirm h3,.review-demo-confirm p { margin:0; }
+.review-demo-feedback:empty { display:none; }
+.review-demo-history ol { display:grid; gap:12px; list-style:none; padding:0; margin:0; }
+.review-demo-history li { padding:16px; border:1px solid var(--border-subtle); border-radius:var(--radius-control); background:var(--surface-field); }
+.review-demo-history li div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+.review-demo-history li span { color:var(--ink-muted); font-size:14px; }
+.review-demo-history li p { margin:8px 0 0; white-space:pre-wrap; }
+.review-demo-pagination { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:20px; }
+.review-demo button:disabled { cursor:default; opacity:.55; }
+.review-demo-aside button { max-width:100%; }
+@media (max-width:760px) { .review-demo-grid { grid-template-columns:1fr; } .review-demo-form > button { width:100%; } }
