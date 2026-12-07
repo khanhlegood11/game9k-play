@@ -7,7 +7,7 @@ const languages = require('../data/translations.json');
 test('family demo copy covers every language without empty strings', () => {
  assert.deepEqual(Object.keys(translations).sort(),Object.keys(languages).sort());
  for(const [language,text] of Object.entries(translations)) {
-  assert.ok(text.length === 85 && text.every(value => typeof value === 'string' && value.trim()),language);
+  assert.ok(text.length === 88 && text.every(value => typeof value === 'string' && value.trim()),language);
   assert.equal(text[44],text[49],`${language}: consistent mutual sharing scope`);
  }
 });
@@ -22,7 +22,9 @@ test('family demo is development-only, opt-in, and never uses account or network
  assert.match(demo,/role="note"/);
  assert.match(demo,/aria-pressed=\{role === 'player'\}/);
  assert.match(demo,/aria-pressed=\{role === 'parent'\}/);
- assert.match(demo,/item\.style === 'direct'/);
+ assert.match(demo,/item\.style === 'direct' \? t\[85\] : t\[86\]/);
+ assert.match(demo,/style === 'direct' \? t\[85\] : t\[86\]/);
+ assert.match(demo,/family-demo-suggestion-preview/);
  assert.match(demo,/aria-live="polite"/);
  assert.match(demo,/activitySharing \? <><div className="family-demo-activity"/);
  assert.match(demo,/role === 'player' &&/);
