@@ -572,3 +572,34 @@ test('only the player can pause and resume activity sharing per parent',async()=
   await db.exec('reset role;set role anon');await assert.rejects(db.query('select public.game9k_fence_family_activity_sharing($1,$2,$3)',[link1,child,childEpoch]));
  }finally{await db.close()}
 });
+
+test('bounded parent activity read checks current account, epoch and per-link sharing version',async()=>{
+ const db=new PGlite();const as=async id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+ try{
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));await db.query('insert into auth.users(id) values ($1),($2),($3)',[parent,child,stranger]);await db.exec('set role authenticated');
+  for(const id of [parent,child,stranger]){await as(id);await db.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))")}
+  await as(child);const childEpoch=(await db.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  const code=(await db.query("select public.game9k_create_family_invite('player',true,auth.uid(),$1,(select invitation_version from public.game9k_progress_profiles)) code",[childEpoch])).rows[0].code;
+  await as(parent);const parentEpoch=(await db.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  const link=(await db.query("select public.game9k_accept_family_invite($1,'player','Sample',true,auth.uid(),$2,(select creator_nickname_version from public.game9k_preview_family_invite($1)),(select invitation_version from public.game9k_progress_profiles)) id",[code,parentEpoch])).rows[0].id;
+  const version=(await db.query('select activity_sharing_version from public.game9k_family_links where id=$1',[link])).rows[0].activity_sharing_version;
+  await db.exec('reset role');await db.query('update public.game9k_progress_profiles set participation_points=9007199254740993 where user_id=$1',[child]);
+  for(let i=0;i<10;i++)await db.query("insert into public.game9k_play_starts(user_id,game_id,play_date) values($1,$2,(now() at time zone 'UTC')::date - $3::integer)",[child,`game${i}`,i]);
+  await db.query("insert into public.game9k_play_starts(user_id,game_id,play_date) values($1,'old',(now() at time zone 'UTC')::date - 100)",[child]);
+  await db.exec('set role authenticated');
+  const read=()=>db.query('select public.game9k_read_family_activity($1,$2,$3,$4) data',[link,parent,parentEpoch,version]);
+  const payload=(await read()).rows[0].data;assert.deepEqual(Object.keys(payload).sort(),['participation_points','starts']);assert.equal(payload.participation_points,'9007199254740993');assert.equal(payload.starts.length,8);
+  assert.deepEqual(payload.starts.map(x=>x.game_id),Array.from({length:8},(_,i)=>`game${i}`));assert.ok(payload.starts.every(x=>Object.keys(x).sort().join(',')==='game_id,play_date' && /^\d{4}-\d{2}-\d{2}$/.test(x.play_date)));
+  await assert.rejects(db.query('select public.game9k_read_family_activity($1,$2,$3,$4)',[link,child,parentEpoch,version]),/Activity unavailable/);
+  await assert.rejects(db.query('select public.game9k_read_family_activity($1,$2,$3,$4)',[link,parent,childEpoch,version]),/Activity unavailable/);
+  await as(stranger);await assert.rejects(read(),/Activity unavailable/);
+  await as(child);await assert.rejects(db.query('select public.game9k_read_family_activity($1,$2,$3,$4)',[link,child,childEpoch,version]),/Activity unavailable/);
+  await db.query('select public.game9k_set_family_activity_sharing($1,auth.uid(),$2,$3,false)',[link,childEpoch,version]);await as(parent);await assert.rejects(read(),/Activity unavailable/);
+  await as(child);const paused=(await db.query('select activity_sharing_version from public.game9k_family_links where id=$1',[link])).rows[0].activity_sharing_version;
+  await db.query('select public.game9k_set_family_activity_sharing($1,auth.uid(),$2,$3,true)',[link,childEpoch,paused]);await as(parent);await assert.rejects(read(),/Activity unavailable/);
+  const fresh=(await db.query('select activity_sharing_version from public.game9k_family_links where id=$1',[link])).rows[0].activity_sharing_version;
+  assert.equal((await db.query('select public.game9k_read_family_activity($1,$2,$3,$4) data',[link,parent,parentEpoch,fresh])).rows[0].data.starts.length,8);
+  await db.exec('reset role;set role anon');await assert.rejects(db.query('select public.game9k_read_family_activity($1,$2,$3,$4)',[link,parent,parentEpoch,fresh]));
+ }finally{await db.close()}
+});
