@@ -21,7 +21,7 @@ export default function FamilyDemo() {
   const [sharingPrompt, setSharingPrompt] = useState(null);
   const [unlinkPrompt, setUnlinkPrompt] = useState(null);
   const [removePrompt, setRemovePrompt] = useState(null);
-  const [{ linked, linkRevision, activitySharing, sharingRevision, sharingMessage, invitation, connectionMessage, suggestionRevision, suggestions, dismissed, parentMessage, playerMessage }, dispatch] = useReducer(familyDemoReducer, initialFamilyDemoState);
+  const [{ linked, linkRevision, activitySharing, sharingRevision, sharingMessage, invitation, invitationRevision, connectionMessage, suggestionRevision, suggestions, dismissed, parentMessage, playerMessage }, dispatch] = useReducer(familyDemoReducer, initialFamilyDemoState);
   const suggestionsHeading = useRef(null);
   const dismissedHeading = useRef(null);
   const connectionHeading = useRef(null);
@@ -35,7 +35,7 @@ export default function FamilyDemo() {
   useEffect(() => { if (removePrompt) removePromptHeading.current?.focus(); }, [removePrompt]);
   const changeRole = next => { setRole(next); setSharingConfirmed(false); setSharingPrompt(null); setUnlinkPrompt(null); setRemovePrompt(null); dispatch({type: next === 'player' ? 'clear-player-message' : 'clear-parent-message'}); };
   const connectionAction = type => {
-    dispatch({type, role, confirmed: sharingConfirmed});
+    dispatch({type, role, confirmed: sharingConfirmed, expectedRevision:invitationRevision});
     setSharingConfirmed(false);
     setSharingPrompt(null);
     setUnlinkPrompt(null);
