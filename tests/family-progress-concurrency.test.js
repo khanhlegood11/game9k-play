@@ -286,6 +286,21 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await b.query('commit');await assert.rejects(pending,/Game unavailable/);
   assert.notEqual((await b.query("select suppression_version from public.game9k_family_suppressed_games where game_id='game1'")).rows[0].suppression_version,suppression);
 
+  // A successful fence invalidates an unlink queued under the old challenge.
+  const unlinkEpoch=(await b.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  let unlinkChallenge=(await b.query('select public.game9k_prepare_unlink_family($1,auth.uid(),$2) token',[newLink,unlinkEpoch])).rows[0].token;
+  await b.query('begin');assert.equal((await b.query('select public.game9k_fence_unlink_family($1,auth.uid(),$2) linked',[newLink,unlinkEpoch])).rows[0].linked,true);
+  pending=c.query('select public.game9k_unlink_family($1,auth.uid(),$2,$3)',[newLink,unlinkEpoch,unlinkChallenge]);pending.catch(()=>{});await blocked(c);
+  await b.query('commit');await assert.rejects(pending,/Link changed or confirmation expired/);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links where id=$1',[newLink])).rows[0].n,1);
+
+  // If unlink commits first, a waiting fence observes the link unavailable.
+  unlinkChallenge=(await b.query('select public.game9k_prepare_unlink_family($1,auth.uid(),$2) token',[newLink,unlinkEpoch])).rows[0].token;
+  await b.query('begin');await b.query('select public.game9k_unlink_family($1,auth.uid(),$2,$3)',[newLink,unlinkEpoch,unlinkChallenge]);
+  pending=c.query('select public.game9k_fence_unlink_family($1,auth.uid(),$2) linked',[newLink,unlinkEpoch]);await blocked(c);
+  await b.query('commit');assert.equal((await pending).rows[0].linked,false);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links where id=$1',[newLink])).rows[0].n,0);
+
  } finally {
   await Promise.all(clients.map(c=>c.end().catch(()=>{})));
   if(started) run('pg_ctl',['-D',data,'-m','immediate','-w','stop']);
