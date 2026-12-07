@@ -51,3 +51,36 @@ test('nickname change with lost response fences old edit and invalidates old inv
   assert.equal(calls.filter(c=>c.id===parent&&c.name==='game9k_set_progress_nickname').length,2);
  }finally{await db.close()}
 });
+
+test('aborted transport can settle after commit and an older fence can supersede a newer observation',{timeout:20000},async()=>{
+ const db=new PGlite();const wait=()=>{let resolve;const promise=new Promise(r=>{resolve=r});return {promise,resolve}};
+ const editCommitted=wait(),editReply=wait(),fenceDispatched=wait(),fenceRelease=wait(),fenceFinished=wait();let editMode='delay',fenceMode='hold',edits=0;
+ try{
+  await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));await db.query('insert into auth.users values($1)',[parent]);await db.exec('set role authenticated');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[parent]);
+  await db.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))");
+  const p=(await db.query('select progress_epoch,nickname_revision from public.game9k_progress_profiles')).rows[0];const v={userId:parent,epoch:p.progress_epoch,version:p.nickname_revision};
+  const client=createClient('https://project.invalid','mock-key',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},accessToken:async()=>`mock-${parent}`,global:{fetch:async(url,opts)=>{
+   const u=new URL(url),name=u.pathname.split('/').at(-1);assert.equal(u.origin,'https://project.invalid');assert.equal(u.pathname,`/rest/v1/rpc/${name}`);assert.equal(new Headers(opts.headers).get('authorization'),`Bearer mock-${parent}`);const body=JSON.parse(opts.body);
+   try{
+    if(name==='game9k_set_progress_nickname'){
+     edits++;await db.query('select public.game9k_set_progress_nickname($1,$2,$3,$4)',[body.p_nickname,body.p_expected_user_id,body.p_progress_epoch,body.p_nickname_revision]);
+     if(editMode==='delay'){editMode='normal';editCommitted.resolve();await editReply.promise}return new Response(null,{status:204});
+    }
+    if(name==='game9k_fence_progress_nickname'){
+     if(fenceMode==='hold'){fenceMode='normal';fenceDispatched.resolve();await fenceRelease.promise;const rows=(await db.query('select * from public.game9k_fence_progress_nickname($1,$2)',[body.p_expected_user_id,body.p_progress_epoch])).rows;fenceFinished.resolve();return Response.json(rows)}
+     return Response.json((await db.query('select * from public.game9k_fence_progress_nickname($1,$2)',[body.p_expected_user_id,body.p_progress_epoch])).rows);
+    }
+    throw Error('unexpected');
+   }catch{return Response.json({message:'simulated failure'},{status:400})}
+  }}});
+  const ctrl=new AbortController(),pending=changeProgressNickname(client,v,'Committed',true,ctrl.signal);await editCommitted.promise;ctrl.abort();
+  const unknown=await pending;assert.equal(unknown.status,'unknown');assert.equal(edits,1);assert.equal((await db.query('select nickname from public.game9k_progress_profiles')).rows[0].nickname,'Committed');editReply.resolve();
+  // Simulated network holds the first fence before the DB receives it.
+  const firstController=new AbortController(),first=unknown.reconcile(firstController.signal);await fenceDispatched.promise;firstController.abort();assert.deepEqual(await first,{status:'unknown'});
+  const observed=await unknown.reconcile(sig());assert.equal(observed.status,'observed');assert.equal(observed.nickname,'Committed');
+  fenceRelease.resolve();await fenceFinished.promise;
+  const stale=await changeProgressNickname(client,{userId:parent,epoch:v.epoch,version:observed.version},'Should not apply',true,sig());assert.equal(stale.status,'unknown');assert.equal((await db.query('select nickname from public.game9k_progress_profiles')).rows[0].nickname,'Committed');
+  assert.equal((await stale.reconcile(sig())).nickname,'Committed');assert.equal(edits,2);
+ }finally{editReply.resolve();fenceRelease.resolve();await db.close()}
+});
