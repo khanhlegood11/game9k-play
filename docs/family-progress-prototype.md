@@ -474,3 +474,31 @@ No real Supabase network or UI has been connected. Isolated tests cover lost
 responses and both PostgreSQL lock orderings. Tests that use inline preparation
 for legacy flows must not be copied into production as a substitute for capturing
 the challenge before user confirmation.
+
+### Invitation creation/cancellation with ambiguous responses
+
+The draft `game9k_fence_family_invites` verifies the caller's account and opt-in
+epoch, locks that profile, rotates its invitation version and returns only the
+number of unexpired, unused invitations at that instant. An older create/cancel
+request that arrives after the fence conflicts; if it committed first the count
+reflects the state under the lock. Already issued codes remain valid until used,
+cancelled or expired, and an acceptance by another participant may still occur
+later. The count does not prove whether a specific operation succeeded or who
+consumed an invitation. The database stores hashes, not recoverable bearer codes;
+a code lost with a create response cannot be fetched from this fence. A user
+wishing to revoke all pending codes must see that consequence and explicitly
+confirm a new cancellation against fresh state.
+
+The fence itself may time out. Repeating it invalidates other pending create or
+cancel confirmations and can cause either participant's prepared unlink to
+conflict; it does not cancel invitations. It is a point-in-time observation, not
+a guarantee of future state. The unwired `lib/family-invitation-actions.js`
+adapter captures user-scoped state before confirmation, treats any unconfirmed
+response as unknown and never automatically retries the original mutation. A
+successful creation returns a bearer secret only to the caller: do not log it,
+store it unnecessarily, put it in URLs or expose it to another account. The UI
+must verify account/session revision before showing any result and request a new
+confirmation after a conflict. Tests cover lost create/cancel responses, both
+PostgreSQL lock orderings and mocked Supabase transport; no live RPC or interface
+is connected. Privacy, real network errors, cross-device state, cleanup scheduling
+and abuse/rate limits remain release blockers.

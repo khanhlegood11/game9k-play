@@ -49,6 +49,30 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   };
   for(const [client,name] of [[a,'family-test-a'],[b,'family-test-b'],[c,'family-test-c']]) {client._familyName=name; await client.query(`set application_name='${name}'`);}
 
+  // Reconciliation wins over an older create; no bearer code is issued.
+  let invSnapshot=(await a.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];
+  await as(c,parent);await a.query('begin');assert.equal((await a.query('select public.game9k_fence_family_invites(auth.uid(),$1) n',[invSnapshot.progress_epoch])).rows[0].n,0);
+  let invPending=c.query("select public.game9k_create_family_invite('parent',true,auth.uid(),$1,$2)",[invSnapshot.progress_epoch,invSnapshot.invitation_version]);invPending.catch(()=>{});await blocked(c);
+  await a.query('commit');await assert.rejects(invPending,/Invitations changed/);
+
+  // When create commits first, the fence waits and observes one pending code.
+  invSnapshot=(await a.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];
+  await a.query('begin');await a.query("select public.game9k_create_family_invite('parent',true,auth.uid(),$1,$2)",[invSnapshot.progress_epoch,invSnapshot.invitation_version]);
+  invPending=c.query('select public.game9k_fence_family_invites(auth.uid(),$1) n',[invSnapshot.progress_epoch]);await blocked(c);
+  await a.query('commit');assert.equal((await invPending).rows[0].n,1);
+
+  // When reconciliation wins first, an earlier cancel cannot delete the code.
+  invSnapshot=(await a.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];
+  await a.query('begin');assert.equal((await a.query('select public.game9k_fence_family_invites(auth.uid(),$1) n',[invSnapshot.progress_epoch])).rows[0].n,1);
+  invPending=c.query('select public.game9k_cancel_family_invites(auth.uid(),$1,$2)',[invSnapshot.progress_epoch,invSnapshot.invitation_version]);invPending.catch(()=>{});await blocked(c);
+  await a.query('commit');await assert.rejects(invPending,/Invitations changed/);
+
+  // When cancellation commits first, reconciliation observes no pending codes.
+  invSnapshot=(await a.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];
+  await a.query('begin');await a.query('select public.game9k_cancel_family_invites(auth.uid(),$1,$2)',[invSnapshot.progress_epoch,invSnapshot.invitation_version]);
+  invPending=c.query('select public.game9k_fence_family_invites(auth.uid(),$1) n',[invSnapshot.progress_epoch]);await blocked(c);
+  await a.query('commit');assert.equal((await invPending).rows[0].n,0);
+
   // Cancellation first fences a delayed create, even when no invite exists.
   let state=(await a.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];
   await a.query('begin');await a.query('select public.game9k_cancel_family_invites(auth.uid(),$1,$2)',[state.progress_epoch,state.invitation_version]);
