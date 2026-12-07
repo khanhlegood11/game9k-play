@@ -5,15 +5,16 @@ import { useLanguage } from '../components/language';
 import translations from '../../data/family-demo-translations.json';
 import { familyDemoReducer, initialFamilyDemoState } from '../../lib/family-demo-state';
 import { getSampleMilestoneProgress } from '../../lib/family-demo-milestones';
+import { SAMPLE_GAMES as samples, addSampleStart } from '../../lib/family-demo-plays';
 import './family-demo.css';
 
 // Examples only. No data is sent, read or retained outside React state.
-const samples = ['Merge Royal', 'Falling Fruits', '2048 Cube Run'];
 export default function FamilyDemo() {
   const { lang } = useLanguage();
   const t = translations[lang];
   const [role, setRole] = useState('player');
-  const [played, setPlayed] = useState(false);
+  const [played, setPlayed] = useState([]);
+  const [gameToPlay, setGameToPlay] = useState(samples[0]);
   const [game, setGame] = useState(samples[0]);
   const [style, setStyle] = useState('direct');
   const [sharingConfirmed, setSharingConfirmed] = useState(false);
@@ -59,7 +60,8 @@ export default function FamilyDemo() {
     connectionHeading.current?.focus();
   };
   const cancelUnlink = () => { setUnlinkPrompt(null); connectionHeading.current?.focus(); };
-  const count = played ? 4 : 3;
+  const count = 3 + played.length;
+  const hasPlayed = played.includes(gameToPlay);
   const milestone = getSampleMilestoneProgress(count);
   const formatPoints = value => new Intl.NumberFormat(lang).format(value);
   return <main className="family-demo">
@@ -69,7 +71,7 @@ export default function FamilyDemo() {
     <div className="family-demo-layout">
       <div className="family-demo-primary">
         {role === 'player' ? <>
-          <section className="family-demo-card family-demo-score"><div className="family-demo-score-head"><div><p className="family-demo-eyebrow">{t[6]}</p><strong><bdi>{formatPoints(count)}</bdi></strong></div><div className="family-demo-today"><span>{t[7]}</span><b>{played ? 1 : 0} / 10</b></div></div><progress max="10" value={played ? 1 : 0} aria-label={t[7]} /><p>{t[8]}</p><button className="family-demo-action" type="button" onClick={() => setPlayed(true)} disabled={played}>{played ? t[10] : t[9]}</button><p className="family-demo-detail"><strong>{t[26]}</strong> · {t[27]}</p><div className="family-demo-divider" /><h2 className="family-demo-milestone-heading">{t[72]}</h2><p>{t[77]}</p>{milestone.next !== null ? <><p>{t[73]}: <bdi>{formatPoints(milestone.next)}</bdi> {t[74]}</p><progress max={milestone.next} value={count} aria-label={t[78]} aria-valuetext={`${formatPoints(count)} / ${formatPoints(milestone.next)} ${t[74]}`} /></> : <p>{t[76]}</p>}<p className="family-demo-feedback" role="status" aria-live="polite">{played && milestone.achieved !== null ? <>{t[75]}: <bdi>{formatPoints(milestone.achieved)}</bdi> {t[74]}</> : ''}</p></section>
+          <section className="family-demo-card family-demo-score"><div className="family-demo-score-head"><div><p className="family-demo-eyebrow">{t[6]}</p><strong><bdi>{formatPoints(count)}</bdi></strong></div><div className="family-demo-today"><span>{t[7]}</span><b>{played.length} / 10</b></div></div><progress max="10" value={played.length} aria-label={t[7]} /><p>{t[8]}</p><p>{t[90]}</p><div className="family-demo-play-form"><label>{t[89]}<select value={gameToPlay} onChange={e => setGameToPlay(e.target.value)}>{samples.map(g => <option key={g} value={g}>{g}</option>)}</select></label><button className="family-demo-action" type="button" onClick={() => setPlayed(current => addSampleStart(current, gameToPlay))} disabled={hasPlayed}>{hasPlayed ? t[10] : t[9]}</button></div><p className="family-demo-detail"><strong>{t[26]}</strong> · {t[27]}</p><div className="family-demo-divider" /><h2 className="family-demo-milestone-heading">{t[72]}</h2><p>{t[77]}</p>{milestone.next !== null ? <><p>{t[73]}: <bdi>{formatPoints(milestone.next)}</bdi> {t[74]}</p><progress max={milestone.next} value={count} aria-label={t[78]} aria-valuetext={`${formatPoints(count)} / ${formatPoints(milestone.next)} ${t[74]}`} /></> : <p>{t[76]}</p>}<p className="family-demo-feedback" role="status" aria-live="polite">{played.length > 0 && milestone.achieved !== null ? <>{t[75]}: <bdi>{formatPoints(milestone.achieved)}</bdi> {t[74]}</> : ''}</p></section>
           <section className="family-demo-card"><p className="family-demo-eyebrow">{t[11]}</p><h2 ref={suggestionsHeading} tabIndex={-1}>{t[31]}</h2>
             <p>{t[12]}</p>
             {linked && suggestions.length ? <ul className="family-demo-list">{suggestions.map(item => <li className="family-demo-game" key={item.game}><span className="family-demo-game-art" aria-hidden="true">✦</span><div className="family-demo-game-info"><strong dir="auto">{item.game}</strong><p>{t[11]} · {item.style === 'direct' ? t[20] : t[21]}</p><p>{item.style === 'direct' ? t[85] : t[86]}</p></div><button type="button" className="family-demo-secondary" aria-label={`${t[32]}: ${item.game}`} onClick={() => dismiss(item.game)}>{t[32]}</button></li>)}</ul> : <p>{linked ? t[33] : t[55]}</p>}
@@ -78,7 +80,7 @@ export default function FamilyDemo() {
             <p className="family-demo-feedback" role="status" aria-live="polite">{playerMessage !== null ? t[playerMessage] : ''}</p>
           </section>
         </> : <>
-          {linked ? <><section className="family-demo-card"><p className="family-demo-eyebrow">{t[15]}</p><h2>{t[29]}</h2>{activitySharing ? <><div className="family-demo-activity"><span className="family-demo-game-art" aria-hidden="true">▶</span><div><strong>Merge Royal</strong><p>{t[16]} · {t[7]}</p></div></div><p>{t[17]}</p></> : <p role="status">{t[70]}</p>}</section>
+          {linked ? <><section className="family-demo-card"><p className="family-demo-eyebrow">{t[15]}</p><h2>{t[29]}</h2>{activitySharing ? <>{played.length ? <ul className="family-demo-list">{played.map(name => <li className="family-demo-activity" key={name}><span className="family-demo-game-art" aria-hidden="true">▶</span><div><strong dir="auto">{name}</strong><p>{t[16]} · {t[7]}</p></div></li>)}</ul> : <p>{t[88]}</p>}<p>{t[17]}</p><p>{t[90]}</p></> : <p role="status">{t[70]}</p>}</section>
           {activitySharing && <section className="family-demo-card family-demo-shared-score"><h2>{t[84]}</h2><p className="family-demo-shared-total"><strong><bdi>{formatPoints(count)}</bdi></strong> {t[74]}</p><p>{t[77]}</p>{milestone.next !== null ? <><p>{t[73]}: <bdi>{formatPoints(milestone.next)}</bdi> {t[74]}</p><progress max={milestone.next} value={count} aria-label={t[78]} aria-valuetext={`${formatPoints(count)} / ${formatPoints(milestone.next)} ${t[74]}`} /></> : <p>{t[76]}</p>}</section>}
           <section className="family-demo-card"><p className="family-demo-eyebrow">{t[11]}</p><h2>{t[18]}</h2><div className="family-demo-form"><label>{t[31]}<select value={game} onChange={e => {setGame(e.target.value); dispatch({type: 'clear-parent-message'});}}>{samples.map(g=><option key={g} value={g}>{g}</option>)}</select></label><fieldset><legend>{t[19]}</legend><label><input type="radio" name="style" value="direct" checked={style === 'direct'} onChange={e=>{setStyle(e.target.value);dispatch({type: 'clear-parent-message'});}} /> {t[20]}</label><label><input type="radio" name="style" value="gentle" checked={style === 'gentle'} onChange={e=>{setStyle(e.target.value);dispatch({type: 'clear-parent-message'});}} /> {t[21]}</label></fieldset><p>{t[22]}</p><div className="family-demo-suggestion-preview"><strong>{t[87]}</strong><p><bdi>{game}</bdi></p><p>{style === 'direct' ? t[85] : t[86]}</p></div><button type="button" className="family-demo-action" onClick={suggest}>{t[23]}</button><p className="family-demo-feedback" role="status" aria-live="polite">{parentMessage !== null ? t[parentMessage] : ''}</p></div></section></> : <section className="family-demo-card"><p>{t[59]}</p><p>{t[55]}</p></section>}
         </>}
