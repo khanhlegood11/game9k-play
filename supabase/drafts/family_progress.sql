@@ -338,6 +338,29 @@ begin
  delete from public.game9k_family_invites where creator_id in (parent, player) and used_at is null;
  update public.game9k_progress_profiles set invitation_version=gen_random_uuid() where user_id in (parent, player);
 end $$;
+-- Resolve an uncertain unlink for this account and exact link ID. If still
+-- linked, invalidate this actor's pending confirmation under the same profile
+-- locks used by unlink. A false result means unavailable to this account, not
+-- proof which action removed it. A later relink uses a fresh link ID.
+create function public.game9k_fence_unlink_family(p_link_id uuid, p_expected_user_id uuid, p_progress_epoch uuid) returns boolean language plpgsql security definer set search_path = '' as $$
+declare parent uuid; player uuid; locked integer;
+begin
+ if auth.uid() is null or p_link_id is null or p_expected_user_id is distinct from auth.uid() or p_progress_epoch is null then raise exception 'Invalid request'; end if;
+ select parent_id,player_id into parent,player from public.game9k_family_links where id=p_link_id and (parent_id=auth.uid() or player_id=auth.uid());
+ if not found then
+  perform 1 from public.game9k_progress_profiles where user_id=auth.uid() and progress_epoch=p_progress_epoch for update;
+  if not found then raise exception 'Progress not enabled or changed'; end if;
+  return false;
+ end if;
+ perform 1 from public.game9k_progress_profiles where user_id in (parent,player) order by user_id for update;
+ get diagnostics locked = row_count;
+ if not exists(select 1 from public.game9k_progress_profiles where user_id=auth.uid() and progress_epoch=p_progress_epoch) then raise exception 'Progress not enabled or changed'; end if;
+ perform 1 from public.game9k_family_links where id=p_link_id and parent_id=parent and player_id=player for update;
+ if not found then return false; end if;
+ if locked <> 2 then raise exception 'Link unavailable'; end if;
+ delete from public.game9k_family_unlink_challenges where link_id=p_link_id and actor_id=auth.uid();
+ return true;
+end $$;
 -- Take participant profile locks in user-ID order, matching unlink/accept.
 -- Callers must capture account/epoch and the link version before confirming.
 -- A dismissal or restore invalidates old suggestions across all player links.
@@ -455,5 +478,5 @@ begin
 end $$;
 revoke all on function public.game9k_purge_expired_unlink_challenges() from public, anon, authenticated;
 grant execute on function public.game9k_purge_expired_unlink_challenges() to service_role;
-revoke all on function public.game9k_prepare_progress_consent(uuid), public.game9k_fence_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid,uuid), public.game9k_fence_progress_nickname(uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean,uuid,uuid,uuid), public.game9k_accept_family_invite(text,text,text,boolean,uuid,uuid,uuid), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(uuid,uuid,uuid), public.game9k_prepare_unlink_family(uuid,uuid,uuid), public.game9k_unlink_family(uuid,uuid,uuid,uuid), public.game9k_recommend_game(uuid,text,text,uuid,uuid,uuid), public.game9k_dismiss_recommendation(uuid,uuid,uuid), public.game9k_restore_suppressed_game(text,uuid,uuid,uuid), public.game9k_remove_recommendation(uuid,uuid,uuid) from public, anon;
-grant execute on function public.game9k_prepare_progress_consent(uuid), public.game9k_fence_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid,uuid), public.game9k_fence_progress_nickname(uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean,uuid,uuid,uuid), public.game9k_accept_family_invite(text,text,text,boolean,uuid,uuid,uuid), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(uuid,uuid,uuid), public.game9k_prepare_unlink_family(uuid,uuid,uuid), public.game9k_unlink_family(uuid,uuid,uuid,uuid), public.game9k_recommend_game(uuid,text,text,uuid,uuid,uuid), public.game9k_dismiss_recommendation(uuid,uuid,uuid), public.game9k_restore_suppressed_game(text,uuid,uuid,uuid), public.game9k_remove_recommendation(uuid,uuid,uuid) to authenticated;
+revoke all on function public.game9k_prepare_progress_consent(uuid), public.game9k_fence_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid,uuid), public.game9k_fence_progress_nickname(uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean,uuid,uuid,uuid), public.game9k_accept_family_invite(text,text,text,boolean,uuid,uuid,uuid), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(uuid,uuid,uuid), public.game9k_prepare_unlink_family(uuid,uuid,uuid), public.game9k_unlink_family(uuid,uuid,uuid,uuid), public.game9k_fence_unlink_family(uuid,uuid,uuid), public.game9k_recommend_game(uuid,text,text,uuid,uuid,uuid), public.game9k_dismiss_recommendation(uuid,uuid,uuid), public.game9k_restore_suppressed_game(text,uuid,uuid,uuid), public.game9k_remove_recommendation(uuid,uuid,uuid) from public, anon;
+grant execute on function public.game9k_prepare_progress_consent(uuid), public.game9k_fence_progress_consent(uuid), public.game9k_enable_progress(boolean,text,uuid,uuid), public.game9k_set_progress_nickname(text,uuid,uuid,uuid), public.game9k_fence_progress_nickname(uuid,uuid), public.game9k_disable_progress(uuid,uuid,uuid), public.game9k_record_play_start(text,uuid,uuid), public.game9k_create_family_invite(text,boolean,uuid,uuid,uuid), public.game9k_accept_family_invite(text,text,text,boolean,uuid,uuid,uuid), public.game9k_preview_family_invite(text), public.game9k_family_counterpart(uuid), public.game9k_family_score(uuid), public.game9k_cancel_family_invites(uuid,uuid,uuid), public.game9k_prepare_unlink_family(uuid,uuid,uuid), public.game9k_unlink_family(uuid,uuid,uuid,uuid), public.game9k_fence_unlink_family(uuid,uuid,uuid), public.game9k_recommend_game(uuid,text,text,uuid,uuid,uuid), public.game9k_dismiss_recommendation(uuid,uuid,uuid), public.game9k_restore_suppressed_game(text,uuid,uuid,uuid), public.game9k_remove_recommendation(uuid,uuid,uuid) to authenticated;

@@ -455,7 +455,22 @@ The unlink challenge is not proof that a user saw or understood a confirmation.
 A compromised/malicious client can call the RPC directly. The UI must describe
 the broad revocation effects and obtain a new action after any conflict or
 expiry. If unlink times out, it may have succeeded; reading an existing link
-before a delayed unlink arrives does not settle the outcome. The reconciliation
-and cancellation semantics for that case are not yet implemented. Tests use
-inline preparation for legacy flows only; it must not be copied into production
-as a substitute for capturing the challenge before user confirmation.
+before a delayed unlink arrives does not settle the outcome. The draft
+`game9k_fence_unlink_family` takes the same participant locks as unlink and
+invalidates only the caller's pending challenge. If unlink committed first it
+observes the exact link as unavailable; if the fence wins, the caller's old
+unlink fails. An unavailable result also covers an unrelated or nonexistent
+link and does **not** prove which action removed it or that invitations were
+revoked. A linked result does not stop the other participant's own confirmed
+unlink, opt-out, or subsequent changes. Relinking creates a new link ID. A fence
+can itself time out; retrying it may cancel a later confirmation by the caller.
+Always recheck account and session revision before displaying the observation.
+
+The unwired `lib/family-unlink-actions.js` adapter requires an explicit captured
+confirmation, treats errors and aborted responses as unknown, and only offers
+fence reconciliation without automatic unlink retries. It returns the captured
+account and link IDs so the future UI can reject responses from an old session.
+No real Supabase network or UI has been connected. Isolated tests cover lost
+responses and both PostgreSQL lock orderings. Tests that use inline preparation
+for legacy flows must not be copied into production as a substitute for capturing
+the challenge before user confirmation.
