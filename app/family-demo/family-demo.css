@@ -70,3 +70,7 @@
 .family-demo-shared-score .family-demo-shared-total strong { font-size: clamp(36px, 5vw, 48px); color: var(--ink); }
 .family-demo-shared-score progress { margin-top: 0; }
 .family-demo-suggestion-preview { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); background: var(--surface-field); }
+.family-demo-play-form { display: grid; justify-items: start; gap: 12px; }
+.family-demo-play-form label { display: grid; gap: 8px; max-width: 100%; font-weight: 700; }
+.family-demo-play-form select { min-height: 48px; max-width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-field); color: var(--ink); }
+@media (max-width: 760px) { .family-demo-play-form, .family-demo-play-form label { width: 100%; } }

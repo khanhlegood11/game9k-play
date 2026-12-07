@@ -7,7 +7,7 @@ const languages = require('../data/translations.json');
 test('family demo copy covers every language without empty strings', () => {
  assert.deepEqual(Object.keys(translations).sort(),Object.keys(languages).sort());
  for(const [language,text] of Object.entries(translations)) {
-  assert.ok(text.length === 88 && text.every(value => typeof value === 'string' && value.trim()),language);
+  assert.ok(text.length === 91 && text.every(value => typeof value === 'string' && value.trim()),language);
   assert.equal(text[44],text[49],`${language}: consistent mutual sharing scope`);
  }
 });
@@ -26,7 +26,9 @@ test('family demo is development-only, opt-in, and never uses account or network
  assert.match(demo,/style === 'direct' \? t\[85\] : t\[86\]/);
  assert.match(demo,/family-demo-suggestion-preview/);
  assert.match(demo,/aria-live="polite"/);
- assert.match(demo,/activitySharing \? <><div className="family-demo-activity"/);
+ assert.match(demo,/activitySharing \? <>{played.length \?/);
+ assert.match(demo,/played.map\(name =>/);
+ assert.match(demo,/addSampleStart\(current, gameToPlay\)/);
  assert.match(demo,/role === 'player' &&/);
  assert.match(demo,/expectedRevision:sharingPrompt.revision/);
  assert.match(demo,/expectedRevision:unlinkPrompt.revision/);
@@ -38,8 +40,8 @@ test('family demo is development-only, opt-in, and never uses account or network
  assert.match(demo,/activitySharing && <section className="family-demo-card family-demo-shared-score"/);
  assert.match(demo,/family-demo-shared-total/);
  assert.match(demo,/aria-valuetext=/);
- assert.match(demo,/played && milestone.achieved/);
- assert.match(demo,/disabled=\{played\}/);
+ assert.match(demo,/played.length > 0 && milestone.achieved/);
+ assert.match(demo,/disabled=\{hasPlayed\}/);
 });
 
 
