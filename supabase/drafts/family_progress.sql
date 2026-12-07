@@ -51,6 +51,7 @@ create table public.game9k_family_invites (
   expires_at timestamptz not null default (now() + interval '24 hours'),
   used_at timestamptz
 );
+create index game9k_family_invites_expiry_idx on public.game9k_family_invites(expires_at,id);
 create table public.game9k_family_links (
   id uuid primary key default gen_random_uuid(),
   parent_id uuid not null references public.game9k_progress_profiles(user_id) on delete cascade,
@@ -578,6 +579,22 @@ begin
 end $$;
 revoke all on function public.game9k_purge_expired_family_invites() from public, anon, authenticated;
 grant execute on function public.game9k_purge_expired_family_invites() to service_role;
+-- Small batches for a future trusted scheduler. Expiry is checked against a
+-- server timestamp captured once; zero can mean eligible rows are locked.
+create function public.game9k_purge_expired_family_invites_batch(p_limit integer) returns integer language plpgsql security definer set search_path = '' as $$
+declare removed integer; cutoff timestamptz := clock_timestamp();
+begin
+ if p_limit is null or p_limit < 1 or p_limit > 1000 then raise exception 'Invalid purge request'; end if;
+ with picked as (
+  select id from public.game9k_family_invites where expires_at <= cutoff
+  order by expires_at,id limit p_limit for update skip locked
+ )
+ delete from public.game9k_family_invites i using picked p where i.id=p.id;
+ get diagnostics removed = row_count;
+ return removed;
+end $$;
+revoke all on function public.game9k_purge_expired_family_invites_batch(integer) from public, anon, authenticated;
+grant execute on function public.game9k_purge_expired_family_invites_batch(integer) to service_role;
 -- Scheduler must invoke this service-only function; it never removes recent
 -- activity. The aggregate score remains until the owner disables progress.
 create function public.game9k_purge_old_play_starts(p_before date) returns bigint language plpgsql security definer set search_path = '' as $$
