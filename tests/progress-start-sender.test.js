@@ -70,3 +70,34 @@ test('Supabase client builds the expected RPC request against a mocked transport
  assert.equal(captured.options.method,'POST');assert.equal(captured.options.signal,r.signal);
  assert.deepEqual(JSON.parse(captured.options.body),{p_game_id:key,p_progress_epoch:epoch,p_expected_user_id:player});
 });
+
+test('sender stops waiting on abort and ignores a late success or rejection', {timeout:3000},async()=>{
+ for(const late of ['resolve','reject']){
+  let settle,dispatched;const begun=new Promise(r=>dispatched=r);const c=new AbortController();let calls=0;
+  const client={rpc:()=>({abortSignal:()=>{calls++;dispatched();return new Promise((resolve,reject)=>{settle=late==='resolve'?()=>resolve({data:true}):()=>reject(Error('secret'))})}})};
+  const pending=sendProgressStart(client,{...request(),signal:c.signal});await begun;c.abort();await assert.rejects(pending,e=>e.message==='Participation unavailable');assert.equal(calls,1);settle();await new Promise(r=>setImmediate(r));
+ }
+ await assert.rejects(sendProgressStart({rpc:()=>{}},{...request(),signal:{aborted:false}}),/Participation unavailable/);
+});
+
+test('local cancellation can settle before an already-committed start response', {timeout:20000},async()=>{
+ const {createClient}=require('@supabase/supabase-js');const {createProgressContext}=require('../lib/progress-context');const db=new PGlite();let store;
+ let committed,release;const started=new Promise(r=>committed=r),gate=new Promise(r=>release=r);let calls=0;
+ try{
+  await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));await db.query('insert into auth.users values($1)',[player]);const url='https://example.invalid/game',gameKey=await progressGameKey(url,webcrypto);await db.query('insert into public.game9k_progress_catalog(game_id) values($1)',[gameKey]);
+  await db.exec('set role authenticated');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[player]);await db.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))");
+  const supabase=createClient('https://project.invalid','mock-key',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},accessToken:async()=>`mock-${player}`,global:{fetch:async(raw,opts)=>{
+   const u=new URL(raw);assert.equal(u.origin,'https://project.invalid');assert.equal(new Headers(opts.headers).get('authorization'),`Bearer mock-${player}`);
+   if(u.pathname==='/rest/v1/game9k_progress_profiles')return Response.json((await db.query('select user_id,progress_epoch from public.game9k_progress_profiles where user_id=$1',[player])).rows);
+   assert.equal(u.pathname,'/rest/v1/rpc/game9k_record_play_start');calls++;const p=JSON.parse(opts.body);const result=(await db.query('select public.game9k_record_play_start($1,$2,$3) v',[p.p_game_id,p.p_progress_epoch,p.p_expected_user_id])).rows[0].v;
+   committed();await gate;return Response.json(result); // ignore abort, after commit
+  }}});
+  const client={rpc:supabase.rpc.bind(supabase),from:supabase.from.bind(supabase),auth:{getUser:async()=>({data:{user:{id:player}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}};
+  store=createProgressContext(client);assert.equal(store.start(),true);store.invalidate();assert.equal(await store.refresh(),true);
+  const run=startGameAndTrack({launch:()=>true,gameUrl:url,cryptoApi:webcrypto,getContext:store.getContext,subscribe:store.subscribe,send:args=>sendProgressStart(client,args)});
+  await started;store.invalidate();assert.equal(await run.tracking,'cancelled');assert.equal(store.getContext(),null);assert.equal(calls,1);
+  assert.equal((await db.query('select participation_points from public.game9k_progress_profiles')).rows[0].participation_points,1);
+  release();await new Promise(r=>setImmediate(r));assert.equal(calls,1);
+ }finally{release();store?.dispose();await db.close()}
+});
