@@ -408,3 +408,26 @@ confirmation, abuse/rate limiting and privacy remain unresolved. Future UI must
 capture context and versions before the user acts; inline fresh-state queries in
 tests are not a confirmation protocol. This remains unwired and must not be
 applied to production.
+
+### Nickname edits and uncertain outcomes
+
+Each opted-in profile has an owner-visible `nickname_revision` (deleted with
+the profile). A nickname edit requires the account, progress epoch and revision
+captured when the edit was prepared. It atomically changes the name and revision,
+and then rotates pending invitation preview versions; a stale edit changes
+neither. Even writing the same nickname rotates the revision and preview versions.
+The winning concurrent edit is not necessarily the most recent user intent; a
+conflict must be explained and a fresh edit explicitly confirmed, not retried
+silently. Real PostgreSQL tests cover both competing lock orders.
+
+If an edit times out, reading the profile alone is not enough: the old request
+could still arrive. The draft `game9k_fence_progress_nickname` verifies the same
+account/epoch, serializes with edits and rotates the owner revision before
+returning the observed name. If the old edit committed first, the fence observes
+it; if the fence won first, that older edit is rejected. The fence itself can
+time out; repeating it invalidates other in-flight nickname edits and the result
+is only a point-in-time observation. It does not alter the nickname or invitation
+preview versions. Before showing a result the future UI must recheck active
+account and session revision. There is no integrated UI, network reconciliation
+or production RPC. Privacy, cross-device interactions and genuine end-to-end
+failure handling still require review.
