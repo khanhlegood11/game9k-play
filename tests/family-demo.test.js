@@ -26,6 +26,7 @@ test('family demo is development-only, opt-in, and never uses account or network
  assert.match(demo,/style === 'direct' \? t\[85\] : t\[86\]/);
  assert.match(demo,/family-demo-suggestion-preview/);
  assert.match(demo,/expectedRevision:removePrompt.revision/);
+ assert.match(demo,/expectedRevision:invitationRevision/);
  assert.match(demo,/removePromptHeading.current\?\.focus\(\)/);
  assert.match(demo,/aria-live="polite"/);
  assert.match(demo,/activitySharing \? <>{played.length \?/);
@@ -72,21 +73,21 @@ test('sample invites require both confirmations, support both orders and revocat
   const receiver=sender === 'parent' ? 'player' : 'parent';
   let s=r(initialFamilyDemoState,{type:'unlink',role:sender,confirmed:true,expectedRevision:0});
   assert.equal(s.linked,false); assert.deepEqual(s.suggestions,[]);
-  assert.equal(r(s,{type:'invite',role:sender,confirmed:false}),s);
-  s=r(s,{type:'invite',role:sender,confirmed:true});
-  assert.equal(r(s,{type:'accept-invite',role:sender,confirmed:true}),s);
-  assert.equal(r(s,{type:'accept-invite',role:receiver,confirmed:false}),s);
-  assert.equal(r(s,{type:'cancel-invite',role:receiver}),s);
-  assert.equal(r(s,{type:'decline-invite',role:sender}),s);
-  let accepted=r(s,{type:'accept-invite',role:receiver,confirmed:true});
+  assert.equal(r(s,{type:'invite',role:sender,confirmed:false,expectedRevision:s.invitationRevision}),s);
+  s=r(s,{type:'invite',role:sender,confirmed:true,expectedRevision:s.invitationRevision});
+  assert.equal(r(s,{type:'accept-invite',role:sender,confirmed:true,expectedRevision:s.invitationRevision}),s);
+  assert.equal(r(s,{type:'accept-invite',role:receiver,confirmed:false,expectedRevision:s.invitationRevision}),s);
+  assert.equal(r(s,{type:'cancel-invite',role:receiver,expectedRevision:s.invitationRevision}),s);
+  assert.equal(r(s,{type:'decline-invite',role:sender,expectedRevision:s.invitationRevision}),s);
+  let accepted=r(s,{type:'accept-invite',role:receiver,confirmed:true,expectedRevision:s.invitationRevision});
   assert.equal(accepted.linked,true); assert.equal(accepted.invitation,null);
   assert.equal(accepted.connectionMessage,56);
-  let declined=r(s,{type:'decline-invite',role:receiver});
+  let declined=r(s,{type:'decline-invite',role:receiver,expectedRevision:s.invitationRevision});
   assert.equal(declined.linked,false); assert.equal(declined.invitation,null);
-  assert.equal(r(s,{type:'cancel-invite',role:sender}).invitation,null);
-  const expired=r(s,{type:'expire-invite',role:sender});
+  assert.equal(r(s,{type:'cancel-invite',role:sender,expectedRevision:s.invitationRevision}).invitation,null);
+  const expired=r(s,{type:'expire-invite',role:sender,expectedRevision:s.invitationRevision});
   assert.equal(expired.connectionMessage,54);assert.equal(expired.invitation,null);
-  assert.equal(r(expired,{type:'accept-invite',role:receiver,confirmed:true}),expired);
+  assert.equal(r(expired,{type:'accept-invite',role:receiver,confirmed:true,expectedRevision:s.invitationRevision}),expired);
   assert.equal(r(expired,{type:'suggest',game:'Merge Royal',style:'direct'}),expired);
  }
 });
@@ -110,8 +111,8 @@ test('sample activity sharing is player-controlled, revision-checked and resets 
  assert.equal(resumed.activitySharing,true);assert.equal(resumed.sharingMessage,61);
  let unlinked=r(paused,{type:'unlink',role:'parent',confirmed:true,expectedRevision:paused.linkRevision});assert.equal(unlinked.activitySharing,false);
  assert.equal(r(unlinked,{type:'set-sharing',role:'player',confirmed:true,enabled:true,expectedRevision:unlinked.sharingRevision}),unlinked);
- unlinked=r(unlinked,{type:'invite',role:'parent',confirmed:true});
- const relink=r(unlinked,{type:'accept-invite',role:'player',confirmed:true});
+ unlinked=r(unlinked,{type:'invite',role:'parent',confirmed:true,expectedRevision:unlinked.invitationRevision});
+ const relink=r(unlinked,{type:'accept-invite',role:'player',confirmed:true,expectedRevision:unlinked.invitationRevision});
  assert.equal(relink.activitySharing,true);assert.ok(relink.sharingRevision>paused.sharingRevision);
  assert.equal(r(relink,{type:'set-sharing',role:'player',confirmed:true,enabled:false,expectedRevision:0}),relink);
 });
@@ -128,8 +129,8 @@ test('sample unlink requires explicit confirmation and rejects a stale relations
  ]) assert.equal(r(start,action),start);
  const unlinked=r(start,{type:'unlink',role:'player',confirmed:true,expectedRevision:0});
  assert.equal(unlinked.linked,false);assert.equal(unlinked.linkRevision,1);assert.deepEqual(unlinked.suggestions,[]);
- const invited=r(unlinked,{type:'invite',role:'parent',confirmed:true});
- const relinked=r(invited,{type:'accept-invite',role:'player',confirmed:true});
+ const invited=r(unlinked,{type:'invite',role:'parent',confirmed:true,expectedRevision:unlinked.invitationRevision});
+ const relinked=r(invited,{type:'accept-invite',role:'player',confirmed:true,expectedRevision:invited.invitationRevision});
  assert.equal(relinked.linkRevision,2);assert.equal(r(relinked,{type:'unlink',role:'player',confirmed:true,expectedRevision:0}),relinked);
 });
 
@@ -151,4 +152,30 @@ test('parent withdraws only a current sample suggestion, without changing player
  assert.deepEqual(after.dismissed,['Falling Fruits']);assert.equal(after.parentMessage,96);
  const unlinked=r(removed,{type:'unlink',role:'parent',confirmed:true,expectedRevision:0});
  assert.equal(r(unlinked,{type:'remove-suggestion',role:'parent',confirmed:true,game:'Falling Fruits',expectedRevision:removed.suggestionRevision}),unlinked);
+});
+
+test('sample invitation revisions reject stale actions after replacement or relinking',()=>{
+ const {initialFamilyDemoState, familyDemoReducer:r}=require('../lib/family-demo-state');
+ for(const sender of ['parent','player']) for(const finish of ['cancel-invite','expire-invite','decline-invite']){
+  const receiver=sender==='parent'?'player':'parent';
+  let s=r(initialFamilyDemoState,{type:'unlink',role:sender,confirmed:true,expectedRevision:0});
+  const firstCreate={type:'invite',role:sender,confirmed:true,expectedRevision:s.invitationRevision};
+  s=r(s,firstCreate);const oldRevision=s.invitationRevision;
+  const staleActions=[
+   {type:'accept-invite',role:receiver,confirmed:true,expectedRevision:oldRevision},
+   {type:'decline-invite',role:receiver,expectedRevision:oldRevision},
+   {type:'cancel-invite',role:sender,expectedRevision:oldRevision},
+   {type:'expire-invite',role:sender,expectedRevision:oldRevision},
+  ];
+  s=r(s,staleActions.find(action=>action.type===finish));assert.equal(s.invitation,null);assert.equal(r(s,firstCreate),s);
+  s=r(s,{type:'invite',role:sender,confirmed:true,expectedRevision:s.invitationRevision});
+  for(const action of staleActions)assert.equal(r(s,action),s,action.type);
+  assert.equal(r(s,{type:'accept-invite',role:receiver,confirmed:true}),s);
+  const accept={type:'accept-invite',role:receiver,confirmed:true,expectedRevision:s.invitationRevision};
+  s=r(s,accept);assert.equal(s.linked,true);assert.equal(r(s,accept),s);
+  s=r(s,{type:'unlink',role:receiver,confirmed:true,expectedRevision:s.linkRevision});
+  assert.equal(r(s,firstCreate),s);assert.equal(r(s,accept),s);
+  s=r(s,{type:'invite',role:receiver,confirmed:true,expectedRevision:s.invitationRevision});
+  assert.equal(s.invitation.creator,receiver);
+ }
 });
