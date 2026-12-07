@@ -32,7 +32,7 @@ test('isolated SQL fences stale restore and reports a lost committed restore wit
   const code=(await db.query("select public.game9k_create_family_invite('player',true,auth.uid(),$1,(select invitation_version from public.game9k_progress_profiles)) v",[e])).rows[0].v;
   await as(parent);const l=(await db.query("select public.game9k_accept_family_invite($1,'player','Sample',true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select creator_nickname_version from public.game9k_preview_family_invite($1)),(select invitation_version from public.game9k_progress_profiles)) v",[code])).rows[0].v;
   const recommend=()=>db.query("select public.game9k_recommend_game($1,'game1','gentle',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[l]);
-  await recommend();await as(player);const rec=(await db.query('select id from public.game9k_family_recommendations')).rows[0].id;await db.query('select public.game9k_dismiss_recommendation($1,auth.uid(),$2)',[rec,e]);
+  await recommend();await as(player);const rec=(await db.query('select id from public.game9k_family_recommendations')).rows[0].id;await db.query('select public.game9k_dismiss_recommendation($1,auth.uid(),$2,(select dismiss_version from public.game9k_progress_profiles))',[rec,e]);
   await as(parent);const otherEpoch=(await db.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
   assert.equal((await db.query("select public.game9k_fence_suppressed_game('game1',auth.uid(),$1) v",[otherEpoch])).rows[0].v,false);
   assert.equal((await db.query('select * from public.game9k_family_suppressed_games')).rows.length,0);await as(player);

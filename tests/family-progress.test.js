@@ -232,16 +232,16 @@ test('player dismisses suggestions across links, controls restoration, and paren
   await assert.rejects(db.query('select public.game9k_remove_recommendation($1,$2,$3)',[removable,parent,parentEpoch]),/Recommendation unavailable/);
   await db.query("select public.game9k_recommend_game($1,'game0','direct',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[link1]);
   assert.deepEqual((await db.query('select * from public.game9k_family_recommendations')).rows[0],rec);
-  await assert.rejects(db.query('select public.game9k_dismiss_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles))',[rec.id]));
+  await assert.rejects(db.query('select public.game9k_dismiss_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select dismiss_version from public.game9k_progress_profiles))',[rec.id]));
   await assert.rejects(db.query("insert into public.game9k_family_suppressed_games(player_id,game_id) values($1,'game0')",[child]));
   await as(child); assert.equal((await db.query('select * from public.game9k_family_recommendations')).rows.length,2);
   const childEpoch=(await db.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
-  await assert.rejects(db.query('select public.game9k_dismiss_recommendation($1,$2,$3)',[rec.id,parent,parentEpoch]),/Invalid request/);
-  await assert.rejects(db.query('select public.game9k_dismiss_recommendation($1,$2,$3)',[rec.id,child,parentEpoch]),/Recommendation unavailable/);
-  await db.query('select public.game9k_dismiss_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles))',[rec.id]);
+  await assert.rejects(db.query('select public.game9k_dismiss_recommendation($1,$2,$3,(select dismiss_version from public.game9k_progress_profiles))',[rec.id,parent,parentEpoch]),/Invalid request/);
+  await assert.rejects(db.query('select public.game9k_dismiss_recommendation($1,$2,$3,(select dismiss_version from public.game9k_progress_profiles))',[rec.id,child,parentEpoch]),/Recommendation unavailable/);
+  await db.query('select public.game9k_dismiss_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select dismiss_version from public.game9k_progress_profiles))',[rec.id]);
   assert.equal((await db.query('select * from public.game9k_family_recommendations')).rows.length,0);
   assert.equal((await db.query('select * from public.game9k_family_suppressed_games')).rows.length,1);
-  await assert.rejects(db.query('select public.game9k_dismiss_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles))',[rec.id]));
+  await assert.rejects(db.query('select public.game9k_dismiss_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select dismiss_version from public.game9k_progress_profiles))',[rec.id]));
   for(const [id,link] of [[parent,link1],[stranger,link2]]) {
    await as(id); assert.equal((await db.query('select * from public.game9k_family_suppressed_games')).rows.length,0);
    await assert.rejects(db.query("select public.game9k_recommend_game($1,'game0','direct',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[link]),/Suggestion unavailable/);
@@ -263,7 +263,7 @@ test('player dismisses suggestions across links, controls restoration, and paren
   await assert.rejects(db.query("select public.game9k_recommend_game($1,'game20','direct',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[link1]),/Suggestion limit reached/);
   await db.query("select public.game9k_recommend_game($1,'game0','direct',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[link1]);
   rec=(await db.query("select * from public.game9k_family_recommendations where game_id='game0'")).rows[0];
-  await as(child); await db.query('select public.game9k_dismiss_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles))',[rec.id]);
+  await as(child); await db.query('select public.game9k_dismiss_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select dismiss_version from public.game9k_progress_profiles))',[rec.id]);
   const newSuppression=(await db.query("select suppression_version from public.game9k_family_suppressed_games where game_id='game0'")).rows[0].suppression_version;
   assert.notEqual(newSuppression,oldSuppression);
   await assert.rejects(db.query("select public.game9k_restore_suppressed_game('game0',$1,$2,$3)",[child,childEpoch,oldSuppression]),/Game unavailable/);
