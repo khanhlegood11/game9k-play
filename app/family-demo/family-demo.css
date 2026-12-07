@@ -61,3 +61,5 @@
 .family-demo-invite input { flex: none; width: 20px; height: 20px; margin-top: 3px; accent-color: var(--accent); }
 .family-demo-invite-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 .family-demo-invite-buttons button { flex: 1 1 140px; }
+.family-demo-sharing-confirm { display: grid; gap: 12px; }
+.family-demo-sharing-confirm p { margin: 0; }

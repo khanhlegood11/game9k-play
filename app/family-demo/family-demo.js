@@ -1,5 +1,5 @@
 'use client';
-import { useReducer, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import SiteHeader from '../components/site-header';
 import { useLanguage } from '../components/language';
 import translations from '../../data/family-demo-translations.json';
@@ -16,14 +16,19 @@ export default function FamilyDemo() {
   const [game, setGame] = useState(samples[0]);
   const [style, setStyle] = useState('direct');
   const [sharingConfirmed, setSharingConfirmed] = useState(false);
-  const [{ linked, invitation, connectionMessage, suggestions, dismissed, parentMessage, playerMessage }, dispatch] = useReducer(familyDemoReducer, initialFamilyDemoState);
+  const [sharingPrompt, setSharingPrompt] = useState(null);
+  const [{ linked, activitySharing, sharingRevision, sharingMessage, invitation, connectionMessage, suggestions, dismissed, parentMessage, playerMessage }, dispatch] = useReducer(familyDemoReducer, initialFamilyDemoState);
   const suggestionsHeading = useRef(null);
   const dismissedHeading = useRef(null);
   const connectionHeading = useRef(null);
-  const changeRole = next => { setRole(next); setSharingConfirmed(false); dispatch({type: next === 'player' ? 'clear-player-message' : 'clear-parent-message'}); };
+  const sharingHeading = useRef(null);
+  const sharingPromptHeading = useRef(null);
+  useEffect(() => { if (sharingPrompt) sharingPromptHeading.current?.focus(); }, [sharingPrompt]);
+  const changeRole = next => { setRole(next); setSharingConfirmed(false); setSharingPrompt(null); dispatch({type: next === 'player' ? 'clear-player-message' : 'clear-parent-message'}); };
   const connectionAction = type => {
     dispatch({type, role, confirmed: sharingConfirmed});
     setSharingConfirmed(false);
+    setSharingPrompt(null);
     connectionHeading.current?.focus();
   };
   const dismiss = gameName => {
@@ -35,6 +40,13 @@ export default function FamilyDemo() {
     dismissedHeading.current?.focus();
   };
   const suggest = () => dispatch({ type: 'suggest', game, style });
+  const confirmSharing = () => {
+    if (!sharingPrompt) return;
+    dispatch({type:'set-sharing', role, confirmed:true, enabled:sharingPrompt.enabled, expectedRevision:sharingPrompt.revision});
+    setSharingPrompt(null);
+    sharingHeading.current?.focus();
+  };
+  const cancelSharing = () => { setSharingPrompt(null); sharingHeading.current?.focus(); };
   const count = played ? 4 : 3;
   return <main className="family-demo">
     <SiteHeader />
@@ -52,11 +64,11 @@ export default function FamilyDemo() {
             <p className="family-demo-feedback" role="status" aria-live="polite">{playerMessage !== null ? t[playerMessage] : ''}</p>
           </section>
         </> : <>
-          {linked ? <><section className="family-demo-card"><p className="family-demo-eyebrow">{t[15]}</p><h2>{t[29]}</h2><div className="family-demo-activity"><span className="family-demo-game-art" aria-hidden="true">▶</span><div><strong>Merge Royal</strong><p>{t[16]} · {t[7]}</p></div></div><p>{t[17]}</p></section>
+          {linked ? <><section className="family-demo-card"><p className="family-demo-eyebrow">{t[15]}</p><h2>{t[29]}</h2>{activitySharing ? <><div className="family-demo-activity"><span className="family-demo-game-art" aria-hidden="true">▶</span><div><strong>Merge Royal</strong><p>{t[16]} · {t[7]}</p></div></div><p>{t[17]}</p></> : <p role="status">{t[70]}</p>}</section>
           <section className="family-demo-card"><p className="family-demo-eyebrow">{t[11]}</p><h2>{t[18]}</h2><div className="family-demo-form"><label>{t[31]}<select value={game} onChange={e => {setGame(e.target.value); dispatch({type: 'clear-parent-message'});}}>{samples.map(g=><option key={g} value={g}>{g}</option>)}</select></label><fieldset><legend>{t[19]}</legend><label><input type="radio" name="style" value="direct" checked={style === 'direct'} onChange={e=>{setStyle(e.target.value);dispatch({type: 'clear-parent-message'});}} /> {t[20]}</label><label><input type="radio" name="style" value="gentle" checked={style === 'gentle'} onChange={e=>{setStyle(e.target.value);dispatch({type: 'clear-parent-message'});}} /> {t[21]}</label></fieldset><p>{t[22]}</p><button type="button" className="family-demo-action" onClick={suggest}>{t[23]}</button><p className="family-demo-feedback" role="status" aria-live="polite">{parentMessage !== null ? t[parentMessage] : ''}</p></div></section></> : <section className="family-demo-card"><p>{t[59]}</p><p>{t[55]}</p></section>}
         </>}
       </div>
-      <aside className="family-demo-side"><section className="family-demo-card family-demo-connection"><p className="family-demo-eyebrow">{t[13]}</p><h2 ref={connectionHeading} tabIndex={-1}>{linked ? t[30] : t[41]}</h2><p>{t[14]}</p>
+      <aside className="family-demo-side">{linked && <section className="family-demo-card family-demo-sharing"><h2 ref={sharingHeading} tabIndex={-1}>{t[60]}</h2><p><strong>{activitySharing ? t[61] : t[62]}</strong></p><p>{t[69]}</p>{role === 'player' && <><p>{t[71]}</p>{sharingPrompt ? <div className="family-demo-sharing-confirm"><p ref={sharingPromptHeading} tabIndex={-1}>{sharingPrompt.enabled ? t[66] : t[65]}</p><div className="family-demo-invite-buttons"><button type="button" className="family-demo-action" onClick={confirmSharing}>{t[67]}</button><button type="button" className="family-demo-secondary" onClick={cancelSharing}>{t[68]}</button></div></div> : <button type="button" className="family-demo-secondary" onClick={() => setSharingPrompt({enabled:!activitySharing,revision:sharingRevision})}>{activitySharing ? t[63] : t[64]}</button>}<p className="family-demo-feedback" role="status" aria-live="polite">{sharingMessage !== null ? t[sharingMessage] : ''}</p></>}</section>}<section className="family-demo-card family-demo-connection"><p className="family-demo-eyebrow">{t[13]}</p><h2 ref={connectionHeading} tabIndex={-1}>{linked ? t[30] : t[41]}</h2><p>{t[14]}</p>
         {linked ? <button type="button" className="family-demo-secondary" onClick={() => connectionAction('unlink')}>{t[42]}</button> : !invitation ? <div className="family-demo-invite"><label><input type="checkbox" checked={sharingConfirmed} onChange={e=>setSharingConfirmed(e.target.checked)} /> <span>{t[44]}</span></label><button type="button" className="family-demo-action" disabled={!sharingConfirmed} onClick={() => connectionAction('invite')}>{t[43]}</button></div> : <div className="family-demo-invite"><p><strong>{t[46]}: </strong><span dir="auto">{invitation.creator === 'player' ? 'Alex' : 'Sam'}</span> · {invitation.creator === 'player' ? t[4] : t[5]}</p><p>{t[47]}</p><p>{t[48]}</p>{invitation.creator === role ? <><p>{t[45]}</p><div className="family-demo-invite-buttons"><button type="button" className="family-demo-secondary" onClick={() => connectionAction('cancel-invite')}>{t[52]}</button><button type="button" className="family-demo-secondary" onClick={() => connectionAction('expire-invite')}>{t[53]}</button></div></> : <><label><input type="checkbox" checked={sharingConfirmed} onChange={e=>setSharingConfirmed(e.target.checked)} /> <span>{t[49]}</span></label><div className="family-demo-invite-buttons"><button type="button" className="family-demo-action" disabled={!sharingConfirmed} onClick={() => connectionAction('accept-invite')}>{t[50]}</button><button type="button" className="family-demo-secondary" onClick={() => connectionAction('decline-invite')}>{t[51]}</button></div></>}</div>}
         <p className="family-demo-feedback" role="status" aria-live="polite">{connectionMessage !== null ? t[connectionMessage] : ''}</p><div className="family-demo-divider" /><strong>{t[24]}</strong><p>{t[25]}</p></section></aside>
     </div>

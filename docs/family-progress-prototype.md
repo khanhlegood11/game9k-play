@@ -89,7 +89,14 @@ The link panel now simulates unlinking, both initiation orders, sender and
 recipient checkboxes, acceptance, refusal, cancellation and expiry. Sample names
 are fictional and no actual invitation code, account, timer or sharing exists.
 Unlink clears sample suggestions but preserves the sample dismissed list until
-reload. No conclusions about age assurance, identity or legal consent can be
+reload. The player can simulate pausing/resuming activity sharing for the one
+sample link after an explicit confirmation. The parent view hides the sample
+activity while paused; suggestions and player points are unaffected. The
+confirmation explains that resuming a real implementation would reveal retained
+history and points and that already viewed information cannot be recalled.
+Switching roles cancels a pending confirmation; mutual re-linking resets the
+sample to sharing on. All changes remain in memory; this does not test RLS,
+consent or real-time access. No conclusions about age assurance, identity or legal consent can be
 drawn from these interactions.
 
 ## What the isolated prototype covers

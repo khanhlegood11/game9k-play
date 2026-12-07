@@ -6,7 +6,7 @@ const languages = require('../data/translations.json');
 
 test('family demo copy covers every language without empty strings', () => {
  assert.deepEqual(Object.keys(translations).sort(),Object.keys(languages).sort());
- for(const [language,text] of Object.entries(translations)) assert.ok(text.length === 60 && text.every(value => typeof value === 'string' && value.trim()),language);
+ for(const [language,text] of Object.entries(translations)) assert.ok(text.length === 72 && text.every(value => typeof value === 'string' && value.trim()),language);
 });
 test('family demo is development-only, opt-in, and never uses account or network data', () => {
  const route=fs.readFileSync('app/family-demo/page.js','utf8');
@@ -21,6 +21,11 @@ test('family demo is development-only, opt-in, and never uses account or network
  assert.match(demo,/aria-pressed=\{role === 'parent'\}/);
  assert.match(demo,/item\.style === 'direct'/);
  assert.match(demo,/aria-live="polite"/);
+ assert.match(demo,/activitySharing \? <><div className="family-demo-activity"/);
+ assert.match(demo,/role === 'player' &&/);
+ assert.match(demo,/expectedRevision:sharingPrompt.revision/);
+ assert.match(demo,/sharingPromptHeading.current\?\.focus\(\)/);
+ assert.match(demo,/setSharingPrompt\(null\)/);
 });
 
 
@@ -66,4 +71,29 @@ test('sample invites require both confirmations, support both orders and revocat
   assert.equal(r(expired,{type:'accept-invite',role:receiver,confirmed:true}),expired);
   assert.equal(r(expired,{type:'suggest',game:'Merge Royal',style:'direct'}),expired);
  }
+});
+
+
+test('sample activity sharing is player-controlled, revision-checked and resets on relink',()=>{
+ const {initialFamilyDemoState, familyDemoReducer:r}=require('../lib/family-demo-state');
+ const start=initialFamilyDemoState;
+ assert.equal(start.activitySharing,true);
+ for(const action of [
+  {type:'set-sharing',role:'parent',confirmed:true,enabled:false,expectedRevision:0},
+  {type:'set-sharing',role:'player',confirmed:false,enabled:false,expectedRevision:0},
+  {type:'set-sharing',role:'player',confirmed:true,enabled:false,expectedRevision:99},
+  {type:'set-sharing',role:'player',confirmed:true,enabled:true,expectedRevision:0},
+ ]) assert.equal(r(start,action),start);
+ let paused=r(start,{type:'set-sharing',role:'player',confirmed:true,enabled:false,expectedRevision:0});
+ assert.equal(paused.activitySharing,false);assert.equal(paused.sharingRevision,1);assert.equal(paused.sharingMessage,62);
+ assert.deepEqual(paused.suggestions,start.suggestions);
+ assert.equal(r(paused,{type:'set-sharing',role:'player',confirmed:true,enabled:true,expectedRevision:0}),paused);
+ let resumed=r(paused,{type:'set-sharing',role:'player',confirmed:true,enabled:true,expectedRevision:1});
+ assert.equal(resumed.activitySharing,true);assert.equal(resumed.sharingMessage,61);
+ let unlinked=r(paused,{type:'unlink',role:'parent'});assert.equal(unlinked.activitySharing,false);
+ assert.equal(r(unlinked,{type:'set-sharing',role:'player',confirmed:true,enabled:true,expectedRevision:unlinked.sharingRevision}),unlinked);
+ unlinked=r(unlinked,{type:'invite',role:'parent',confirmed:true});
+ const relink=r(unlinked,{type:'accept-invite',role:'player',confirmed:true});
+ assert.equal(relink.activitySharing,true);assert.ok(relink.sharingRevision>paused.sharingRevision);
+ assert.equal(r(relink,{type:'set-sharing',role:'player',confirmed:true,enabled:false,expectedRevision:0}),relink);
 });
