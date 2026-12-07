@@ -481,9 +481,10 @@ The draft `game9k_fence_family_invites` verifies the caller's account and opt-in
 epoch, locks that profile, rotates its invitation version and returns only the
 number of unexpired, unused invitations at that instant. An older create/cancel
 request that arrives after the fence conflicts; if it committed first the count
-reflects the state under the lock. Already issued codes remain valid until used,
-cancelled or expired, and an acceptance by another participant may still occur
-later. The count does not prove whether a specific operation succeeded or who
+reflects the state under the lock. A recipient acceptance now also carries the
+recipient invitation version, so the same fence invalidates that recipient's old
+acceptance confirmations. Already issued codes remain valid until used, cancelled
+or expired, and an acceptance by another participant may still occur later. The count does not prove whether a specific operation succeeded or who
 consumed an invitation. The database stores hashes, not recoverable bearer codes;
 a code lost with a create response cannot be fetched from this fence. A user
 wishing to revoke all pending codes must see that consequence and explicitly
@@ -502,3 +503,25 @@ confirmation after a conflict. Tests cover lost create/cancel responses, both
 PostgreSQL lock orderings and mocked Supabase transport; no live RPC or interface
 is connected. Privacy, real network errors, cross-device state, cleanup scheduling
 and abuse/rate limits remain release blockers.
+
+
+### Acceptance after an uncertain response
+
+The acceptance RPC checks the recipient's captured invitation version while
+holding both profiles in the same order as the invitation fence. After an
+unknown result, a successful fence invalidates that recipient's old acceptance,
+creation and cancellation confirmations; if acceptance committed first, the
+fence waits for it. It may also invalidate prepared unlink confirmations. A UI
+can subsequently refresh the verified account's own links, but the fence's
+pending-code count does not tell whether a particular acceptance succeeded, and
+nicknames are not verified identity or unique. Another device can change links
+after the fence, so neither the refresh nor a timeout proves a permanent outcome.
+
+The unwired `lib/family-accept-actions.js` captures the recipient account,
+epoch/version and full invitation preview before confirmation; it submits those
+exact values and never automatically retries. An ambiguous response exposes no
+bearer code and offers only fencing before a user-scoped refresh; it does not
+claim success. The caller must discard results after account, consent or session
+revision changes. Isolated PGlite tests and real PostgreSQL lock-order tests
+exercise a lost response and the fence, but there is no live RPC, production UI,
+identity verification, privacy/security review or real-network end-to-end test.
