@@ -65,3 +65,5 @@
 .family-demo-sharing-confirm p { margin: 0; }
 .family-demo-card .family-demo-milestone-heading { margin-bottom: 10px; }
 .family-demo-score .family-demo-milestone-heading ~ progress { margin-top: 0; }
+.family-demo-unlink-confirm { display: grid; gap: 12px; }
+.family-demo-unlink-confirm h3, .family-demo-unlink-confirm p { margin: 0; }
