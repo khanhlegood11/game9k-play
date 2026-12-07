@@ -369,8 +369,30 @@ It is per invitation to avoid exposing a stable cross-invitation profile marker.
 The bearer still grants limited preview access, and neither the nickname nor its
 version proves identity. The UI must capture the complete preview and account/
 epoch before confirmation, never silently re-preview and reuse consent. A new
-preview requires a new confirmation. Recommendation mutations need further
-account and epoch review. Delivery failure of an issued bearer code, timeout
+preview requires a new confirmation. Delivery failure of an issued bearer code, timeout
 after acceptance or cancellation, and reconciliation remain ambiguous. Do not
 wire this draft or deploy it until those races, privacy, authorization and
 end-to-end UX have been reviewed and addressed.
+
+
+### Recommendation mutation safeguards and remaining risks
+
+The four draft recommendation mutations require the authenticated account and
+opt-in epoch captured before the action. Parent operations lock both profiles in
+user-ID order, as do unlink and acceptance; player operations lock their profile.
+The exact link or recommendation is rechecked under those locks. Suppression has
+a random per-row version visible only to the player. Restore must present the
+version shown to the player, so a delayed restore cannot remove a later dismissal
+of the same game. The marker is deleted with the suppression or opt-out, not a
+permanent profile identifier. Tests cover account/epoch mismatches, competing
+suggestions/dismissals and a queued restore against a newer dismissal.
+
+These guards do not bind a parent's suggestion to the player's suppression
+history: a suggestion queued before dismissal can still arrive after the player
+has restored that game. Product/security review must decide whether restoration
+permits that previously queued suggestion and, if not, add an ordering protocol
+without exposing suppression history to parents. Failed/timed-out mutations are
+ambiguous, and cross-device refresh, confirmation, abuse/rate limiting and privacy
+remain unresolved. Future UI must capture context and any version before the
+user acts; inline fresh-state queries in tests are not a confirmation protocol.
+This remains unwired and must not be applied to production.
