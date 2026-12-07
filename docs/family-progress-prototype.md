@@ -346,11 +346,24 @@ consent changes; tests that supply a current epoch inline exercise legacy behavi
 only and are not an example of how to implement a confirmation UI. Isolated tests
 cover account switches and PostgreSQL lock waits for both mutations.
 
-This does not solve all stale intent. In particular a delayed create can still
-arrive after cancellation of invitations or unlink while the opt-in epoch stays
-the same; cancellation itself has no account/epoch or per-invite version, and
-unlink and recommendation mutations require further review. Preview also does not
-bind a unique creator profile version: a nickname can change and change back.
-Delivery failure of an issued bearer code and timeout after acceptance are
-ambiguous. Do not wire this draft or deploy it until those races, reconciliation,
-privacy, authorization and end-to-end UX have been reviewed and addressed.
+Each opted-in profile also has a random `invitation_version`, deleted with that
+profile. Creation requires the captured version and rotates it upon success.
+Cancel-all requires the captured account, epoch and version, and rotates the
+version even when no invitations remain. Unlink checks the account and epoch,
+locks both profiles in consistent order, deletes their pending invitations and
+rotates both versions. Thus delayed creates from before a successful cancel or
+unlink are rejected. Conversely, when creation commits first, an older cancel
+conflicts rather than deleting a newer invitation silently. A conflict needs a
+fresh state and a new explicit confirmation, never an automatic retry with a
+new version. Tests cover both lock orderings and both participants after unlink.
+
+This does not solve all stale intent. Unlink invalidates **all** pending codes
+for both participants, including codes created after the unlink confirmation;
+its UI and cross-device behavior need further review. Opting out deletes links
+but does not rotate the other participant's invitation version or cancel their
+other invitations. Preview does not bind a unique creator profile version: a
+nickname can change and change back. Recommendation mutations need further
+account and epoch review. Delivery failure of an issued bearer code, timeout
+after acceptance or cancellation, and reconciliation remain ambiguous. Do not
+wire this draft or deploy it until those races, privacy, authorization and
+end-to-end UX have been reviewed and addressed.
