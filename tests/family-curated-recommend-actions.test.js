@@ -1,0 +1,13 @@
+'use strict';
+const {test}=require('node:test');const assert=require('node:assert/strict');const {createClient}=require('@supabase/supabase-js');const {captureCuratedRecommendation,recommendCuratedGame}=require('../lib/family-curated-recommend-actions');
+const view={userId:'11111111-1111-4111-8111-111111111111',epoch:'22222222-2222-4222-8222-222222222222',linkId:'33333333-3333-4333-8333-333333333333',version:'44444444-4444-4444-8444-444444444444',curationEpoch:'55555555-5555-4555-8555-555555555555',reviewRevision:'66666666-6666-4666-8666-666666666666',gameId:'a'.repeat(64),presentation:'gentle'};
+test('curated adapter requires captured review and account tokens and sends no extra data',async()=>{
+ assert.ok(Object.isFrozen(captureCuratedRecommendation(view)));for(const bad of [{curationEpoch:null},{reviewRevision:'bad'},{presentation:'other'}])assert.throws(()=>captureCuratedRecommendation({...view,...bad}));
+ const calls=[];const client=createClient('https://project.invalid','mock-key',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},accessToken:async()=> 'mock-jwt',global:{fetch:async(url,opts)=>{calls.push({url:String(url),body:JSON.parse(opts.body)});return new Response(null,{status:204})}}});
+ const sig=new AbortController().signal;await assert.rejects(recommendCuratedGame(client,view,false,sig));assert.equal(calls.length,0);assert.equal((await recommendCuratedGame(client,view,true,sig)).status,'confirmed');
+ assert.equal(new URL(calls[0].url).pathname,'/rest/v1/rpc/game9k_recommend_game');assert.deepEqual(calls[0].body,{p_link_id:view.linkId,p_expected_user_id:view.userId,p_progress_epoch:view.epoch,p_game_id:view.gameId,p_presentation:'gentle',p_suggestion_version:view.version,p_curation_epoch:view.curationEpoch,p_review_revision:view.reviewRevision});
+});
+test('aborted curated action stays unknown even if the original request succeeds later',async()=>{
+ let resolve;const calls=[];const client={rpc:(name,args)=>({abortSignal:()=>{calls.push({name,args});return new Promise(r=>resolve=r)}})};const c=new AbortController(),input={...view};const pending=recommendCuratedGame(client,input,true,c.signal);input.userId='77777777-7777-4777-8777-777777777777';c.abort();const r=await pending;assert.equal(r.status,'unknown');assert.equal(r.userId,view.userId);assert.equal(calls.length,1);resolve({data:null});await new Promise(r=>setImmediate(r));
+ const fence=r.reconcile(new AbortController().signal);assert.equal(calls[1].name,'game9k_fence_family_suggestions');assert.equal(calls[1].args.p_expected_user_id,view.userId);resolve({data:true});assert.equal((await fence).status,'fenced');assert.equal(calls.length,2);
+});
