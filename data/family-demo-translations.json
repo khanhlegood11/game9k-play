@@ -84,7 +84,10 @@
     "Điểm, lịch sử chơi và danh sách game đã ẩn của người chơi không bị xóa. Không thể thu hồi thông tin đã được xem.",
     "Xác nhận gỡ liên kết",
     "Giữ liên kết",
-    "Điểm tham gia được chia sẻ"
+    "Điểm tham gia được chia sẻ",
+    "Phụ huynh gợi ý game này. Bạn có thể thử nếu muốn.",
+    "Phụ huynh nghĩ có thể bạn sẽ thích game này. Bạn không cần phải chơi.",
+    "Xem trước gợi ý"
   ],
   "en": [
     "Preview · Sample data",
@@ -171,7 +174,10 @@
     "The player’s points, game history and dismissed games are not deleted. Information already viewed cannot be recalled.",
     "Confirm unlink",
     "Keep link",
-    "Shared participation points"
+    "Shared participation points",
+    "A parent suggests this game. Try it if you like.",
+    "A parent thought you might like this game. There is no need to play.",
+    "Suggestion preview"
   ],
   "zh": [
     "预览 · 示例数据",
@@ -258,7 +264,10 @@
     "玩家的积分、游戏记录和已隐藏游戏不会被删除。已查看的信息无法收回。",
     "确认解除关联",
     "保留关联",
-    "已分享的参与积分"
+    "已分享的参与积分",
+    "家长推荐了这款游戏。你想试试就试试。",
+    "家长觉得你可能喜欢这款游戏。不玩也没关系。",
+    "推荐预览"
   ],
   "es": [
     "Vista previa · Datos de ejemplo",
@@ -345,7 +354,10 @@
     "No se borran los puntos, el historial de juegos ni los juegos ocultados por el jugador. No se puede recuperar la información ya vista.",
     "Confirmar desvinculación",
     "Mantener vínculo",
-    "Puntos de participación compartidos"
+    "Puntos de participación compartidos",
+    "Un progenitor sugiere este juego. Pruébalo si te apetece.",
+    "Un progenitor pensó que podría gustarte este juego. No tienes que jugar.",
+    "Vista previa de la sugerencia"
   ],
   "hi": [
     "पूर्वावलोकन · नमूना डेटा",
@@ -432,7 +444,10 @@
     "खिलाड़ी के अंक, गेम इतिहास और छिपाए गए गेम नहीं हटेंगे। पहले देखी गई जानकारी वापस नहीं ली जा सकती।",
     "लिंक हटाने की पुष्टि करें",
     "लिंक बनाए रखें",
-    "साझा किए गए भागीदारी अंक"
+    "साझा किए गए भागीदारी अंक",
+    "अभिभावक ने यह खेल सुझाया है। चाहें तो इसे आज़माएँ।",
+    "अभिभावक को लगा कि आपको यह खेल पसंद आ सकता है। खेलना ज़रूरी नहीं है।",
+    "सुझाव का पूर्वावलोकन"
   ],
   "ar": [
     "معاينة · بيانات تجريبية",
@@ -519,7 +534,10 @@
     "لن تُحذف نقاط اللاعب أو سجل ألعابه أو ألعابه المخفية. لا يمكن استرجاع المعلومات التي شوهدت سابقًا.",
     "تأكيد إزالة الرابط",
     "الإبقاء على الرابط",
-    "نقاط المشاركة المشتركة"
+    "نقاط المشاركة المشتركة",
+    "يقترح ولي الأمر هذه اللعبة. جرّبها إن أردت.",
+    "ظن ولي الأمر أن هذه اللعبة قد تعجبك. لا يلزمك لعبها.",
+    "معاينة الاقتراح"
   ],
   "fr": [
     "Aperçu · Données fictives",
@@ -606,7 +624,10 @@
     "Les points, l’historique des jeux et les jeux masqués du joueur ne sont pas supprimés. Les informations déjà vues ne peuvent pas être reprises.",
     "Confirmer la suppression du lien",
     "Conserver le lien",
-    "Points de participation partagés"
+    "Points de participation partagés",
+    "Un parent suggère ce jeu. Essayez-le si vous en avez envie.",
+    "Un parent a pensé que ce jeu pourrait vous plaire. Vous n’êtes pas obligé d’y jouer.",
+    "Aperçu de la suggestion"
   ],
   "pt": [
     "Prévia · Dados de exemplo",
@@ -693,7 +714,10 @@
     "Os pontos, o histórico de jogos e os jogos ocultados pelo jogador não são apagados. Informações já vistas não podem ser recuperadas.",
     "Confirmar desvinculação",
     "Manter vínculo",
-    "Pontos de participação compartilhados"
+    "Pontos de participação compartilhados",
+    "Um responsável sugere este jogo. Experimente se quiser.",
+    "Um responsável achou que você poderia gostar deste jogo. Você não precisa jogar.",
+    "Prévia da sugestão"
   ],
   "ru": [
     "Предпросмотр · Пример данных",
@@ -780,7 +804,10 @@
     "Баллы, история игр и скрытые игроком игры не удаляются. Уже просмотренную информацию нельзя отозвать.",
     "Подтвердить удаление связи",
     "Сохранить связь",
-    "Общие баллы участия"
+    "Общие баллы участия",
+    "Родитель предлагает эту игру. Попробуйте, если хотите.",
+    "Родитель подумал, что вам может понравиться эта игра. Играть необязательно.",
+    "Предпросмотр рекомендации"
   ],
   "ja": [
     "プレビュー · サンプルデータ",
@@ -867,7 +894,10 @@
     "プレイヤーのポイント、ゲーム履歴、非表示にしたゲームは削除されません。すでに見られた情報は回収できません。",
     "連携解除を確認",
     "連携を維持",
-    "共有されている参加ポイント"
+    "共有されている参加ポイント",
+    "保護者がこのゲームをおすすめしています。試したければ遊んでみてください。",
+    "保護者はこのゲームがあなたの好みに合うかもしれないと思いました。遊ばなくても大丈夫です。",
+    "おすすめのプレビュー"
   ],
   "ko": [
     "미리보기 · 샘플 데이터",
@@ -954,7 +984,10 @@
     "플레이어의 점수, 게임 기록, 숨긴 게임은 삭제되지 않습니다. 이미 본 정보는 회수할 수 없습니다.",
     "연결 해제 확인",
     "연결 유지",
-    "공유된 참여 점수"
+    "공유된 참여 점수",
+    "보호자가 이 게임을 추천했어요. 원하면 해 보세요.",
+    "보호자가 이 게임을 좋아할지도 모른다고 생각했어요. 꼭 플레이할 필요는 없어요.",
+    "추천 미리보기"
   ],
   "it": [
     "Anteprima · Dati di esempio",
@@ -1041,6 +1074,9 @@
     "I punti, la cronologia dei giochi e i giochi nascosti dal giocatore non vengono eliminati. Le informazioni già viste non possono essere ritirate.",
     "Conferma rimozione",
     "Mantieni collegamento",
-    "Punti di partecipazione condivisi"
+    "Punti di partecipazione condivisi",
+    "Un genitore suggerisce questo gioco. Provalo se ti va.",
+    "Un genitore ha pensato che questo gioco potrebbe piacerti. Non devi per forza giocare.",
+    "Anteprima del suggerimento"
   ]
 }

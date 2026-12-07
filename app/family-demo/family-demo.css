@@ -69,3 +69,4 @@
 .family-demo-unlink-confirm h3, .family-demo-unlink-confirm p { margin: 0; }
 .family-demo-shared-score .family-demo-shared-total strong { font-size: clamp(36px, 5vw, 48px); color: var(--ink); }
 .family-demo-shared-score progress { margin-top: 0; }
+.family-demo-suggestion-preview { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); background: var(--surface-field); }
