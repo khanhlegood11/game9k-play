@@ -82,6 +82,68 @@ end $$;
 revoke all on function public.game9k_recommend_game(uuid,text,text,uuid,uuid,uuid,uuid,uuid) from public, anon;
 grant execute on function public.game9k_recommend_game(uuid,text,text,uuid,uuid,uuid,uuid,uuid) to authenticated;
 
+-- Internal gate for a mutation against the review recorded on an existing row.
+-- Caller holds the appropriate participant profile lock(s). A false result does
+-- not reveal whether the row, game, approval or catalog snapshot changed.
+create function public.game9k_lock_family_review(p_game_id text,p_epoch uuid,p_revision uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare v_sha text; v_epoch uuid;
+begin
+ select s.commit_sha,s.curation_epoch into v_sha,v_epoch from public.game9k_progress_catalog_state s where s.singleton for share;
+ if v_sha is null or v_sha !~ '^[0-9a-f]{40}$' or v_epoch is distinct from p_epoch or p_revision is null then return false; end if;
+ perform 1 from public.game9k_progress_catalog c where c.game_id=p_game_id and c.active for share;
+ if not found then return false; end if;
+ perform 1 from public.game9k_family_game_reviews r where r.game_id=p_game_id and r.approved and r.catalog_sha=v_sha and r.catalog_epoch=v_epoch and r.review_revision=p_revision for share;
+ return found;
+end $$;
+revoke all on function public.game9k_lock_family_review(text,uuid,uuid) from public, anon, authenticated, service_role;
+
+-- ID alone may refer to a previously visible, now-hidden suggestion. Lock and
+-- check the recorded review before dismissal/removal; a stale ID cannot suppress
+-- or remove a newer suggestion. Existing account, epoch and version checks stay.
+create or replace function public.game9k_dismiss_recommendation(p_id uuid,p_expected_user_id uuid,p_progress_epoch uuid,p_dismiss_version uuid) returns void language plpgsql security definer set search_path = '' as $$
+declare game text; review_epoch uuid; review_rev uuid; uid uuid := auth.uid();
+begin
+ if uid is null or p_id is null or p_expected_user_id is distinct from uid or p_progress_epoch is null or p_dismiss_version is null then raise exception 'Invalid request'; end if;
+ perform 1 from public.game9k_progress_profiles where user_id=uid and progress_epoch=p_progress_epoch and dismiss_version=p_dismiss_version for update;
+ if not found then raise exception 'Recommendation unavailable'; end if;
+ select r.game_id,r.curation_epoch,r.review_revision into game,review_epoch,review_rev from public.game9k_family_recommendations r join public.game9k_family_links l on l.id=r.link_id where r.id=p_id and l.player_id=uid;
+ if not found or not public.game9k_lock_family_review(game,review_epoch,review_rev) then raise exception 'Recommendation unavailable'; end if;
+ insert into public.game9k_family_suppressed_games(player_id,game_id) values(uid,game) on conflict do nothing;
+ delete from public.game9k_family_recommendations r using public.game9k_family_links l where r.link_id=l.id and l.player_id=uid and r.game_id=game;
+ update public.game9k_family_links set suggestion_version=gen_random_uuid() where player_id=uid;
+ update public.game9k_progress_profiles set dismiss_version=gen_random_uuid() where user_id=uid;
+end $$;
+create or replace function public.game9k_fence_dismiss_recommendation(p_id uuid,p_expected_user_id uuid,p_progress_epoch uuid) returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+ if auth.uid() is null or p_id is null or p_expected_user_id is distinct from auth.uid() or p_progress_epoch is null then raise exception 'Invalid request'; end if;
+ update public.game9k_progress_profiles set dismiss_version=gen_random_uuid() where user_id=auth.uid() and progress_epoch=p_progress_epoch;
+ if not found then raise exception 'Recommendation unavailable'; end if;
+ return exists(select 1 from public.game9k_family_recommendations r join public.game9k_family_links l on l.id=r.link_id where r.id=p_id and l.player_id=auth.uid() and public.game9k_family_review_matches(r.game_id,r.curation_epoch,r.review_revision));
+end $$;
+create or replace function public.game9k_remove_recommendation(p_id uuid,p_expected_user_id uuid,p_progress_epoch uuid,p_removal_version uuid) returns void language plpgsql security definer set search_path = '' as $$
+declare player uuid; uid uuid := auth.uid(); locked integer; game text; review_epoch uuid; review_rev uuid;
+begin
+ if uid is null or p_id is null or p_expected_user_id is distinct from uid or p_progress_epoch is null or p_removal_version is null then raise exception 'Invalid request'; end if;
+ select l.player_id into player from public.game9k_family_recommendations r join public.game9k_family_links l on l.id=r.link_id where r.id=p_id and l.parent_id=uid;
+ if not found then raise exception 'Recommendation unavailable'; end if;
+ perform 1 from public.game9k_progress_profiles where user_id in (uid,player) order by user_id for update;
+ get diagnostics locked = row_count;
+ if locked <> 2 or not exists(select 1 from public.game9k_progress_profiles where user_id=uid and progress_epoch=p_progress_epoch and removal_version=p_removal_version) then raise exception 'Recommendation unavailable'; end if;
+ select r.game_id,r.curation_epoch,r.review_revision into game,review_epoch,review_rev from public.game9k_family_recommendations r join public.game9k_family_links l on l.id=r.link_id where r.id=p_id and l.parent_id=uid and l.player_id=player;
+ if not found or not public.game9k_lock_family_review(game,review_epoch,review_rev) then raise exception 'Recommendation unavailable'; end if;
+ delete from public.game9k_family_recommendations r using public.game9k_family_links l where r.id=p_id and r.link_id=l.id and l.parent_id=uid and l.player_id=player;
+ if not found then raise exception 'Recommendation unavailable'; end if;
+ update public.game9k_progress_profiles set removal_version=gen_random_uuid() where user_id=uid;
+end $$;
+create or replace function public.game9k_fence_remove_recommendation(p_id uuid,p_expected_user_id uuid,p_progress_epoch uuid) returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+ if auth.uid() is null or p_id is null or p_expected_user_id is distinct from auth.uid() or p_progress_epoch is null then raise exception 'Invalid request'; end if;
+ update public.game9k_progress_profiles set removal_version=gen_random_uuid() where user_id=auth.uid() and progress_epoch=p_progress_epoch;
+ if not found then raise exception 'Recommendation unavailable'; end if;
+ return exists(select 1 from public.game9k_family_recommendations r join public.game9k_family_links l on l.id=r.link_id where r.id=p_id and l.parent_id=auth.uid() and public.game9k_family_review_matches(r.game_id,r.curation_epoch,r.review_revision));
+end $$;
+
 drop policy recommendations_participant on public.game9k_family_recommendations;
 create policy recommendations_participant on public.game9k_family_recommendations for select to authenticated using (
  public.game9k_family_review_matches(game_id,curation_epoch,review_revision) and
