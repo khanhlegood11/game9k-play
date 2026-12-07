@@ -28,5 +28,22 @@ test('curation review withdrawal and recommendation serialize in real PostgreSQL
   // Snapshot first invalidates captured tokens before the waiting suggestion.
   await reviewer.query('begin');await reviewer.query("select public.game9k_sync_progress_catalog($1::jsonb,$2,clock_timestamp()+interval '1 second')",[JSON.stringify([key]),sha]);pending=recommend(tokens);pending.catch(()=>{});await blocked(actor);await reviewer.query('commit');await assert.rejects(pending,/Suggestion unavailable/);
   assert.equal((await actor.query('select * from public.game9k_family_recommendations')).rows.length,0);
+  const approve=()=>reviewer.query('update public.game9k_family_game_reviews set approved=true,catalog_sha=(select commit_sha from public.game9k_progress_catalog_state),catalog_epoch=(select curation_epoch from public.game9k_progress_catalog_state) where game_id=$1',[key]);
+  await approve();tokens=await snapshot();await recommend(tokens);let id=(await actor.query('select id from public.game9k_family_recommendations')).rows[0].id;
+  await as(player);const dismiss=id=>actor.query('select public.game9k_dismiss_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select dismiss_version from public.game9k_progress_profiles))',[id]);
+  // Dismissal first: review withdrawal waits; suppression is committed.
+  await actor.query('begin');await dismiss(id);pending=reviewer.query('update public.game9k_family_game_reviews set approved=false where game_id=$1',[key]);await blocked(reviewer);await actor.query('commit');await pending;assert.equal((await actor.query('select * from public.game9k_family_suppressed_games')).rows.length,1);
+  await actor.query('select public.game9k_restore_suppressed_game($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suppression_version from public.game9k_family_suppressed_games where game_id=$1))',[key]);
+  await approve();await as(parent);tokens=await snapshot();await recommend(tokens);id=(await actor.query('select id from public.game9k_family_recommendations')).rows[0].id;await as(player);
+  // Withdrawal first: the queued dismissal cannot create suppression.
+  await reviewer.query('begin');await reviewer.query('update public.game9k_family_game_reviews set approved=false where game_id=$1',[key]);pending=dismiss(id);pending.catch(()=>{});await blocked(actor);await reviewer.query('commit');await assert.rejects(pending,/Recommendation unavailable/);assert.equal((await actor.query('select * from public.game9k_family_suppressed_games')).rows.length,0);
+  await approve();await as(parent);tokens=await snapshot();await recommend(tokens);id=(await actor.query('select id from public.game9k_family_recommendations')).rows[0].id;
+  const remove=id=>actor.query('select public.game9k_remove_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select removal_version from public.game9k_progress_profiles))',[id]);
+  // Withdrawal first blocks the queued removal; reapproval does not revive it.
+  await reviewer.query('begin');await reviewer.query('update public.game9k_family_game_reviews set approved=false where game_id=$1',[key]);pending=remove(id);pending.catch(()=>{});await blocked(actor);await reviewer.query('commit');await assert.rejects(pending,/Recommendation unavailable/);
+  await approve();tokens=await snapshot();await recommend(tokens);id=(await actor.query('select id from public.game9k_family_recommendations')).rows[0].id;
+  // Removal first: the reviewer waits until the operation commits.
+  await actor.query('begin');await remove(id);pending=reviewer.query('update public.game9k_family_game_reviews set approved=false where game_id=$1',[key]);await blocked(reviewer);await actor.query('commit');await pending;
+  assert.equal((await actor.query('select * from public.game9k_family_recommendations')).rows.length,0);
  }finally{for(const c of clients)await c.end().catch(()=>{});if(started)run('pg_ctl',['-D',data,'-m','immediate','-w','stop']);fs.rmSync(root,{recursive:true,force:true})}
 });
