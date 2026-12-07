@@ -127,12 +127,23 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await b.query('commit'); await assert.rejects(pending,/Invalid invitation/);
   assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links')).rows[0].n,1);
 
+  // An invitation committed after unlink preparation causes a conflict, even
+  // if unlink began and waited for that creator's profile lock.
+  await as(a,parent);const childEpochUnlink=(await b.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  const unlinkToken=(await b.query('select public.game9k_prepare_unlink_family($1,auth.uid(),$2) token',[link,childEpochUnlink])).rows[0].token;
+  const parentState=(await a.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];
+  await a.query('begin');await a.query("select public.game9k_create_family_invite('parent',true,auth.uid(),$1,$2)",[parentState.progress_epoch,parentState.invitation_version]);
+  pending=b.query('select public.game9k_unlink_family($1,auth.uid(),$2,$3)',[link,childEpochUnlink,unlinkToken]);pending.catch(()=>{});await blocked(b);
+  await a.query('commit');await assert.rejects(pending,/Link changed or confirmation expired/);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links')).rows[0].n,1);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_invites where creator_id=$1 and used_at is null and expires_at>clock_timestamp()',[parent])).rows[0].n,1);
+
   // Unlink invalidates other pending invitations before an acceptance can proceed.
   await as(a,parent); code=await invite(a,'parent');
   const parentBefore=(await a.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];
   const playerBefore=(await b.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];
   await as(c,parent);
-  await b.query('begin'); await b.query('select public.game9k_unlink_family($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles))',[link]);
+  await b.query('begin'); await b.query('select public.game9k_unlink_family($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),public.game9k_prepare_unlink_family($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles)))',[link]);
   late=c.query("select public.game9k_create_family_invite('parent',true,auth.uid(),$1,$2)",[parentBefore.progress_epoch,parentBefore.invitation_version]);late.catch(()=>{});await blocked(c);
   await as(a,other); pending=accept(a,code,'parent'); pending.catch(()=>{}); await blocked(a);
   await b.query('commit'); await assert.rejects(pending,/Invalid invitation/);await assert.rejects(late,/Invitations changed/);

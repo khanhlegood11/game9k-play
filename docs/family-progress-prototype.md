@@ -357,11 +357,29 @@ conflicts rather than deleting a newer invitation silently. A conflict needs a
 fresh state and a new explicit confirmation, never an automatic retry with a
 new version. Tests cover both lock orderings and both participants after unlink.
 
-This does not solve all stale intent. Unlink invalidates **all** pending codes
-for both participants, including codes created after the unlink confirmation;
-its UI and cross-device behavior need further review. Opting out deletes links
-but does not rotate the other participant's invitation version or cancel their
-other invitations. Preview now includes an opaque, per-invitation nickname version. Every nickname
+Unlink still invalidates **all** pending codes for both participants, not only
+codes related to this link; the future confirmation must explicitly disclose
+that consequence. `game9k_prepare_unlink_family` captures both private invitation
+versions under ordered profile locks and issues a per-actor, per-link challenge.
+The caller obtains the challenge before showing confirmation; unlink verifies it,
+the captured account/epoch and both versions after locking. Creation, cancellation,
+acceptance/reaffirmation or unlink affecting either participant after preparation
+causes conflict instead of silently deleting newer invitations. Acceptance rotates
+both participants' invitation versions, so other pending create/cancel/confirm
+requests may also conflict. Refresh and explicitly confirm again, never reuse an
+old confirmation. A new preparation replaces only the caller's previous challenge.
+Challenges expire after ten minutes, are deleted with the link, and a service-only
+purge exists for expired rows. Until purged they retain link and actor identifiers,
+random tokens and version snapshots; the cleanup has no scheduler yet and needs
+retention/privacy review. Only two challenge rows per link can exist.
+
+No counterpart invitation count or version is returned directly, but a participant
+can repeatedly prepare and test a challenge to infer that some counterpart state
+changed; timeouts, expiry and unrelated updates make the signal ambiguous. Rate
+limiting, disclosure and independent privacy/security review remain mandatory.
+Opting out deletes links but does not rotate the other participant's invitation
+version or cancel their other invitations. Preview now includes an opaque,
+per-invitation nickname version. Every nickname
 update rotates versions on pending invitations under the creator profile lock.
 Acceptance checks the exact version shown before confirmation under the same
 lock, so changing a nickname and changing it back invalidates the old preview.
@@ -431,3 +449,13 @@ preview versions. Before showing a result the future UI must recheck active
 account and session revision. There is no integrated UI, network reconciliation
 or production RPC. Privacy, cross-device interactions and genuine end-to-end
 failure handling still require review.
+
+
+The unlink challenge is not proof that a user saw or understood a confirmation.
+A compromised/malicious client can call the RPC directly. The UI must describe
+the broad revocation effects and obtain a new action after any conflict or
+expiry. If unlink times out, it may have succeeded; reading an existing link
+before a delayed unlink arrives does not settle the outcome. The reconciliation
+and cancellation semantics for that case are not yet implemented. Tests use
+inline preparation for legacy flows only; it must not be copied into production
+as a substitute for capturing the challenge before user confirmation.
