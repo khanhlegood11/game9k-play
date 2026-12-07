@@ -67,3 +67,5 @@
 .family-demo-score .family-demo-milestone-heading ~ progress { margin-top: 0; }
 .family-demo-unlink-confirm { display: grid; gap: 12px; }
 .family-demo-unlink-confirm h3, .family-demo-unlink-confirm p { margin: 0; }
+.family-demo-shared-score .family-demo-shared-total strong { font-size: clamp(36px, 5vw, 48px); color: var(--ink); }
+.family-demo-shared-score progress { margin-top: 0; }
