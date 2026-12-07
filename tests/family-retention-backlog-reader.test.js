@@ -3,14 +3,14 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {readFamilyRetentionBacklog}=require('../lib/family-retention-backlog');
 const sig=()=>new AbortController().signal;
-const good={history_at_least:3,history_capped:false,invitations_at_least:1000,invitations_capped:true};
+const good={cutoff_at:'2025-03-01T00:30:00.123456Z',history_before:'2024-12-01',history_at_least:3,history_capped:false,invitations_at_least:1000,invitations_capped:true};
 test('validates exact aggregate fields and only returns a point-in-time observation',async()=>{
  let called;const client={rpc:(name,args)=>{called={name,args};return {abortSignal:async()=>({data:good,error:null})}}};
  const result=await readFamilyRetentionBacklog({client,signal:sig()});assert.deepEqual(called,{name:'game9k_retention_backlog',args:{}});
- assert.deepEqual(result,{status:'observed',historyAtLeast:3,historyCapped:false,invitationsAtLeast:1000,invitationsCapped:true});assert.ok(Object.isFrozen(result));
+ assert.deepEqual(result,{status:'observed',cutoffAt:good.cutoff_at,historyBefore:good.history_before,historyAtLeast:3,historyCapped:false,invitationsAtLeast:1000,invitationsCapped:true});assert.ok(Object.isFrozen(result));
 });
 test('malformed, oversized, extra-sensitive-field and transport responses are unavailable',async()=>{
- for(const data of [null,[],{...good,history_at_least:-1},{...good,history_at_least:1001},{...good,history_at_least:'3'},{...good,history_capped:true},{...good,invitations_capped:1},{...good,user:'sensitive'}]){
+ for(const data of [null,[],{...good,history_at_least:-1},{...good,history_at_least:1001},{...good,history_at_least:'3'},{...good,history_capped:true},{...good,invitations_capped:1},{...good,user:'sensitive'},{...good,cutoff_at:'invalid'},{...good,cutoff_at:'2025-02-30T00:30:00.123456Z'},{...good,history_before:'2025-01-01'}]){
   const client={rpc:()=>({abortSignal:async()=>({data,error:null})})};assert.deepEqual(await readFamilyRetentionBacklog({client,signal:sig()}),{status:'unavailable'});
  }
  const client={rpc:()=>({abortSignal:async()=>({data:good,error:{message:'secret'}})})};assert.deepEqual(await readFamilyRetentionBacklog({client,signal:sig()}),{status:'unavailable'});
