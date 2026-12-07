@@ -334,3 +334,23 @@ created before opt-in, its retention, disclosure and user rights is mandatory;
 the existing opt-out copy must not say all account-related data disappears. The
 SQL remains a draft and must not be applied to production. Invite, unlink and
 other mutation account-switch and stale-intent semantics still need review.
+
+### Invitation mutation account and opt-in epochs
+
+The draft create and accept RPCs now require the caller's expected user ID and
+progress epoch captured before the user confirms. They compare the user to the
+server-authenticated account and check the epoch while holding the profile lock.
+A request delayed across that user's opt-out and re-enable cannot issue or accept
+an invitation for the new opt-in. The confirmation must be discarded on auth or
+consent changes; tests that supply a current epoch inline exercise legacy behavior
+only and are not an example of how to implement a confirmation UI. Isolated tests
+cover account switches and PostgreSQL lock waits for both mutations.
+
+This does not solve all stale intent. In particular a delayed create can still
+arrive after cancellation of invitations or unlink while the opt-in epoch stays
+the same; cancellation itself has no account/epoch or per-invite version, and
+unlink and recommendation mutations require further review. Preview also does not
+bind a unique creator profile version: a nickname can change and change back.
+Delivery failure of an issued bearer code and timeout after acceptance are
+ambiguous. Do not wire this draft or deploy it until those races, reconciliation,
+privacy, authorization and end-to-end UX have been reviewed and addressed.
