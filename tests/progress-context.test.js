@@ -82,3 +82,29 @@ test('context, sender and draft SQL cooperate in an isolated database',async()=>
   assert.equal((await db.query('select participation_points from public.game9k_progress_profiles')).rows[0].participation_points,1);
  } finally {store?.dispose();await db.close();}
 });
+
+test('invalidation promptly settles a stuck auth wait and ignores a late rejection',async()=>{
+ const f=fake(),store=createProgressContext(f.client);store.start();let reject,started;const ready=new Promise(r=>started=r);f.client.auth.getUser=()=>{started();return new Promise((_,r)=>reject=r)};
+ try {const old=store.refresh();await ready;store.invalidate();assert.equal(await old,false);assert.equal(store.getContext(),null);reject(Error('private'));await new Promise(r=>setImmediate(r));}finally{store.dispose()}
+});
+test('profile wait is cancelled by consent pause, disposal, or a newer refresh',async()=>{
+ for(const mode of ['pause','dispose','refresh']){
+  const f=fake(),store=createProgressContext(f.client);store.start();let resolve,started;const ready=new Promise(r=>started=r);const from=f.client.from;
+  f.client.from=()=>({select:()=>({eq:()=>({maybeSingle:()=>{started();return new Promise(r=>resolve=r)}})})});
+  try {const old=store.refresh();await ready;let release;
+   if(mode==='pause')release=store.beginConsentChange();else if(mode==='dispose')store.dispose();else {f.client.from=from;assert.equal(await store.refresh(),true)}
+   assert.equal(await old,false);resolve({data:{user_id:alice,progress_epoch:epochA},error:null});await new Promise(r=>setImmediate(r));
+   if(mode==='refresh')assert.equal(store.getContext().userId,alice);else assert.equal(store.getContext(),null);
+   if(release)release();
+  }finally{store.dispose()}
+ }
+});
+test('reentrant refresh cannot let the outer invalidation overwrite the newer revision',async()=>{
+ const f=fake(),store=createProgressContext(f.client);store.start();let inner,once=true;
+ const unsub=store.subscribe(()=>{if(once){once=false;inner=store.refresh()}});
+ try {const outer=store.refresh();assert.equal(await outer,false);assert.equal(await inner,true);assert.equal(store.getContext().userId,alice);assert.equal(f.calls.userCalls,1)}finally{unsub();store.dispose()}
+});
+test('a listener can invalidate a newly verified context before refresh returns',async()=>{
+ const f=fake(),store=createProgressContext(f.client);store.start();const unsub=store.subscribe(()=>{if(store.getContext())store.invalidate()});
+ try{assert.equal(await store.refresh(),false);assert.equal(store.getContext(),null)}finally{unsub();store.dispose()}
+});
