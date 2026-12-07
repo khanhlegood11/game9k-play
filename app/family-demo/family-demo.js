@@ -4,6 +4,7 @@ import SiteHeader from '../components/site-header';
 import { useLanguage } from '../components/language';
 import translations from '../../data/family-demo-translations.json';
 import { familyDemoReducer, initialFamilyDemoState } from '../../lib/family-demo-state';
+import { getSampleMilestoneProgress } from '../../lib/family-demo-milestones';
 import './family-demo.css';
 
 // Examples only. No data is sent, read or retained outside React state.
@@ -48,6 +49,8 @@ export default function FamilyDemo() {
   };
   const cancelSharing = () => { setSharingPrompt(null); sharingHeading.current?.focus(); };
   const count = played ? 4 : 3;
+  const milestone = getSampleMilestoneProgress(count);
+  const formatPoints = value => new Intl.NumberFormat(lang).format(value);
   return <main className="family-demo">
     <SiteHeader />
     <div className="family-demo-banner" role="note"><strong>{t[0]}</strong><p>{t[1]}</p></div>
@@ -55,7 +58,7 @@ export default function FamilyDemo() {
     <div className="family-demo-layout">
       <div className="family-demo-primary">
         {role === 'player' ? <>
-          <section className="family-demo-card family-demo-score"><div className="family-demo-score-head"><div><p className="family-demo-eyebrow">{t[6]}</p><strong>{count}</strong></div><div className="family-demo-today"><span>{t[7]}</span><b>{played ? 1 : 0} / 10</b></div></div><progress max="10" value={played ? 1 : 0} aria-label={t[7]} /><p>{t[8]}</p><button className="family-demo-action" type="button" onClick={() => setPlayed(true)} disabled={played}>{played ? t[10] : t[9]}</button><p className="family-demo-detail"><strong>{t[26]}</strong> · {t[27]}</p></section>
+          <section className="family-demo-card family-demo-score"><div className="family-demo-score-head"><div><p className="family-demo-eyebrow">{t[6]}</p><strong>{count}</strong></div><div className="family-demo-today"><span>{t[7]}</span><b>{played ? 1 : 0} / 10</b></div></div><progress max="10" value={played ? 1 : 0} aria-label={t[7]} /><p>{t[8]}</p><button className="family-demo-action" type="button" onClick={() => setPlayed(true)} disabled={played}>{played ? t[10] : t[9]}</button><p className="family-demo-detail"><strong>{t[26]}</strong> · {t[27]}</p><div className="family-demo-divider" /><h2 className="family-demo-milestone-heading">{t[72]}</h2><p>{t[77]}</p>{milestone.next !== null ? <><p>{t[73]}: <bdi>{formatPoints(milestone.next)}</bdi> {t[74]}</p><progress max={milestone.next} value={count} aria-label={t[78]} aria-valuetext={`${formatPoints(count)} / ${formatPoints(milestone.next)} ${t[74]}`} /></> : <p>{t[76]}</p>}<p className="family-demo-feedback" role="status" aria-live="polite">{played && milestone.achieved !== null ? <>{t[75]}: <bdi>{formatPoints(milestone.achieved)}</bdi> {t[74]}</> : ''}</p></section>
           <section className="family-demo-card"><p className="family-demo-eyebrow">{t[11]}</p><h2 ref={suggestionsHeading} tabIndex={-1}>{t[31]}</h2>
             <p>{t[12]}</p>
             {linked && suggestions.length ? <ul className="family-demo-list">{suggestions.map(item => <li className="family-demo-game" key={item.game}><span className="family-demo-game-art" aria-hidden="true">✦</span><div className="family-demo-game-info"><strong dir="auto">{item.game}</strong><p>{t[11]} · {item.style === 'direct' ? t[20] : t[21]}</p></div><button type="button" className="family-demo-secondary" aria-label={`${t[32]}: ${item.game}`} onClick={() => dismiss(item.game)}>{t[32]}</button></li>)}</ul> : <p>{linked ? t[33] : t[55]}</p>}
