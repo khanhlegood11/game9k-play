@@ -213,16 +213,28 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   // Dismissal holds the player's lock; a racing suggestion cannot recreate it.
   await as(a,parent); code=await invite(a,'parent');
   const newLink=(await accept(b,code,'parent')).rows[0].id;
-  await a.query("select public.game9k_recommend_game($1,'game1','gentle',auth.uid(),(select progress_epoch from public.game9k_progress_profiles))",[newLink]);
-  const rec=(await b.query("select id from public.game9k_family_recommendations where game_id='game1'")).rows[0].id;
+  await a.query("select public.game9k_recommend_game($1,'game1','gentle',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[newLink]);
+  let rec=(await b.query("select id from public.game9k_family_recommendations where game_id='game1'")).rows[0].id;
+  // Parent's previously captured request is queued while the player dismisses
+  // and restores in one transaction: the game is no longer suppressed at commit.
+  const captured=(await a.query('select suggestion_version from public.game9k_family_links where id=$1',[newLink])).rows[0].suggestion_version;
+  const parentEpoch=(await a.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
+  await b.query('begin');await b.query('select public.game9k_dismiss_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles))',[rec]);
+  await b.query("select public.game9k_restore_suppressed_game('game1',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suppression_version from public.game9k_family_suppressed_games where game_id='game1'))");
+  pending=a.query("select public.game9k_recommend_game($1,'game1','direct',auth.uid(),$2,$3)",[newLink,parentEpoch,captured]);pending.catch(()=>{});await blocked(a);
+  await b.query('commit');await assert.rejects(pending,/Suggestion unavailable/);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_suppressed_games')).rows[0].n,0);
+  assert.equal((await admin.query('select count(*)::int n from public.game9k_family_recommendations')).rows[0].n,0);
+  await a.query("select public.game9k_recommend_game($1,'game1','gentle',auth.uid(),$2,(select suggestion_version from public.game9k_family_links where id=$1))",[newLink,parentEpoch]);
+  rec=(await b.query("select id from public.game9k_family_recommendations where game_id='game1'")).rows[0].id;
   await b.query('begin'); await b.query('select public.game9k_dismiss_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles))',[rec]);
-  pending=a.query("select public.game9k_recommend_game($1,'game1','direct',auth.uid(),(select progress_epoch from public.game9k_progress_profiles))",[newLink]); pending.catch(()=>{}); await blocked(a);
+  pending=a.query("select public.game9k_recommend_game($1,'game1','direct',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[newLink]); pending.catch(()=>{}); await blocked(a);
   await b.query('commit'); await assert.rejects(pending,/Suggestion unavailable/);
   assert.equal((await admin.query('select count(*)::int n from public.game9k_family_recommendations')).rows[0].n,0);
 
   // If suggestion wins the lock first, dismissal subsequently removes it too.
   await b.query("select public.game9k_restore_suppressed_game('game1',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suppression_version from public.game9k_family_suppressed_games where game_id='game1'))");
-  await a.query('begin'); await a.query("select public.game9k_recommend_game($1,'game1','gentle',auth.uid(),(select progress_epoch from public.game9k_progress_profiles))",[newLink]);
+  await a.query('begin'); await a.query("select public.game9k_recommend_game($1,'game1','gentle',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[newLink]);
   const newRec=(await a.query("select id from public.game9k_family_recommendations where game_id='game1'")).rows[0].id;
   pending=b.query('select public.game9k_dismiss_recommendation($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles))',[newRec]); pending.catch(()=>{}); await blocked(b);
   await a.query('commit'); await pending;
@@ -233,7 +245,7 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   const suppression=(await b.query("select suppression_version from public.game9k_family_suppressed_games where game_id='game1'")).rows[0].suppression_version;
   const playerEpoch=(await b.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
   await b.query("select public.game9k_restore_suppressed_game('game1',auth.uid(),$1,$2)",[playerEpoch,suppression]);
-  await a.query("select public.game9k_recommend_game($1,'game1','direct',auth.uid(),(select progress_epoch from public.game9k_progress_profiles))",[newLink]);
+  await a.query("select public.game9k_recommend_game($1,'game1','direct',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select suggestion_version from public.game9k_family_links where id=$1))",[newLink]);
   const lastRec=(await b.query("select id from public.game9k_family_recommendations where game_id='game1'")).rows[0].id;
   await as(c,player);await b.query('begin');await b.query('select public.game9k_dismiss_recommendation($1,auth.uid(),$2)',[lastRec,playerEpoch]);
   pending=c.query("select public.game9k_restore_suppressed_game('game1',auth.uid(),$1,$2)",[playerEpoch,suppression]);pending.catch(()=>{});await blocked(c);
