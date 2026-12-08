@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useReducer,useRef,useState} from 'react';
 import SiteHeader from '../components/site-header';
+import GuardedDemo from './guarded-demo';
 import {useLanguage} from '../components/language';
 import translations from '../../data/family-catalog-demo-translations.json';
 import {availableGames,catalogDemoReducer,initialCatalogDemoState} from '../../lib/family-catalog-demo-state';
@@ -28,6 +29,7 @@ export default function FamilyCatalogDemo(){
     {prompt&&<div className="catalog-demo-confirm"><h3 tabIndex={-1} ref={promptHeading}>{t[7]}</h3><p>{t[8]}</p><p><strong><bdi>{name(prompt.game)}</bdi></strong></p><div className="family-demo-invite-buttons"><button type="button" className="family-demo-action" onClick={()=>{dispatch({type:'confirm',...prompt,confirmed:true});setPrompt(null)}}>{t[9]}</button><button type="button" className="family-demo-secondary" onClick={()=>setPrompt(null)}>{t[10]}</button></div></div>}
     <p className="catalog-demo-feedback" role="status" aria-live="polite">{message}</p>
    </section>
+   <GuardedDemo />
    <section className="family-demo-card"><h2>{t[21]}</h2>{state.selected.length?<ul className="catalog-demo-selected">{state.selected.map(id=><li key={id}><bdi>{name(id)}</bdi></li>)}</ul>:<p>{t[22]}</p>}</section>
   </div><aside className="family-demo-card"><h2>{t[14]}</h2><p>{t[17]}</p><button type="button" className="family-demo-secondary" onClick={()=>{dispatch({type:'toggle-review'});setPage(0)}}>{state.withdrawn?t[16]:t[15]}</button></aside></div>
  </main>;
