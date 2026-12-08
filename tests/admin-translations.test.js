@@ -24,6 +24,7 @@ test('admin operation messages cover all languages and render by key', () => {
   const client = fs.readFileSync('app/components/studio-client.js','utf8');
   assert.match(client, /am\[adminMessage.key\]/);
   assert.match(client, /am\[0\]/);
-  for (let i=1; i<=6; i++) assert.ok(client.includes(`key: ${i}`), `missing ${i}`);
+  for (const i of [1,2,3,5]) assert.ok(client.includes(`key: ${i}`), `missing ${i}`);
+  assert.match(client, /adminUncertain\[lang\]/);
   assert.match(client, /key: action === 'sync' \? 7/);
 });
