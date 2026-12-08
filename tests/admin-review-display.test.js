@@ -91,7 +91,7 @@ test('failed review loading is distinct from action feedback and empty queues', 
   const admin = text.split("mode === 'admin' && user &&")[1].split("mode === 'funding'")[0];
   assert.match(text, /setAdminLoadError\(error\.message\)/);
   assert.match(text, /setAdminLoadError\(null\)/);
-  assert.match(admin, /\{am\[0\]\} \{adminLoadError\}/);
+  assert.match(admin, /\{am\[0\]\} \{loadDetail\(adminLoadError\)\}/);
   assert.match(admin, /!adminLoadError \|\| items\.some\(i=>!i\.pr_url\)/);
   assert.match(admin, /!adminLoadError \|\| items\.some\(i=>i\.pr_url\)/);
 });
