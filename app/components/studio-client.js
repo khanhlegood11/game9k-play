@@ -5,6 +5,7 @@ import { beginGoogleSignIn } from '../../lib/google-auth';
 import { observeStudioSession } from '../../lib/studio-auth-observer';
 import { createStudioActionFence } from '../../lib/studio-action-fence';
 import { createStudioLoadScope } from '../../lib/studio-load-scope';
+import { createStudioActionGate } from '../../lib/studio-action-gate';
 import loadTimeout from '../../data/list-timeout-translations.json';
 import loadRetry from '../../data/list-retry-translations.json';
 import groups from '../../data/categories.json';
@@ -98,6 +99,7 @@ export default function StudioClient({ mode }) {
   const loadGeneration = useRef(0);
   const sessionUserId = useRef(null);
   const actionFence = useRef(null);
+  const actionGate = useRef(null);
   const loadScope = useRef(null);
   const interestCheckScopes = useRef(new Map());
   function cancelInterestChecks() { for (const scope of interestCheckScopes.current.values()) scope.cancel(); interestCheckScopes.current.clear(); }
@@ -188,12 +190,14 @@ export default function StudioClient({ mode }) {
     }
     let stop;
     const fence = createStudioActionFence(); actionFence.current = fence;
+    const gate = createStudioActionGate(); actionGate.current = gate;
     try {
       stop = observeStudioSession({
         auth: client.auth,
         onSession: next => {
           const id = next?.id || null;
           if (fence.update(id)) {
+            gate.reset();
             // Account-specific unsaved fields must not follow a different user.
             setForm({studio_name:'',titolo:'',url:'',img:'',desc:'',categoria:'puzzle'});
             setRound({studio_name:'',game_title:'',version:'',description:'',status:'draft'});
@@ -209,27 +213,30 @@ export default function StudioClient({ mode }) {
         load: next => { void load(next); }
       });
     } catch (error) { setAuthMessage({ detail: error?.message || null }); setSessionReady(true); setDataLoading(false); }
-    return () => { loadScope.current?.cancel(); cancelInterestChecks(); fence.dispose(); if (actionFence.current === fence) actionFence.current = null; sessionUserId.current = null; loadGeneration.current += 1; stop?.(); };
+    return () => { loadScope.current?.cancel(); cancelInterestChecks(); gate.dispose(); if (actionGate.current === gate) actionGate.current = null; fence.dispose(); if (actionFence.current === fence) actionFence.current = null; sessionUserId.current = null; loadGeneration.current += 1; stop?.(); };
   }, [mode]);
   function actionIsCurrent() { return actionFence.current?.capture(user?.id || null) || null; }
   async function auth(action) {
     const current=actionIsCurrent(); if (!current) return;
+    const release = actionGate.current?.acquire(); if (!release) return;
     setBusy(true); setMessage(''); setAuthMessage(null);
     try {
       const {error,data} = action === 'signup' ? await client.auth.signUp({email,password}) : await client.auth.signInWithPassword({email,password});
       if (current()) setAuthMessage(error ? { detail: error.message } : { key: action === 'signup' && !data.session ? 15 : 16 });
     } catch (error) { if (current()) setAuthMessage({detail:error?.message || null}); }
-    finally { if (current()) setBusy(false); }
+    finally { release(); if (current()) setBusy(false); }
   }
   async function googleAuth() {
     const current=actionIsCurrent(); if (!current) return;
+    const release = actionGate.current?.acquire(); if (!release) return;
     setBusy(true); setMessage(''); setAuthMessage(null);
     try { await beginGoogleSignIn(client, window.location.origin, mode); }
     catch (error) { if (current()) setAuthMessage({ key: 13, detail: error.message || null, fallback: 14 }); }
-    finally { if (current()) setBusy(false); }
+    finally { release(); if (current()) setBusy(false); }
   }
   async function submit(e) {
     e.preventDefault(); const current=actionIsCurrent(); if (!current || !user) return;
+    const release = actionGate.current?.acquire(); if (!release) return;
     setBusy(true); setMessage(''); setStudioMessage(null);
     try {
       const {error} = await client.from('game9k_submissions').insert({...form, studio_user_id:user.id});
@@ -240,10 +247,11 @@ export default function StudioClient({ mode }) {
       setForm({studio_name:'',titolo:'',url:'',img:'',desc:'',categoria:'puzzle'});
       try { await load(user); } catch { if (current()) setStudioLoadError('Unavailable'); }
     } catch { if (current()) setStudioMessage({uncertain:true}); }
-    finally { if (current()) setBusy(false); }
+    finally { release(); if (current()) setBusy(false); }
   }
   async function reject(id) {
     const current=actionIsCurrent(); if (!current || !user) return;
+    const release = actionGate.current?.acquire(); if (!release) return;
     setBusy(true); setAdminMessage(null);
     try {
       const {error} = await client.rpc('game9k_reject_submission',{submission_id:id,reason:reasons[id] || ''});
@@ -252,10 +260,11 @@ export default function StudioClient({ mode }) {
       setAdminMessage({ key: 2, itemId: id });
       try { await load(user); } catch { if (current()) setAdminLoadError('Unavailable'); }
     } catch { if (current()) setAdminMessage({rejectionUncertain:true,itemId:id}); }
-    finally { if (current()) setBusy(false); }
+    finally { release(); if (current()) setBusy(false); }
   }
   async function createPR(id) {
     const current=actionIsCurrent(); if (!current || !user) return;
+    const release = actionGate.current?.acquire(); if (!release) return;
     setBusy(true); setAdminMessage(null);
     let dispatched = false;
     try {
@@ -269,7 +278,7 @@ export default function StudioClient({ mode }) {
       if (!response.ok || typeof result?.url !== 'string' || !/^https:\/\/github\.com\/khanhlegood2\/giochi-playcombo\/pull\/[1-9]\d*$/.test(result.url)) { setAdminMessage({ uncertain: true, itemId: id }); return; }
       setAdminMessage({ key: 5, itemId: id });
     } catch { if (current()) setAdminMessage(dispatched ? {uncertain:true,itemId:id} : {key:3,itemId:id}); }
-    finally { if (current()) { try { await load(user); } catch (error) { if (current()) setAdminLoadError(error?.message || 'Unavailable'); } finally { if (current()) setBusy(false); } } }
+    finally { try { if (current()) { try { await load(user); } catch (error) { if (current()) setAdminLoadError(error?.message || 'Unavailable'); } } } finally { release(); if (current()) setBusy(false); } }
   }
   async function managePR(item, action) {
     const current=actionIsCurrent(); if (!current || !user) return;
@@ -277,6 +286,7 @@ export default function StudioClient({ mode }) {
     if (action === 'close' && (!reason || !window.confirm(at[22].replace('{game}', item.titolo)))) return;
     if (action === 'merge' && (!sha || !window.confirm(at[23].replace('{game}', item.titolo)))) return;
     if (!current()) return;
+    const release = actionGate.current?.acquire(); if (!release) return;
     setBusy(true); setAdminMessage(null);
     let dispatched = false;
     try {
@@ -291,7 +301,7 @@ export default function StudioClient({ mode }) {
       setPrHeads(prev=>({...prev,[item.id]:result.status === 'pr_open' ? result.sha : null}));
       setAdminMessage({ key: action === 'sync' ? 7 : result.status === 'pr_merged' ? 8 : result.status === 'pr_closed' ? 9 : 10, itemId: item.id, commentFailed: result.commentFailed === true });
     } catch { if (current()) { if (dispatched) setPrHeads(prev=>({...prev,[item.id]:null})); setAdminMessage(dispatched ? {uncertain:true,itemId:item.id} : {key:3,itemId:item.id}); } }
-    finally { if (current()) { try { await load(user); } catch (error) { if (current()) setAdminLoadError(error?.message || 'Unavailable'); } finally { if (current()) setBusy(false); } } }
+    finally { try { if (current()) { try { await load(user); } catch (error) { if (current()) setAdminLoadError(error?.message || 'Unavailable'); } } } finally { release(); if (current()) setBusy(false); } }
   }
   async function reconcileSubmission(item) {
     if (loadScope.current) return;
@@ -323,6 +333,7 @@ export default function StudioClient({ mode }) {
   }
   async function addRound(e) {
     e.preventDefault(); const current=actionIsCurrent(); if (!current || !user) return;
+    const release = actionGate.current?.acquire(); if (!release) return;
     setBusy(true); setFundingRoundMessage(null);
     try {
       const {error} = await client.from('game9k_funding_rounds').insert(round);
@@ -332,17 +343,18 @@ export default function StudioClient({ mode }) {
       setRound({studio_name:'',game_title:'',version:'',description:'',status:'draft'});
       try { await load(user); } catch { if (current()) setFundingRoundError({key:26,detail:'Unavailable'}); }
     } catch { if (current()) setFundingRoundMessage({uncertain:true}); }
-    finally { if (current()) setBusy(false); }
+    finally { release(); if (current()) setBusy(false); }
   }
   async function register(id) {
     const current=actionIsCurrent(); if (!current || !user || interestCheckScopes.current.has(id)) return;
+    const release = actionGate.current?.acquire(); if (!release) return;
     setInterestChecks(prev => { const next = {...prev}; delete next[id]; return next; });
     setBusy(true); setFundingInterestMessages(prev => { const next = {...prev}; delete next[id]; return next; });
     try {
       const {error} = await client.from('game9k_funding_interest').insert({round_id:id,user_id:user.id,contact:(contacts[id] || '').trim(),message:interest[id] || ''});
       if (current()) setFundingInterestMessages(prev => ({...prev, [id]: error ? { uncertain: true } : { key: 31 }}));
     } catch { if (current()) setFundingInterestMessages(prev => ({...prev, [id]: {uncertain:true}})); }
-    finally { if (current()) setBusy(false); }
+    finally { release(); if (current()) setBusy(false); }
   }
   async function checkOwnInterest(id) {
     const current = actionIsCurrent();
