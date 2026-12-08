@@ -25,6 +25,7 @@ import fundingTranslations from '../../data/funding-translations.json';
 import fundingFormGroups from '../../data/funding-form-groups.json';
 import adminTranslations from '../../data/admin-translations.json';
 import adminMessages from '../../data/admin-messages.json';
+import adminUncertain from '../../data/admin-uncertain-translations.json';
 import adminAccessTranslations from '../../data/admin-access-translations.json';
 import historyTranslations from '../../data/submission-history-translations.json';
 import publicationTranslations from '../../data/publication-translations.json';
@@ -253,16 +254,18 @@ export default function StudioClient({ mode }) {
   async function createPR(id) {
     const current=actionIsCurrent(); if (!current || !user) return;
     setBusy(true); setAdminMessage(null);
+    let dispatched = false;
     try {
       const {data} = await client.auth.getSession();
       if (!current()) return;
       if (!data.session?.access_token || data.session?.user?.id !== user.id) { setAdminMessage({ key: 3, itemId: id }); return; }
+      dispatched = true;
       const response = await fetch('/api/admin/create-pr/', {method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${data.session.access_token}`}, body:JSON.stringify({id})});
       const result = await response.json();
       if (!current()) return;
-      if (!response.ok) { setAdminMessage({ key: 4, detail: result.error, itemId: id }); return; }
+      if (!response.ok || typeof result?.url !== 'string' || !/^https:\/\/github\.com\/khanhlegood2\/giochi-playcombo\/pull\/[1-9]\d*$/.test(result.url)) { setAdminMessage({ uncertain: true, itemId: id }); return; }
       setAdminMessage({ key: 5, itemId: id });
-    } catch (error) { if (current()) setAdminMessage({ key: 4, detail: error.message, itemId: id }); }
+    } catch { if (current()) setAdminMessage(dispatched ? {uncertain:true,itemId:id} : {key:3,itemId:id}); }
     finally { if (current()) { try { await load(user); } catch (error) { if (current()) setAdminLoadError(error?.message || 'Unavailable'); } finally { if (current()) setBusy(false); } } }
   }
   async function managePR(item, action) {
@@ -272,17 +275,19 @@ export default function StudioClient({ mode }) {
     if (action === 'merge' && (!sha || !window.confirm(at[23].replace('{game}', item.titolo)))) return;
     if (!current()) return;
     setBusy(true); setAdminMessage(null);
+    let dispatched = false;
     try {
       const {data} = await client.auth.getSession();
       if (!current()) return;
       if (!data.session?.access_token || data.session?.user?.id !== user.id) { setAdminMessage({ key: 3, itemId: item.id }); return; }
+      dispatched = true;
       const response = await fetch('/api/admin/manage-pr/', {method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${data.session.access_token}`},body:JSON.stringify({id:item.id,action,reason,sha,note:approvalNotes[item.id] || ''})});
       const result = await response.json();
       if (!current()) return;
-      if (!response.ok) { setPrHeads(prev=>({...prev,[item.id]:null})); setAdminMessage({ key: 6, detail: result.error, itemId: item.id }); return; }
+      if (!response.ok || !['pr_open','pr_closed','pr_merged'].includes(result?.status) || (result.status === 'pr_open' && !/^[0-9a-f]{40}$/i.test(result.sha || ''))) { setPrHeads(prev=>({...prev,[item.id]:null})); setAdminMessage({ uncertain: true, itemId: item.id }); return; }
       setPrHeads(prev=>({...prev,[item.id]:result.status === 'pr_open' ? result.sha : null}));
       setAdminMessage({ key: action === 'sync' ? 7 : result.status === 'pr_merged' ? 8 : result.status === 'pr_closed' ? 9 : 10, itemId: item.id, commentFailed: result.commentFailed === true });
-    } catch (error) { if (current()) setAdminMessage({ key: 6, detail: error.message, itemId: item.id }); }
+    } catch { if (current()) { if (dispatched) setPrHeads(prev=>({...prev,[item.id]:null})); setAdminMessage(dispatched ? {uncertain:true,itemId:item.id} : {key:3,itemId:item.id}); } }
     finally { if (current()) { try { await load(user); } catch (error) { if (current()) setAdminLoadError(error?.message || 'Unavailable'); } finally { if (current()) setBusy(false); } } }
   }
   async function reconcileSubmission(item) {
@@ -355,7 +360,7 @@ export default function StudioClient({ mode }) {
   }
   const retryList = <button className="action-secondary" type="button" disabled={dataLoading} onClick={() => { void load(user); }}>{loadRetry[lang]}</button>;
   const reviewedItem = adminMessage?.itemId && items.find(item => item.id === adminMessage.itemId);
-  const reviewFeedback = adminMessage && <p className={`studio-message studio-message--${adminMessage.commentFailed ? 'error' : adminNoticeTone(adminMessage.key)}`} role="status">{reviewedItem && <><bdi>{reviewedItem.titolo}</bdi> · </>}{am[adminMessage.key]} {adminMessage.detail} {adminMessage.commentFailed && am[11]}</p>;
+  const reviewFeedback = adminMessage && <p className={`studio-message studio-message--${adminMessage.uncertain ? 'info' : adminMessage.commentFailed ? 'error' : adminNoticeTone(adminMessage.key)}`} role="status">{reviewedItem && <><bdi>{reviewedItem.titolo}</bdi> · </>}{adminMessage.uncertain ? adminUncertain[lang] : am[adminMessage.key]} {adminMessage.detail} {adminMessage.commentFailed && am[11]}</p>;
   if (!client) return <div className="studio-alert" role="status">{accountText[12]}</div>;
   if (!sessionReady) return <section className="studio-panel session-loading" role="status" aria-live="polite"><span className="session-loading-indicator" aria-hidden="true" />{sessionLoading[lang]}</section>;
   return <>

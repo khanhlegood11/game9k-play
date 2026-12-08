@@ -1,0 +1,14 @@
+{
+ "vi":"Không xác định được kết quả thao tác. Thay đổi có thể đã được thực hiện hoặc chỉ đồng bộ một phần. Hãy kiểm tra hồ sơ và PR trên GitHub, cập nhật trạng thái trước khi quyết định thao tác lại.",
+ "en":"The action outcome is unknown. Changes may have been made or only partly synchronized. Check the submission and PR on GitHub and refresh the status before deciding to act again.",
+ "zh":"操作结果未知。更改可能已执行或仅部分同步。决定再次操作前，请检查提交记录和 GitHub 上的 PR，并更新状态。",
+ "es":"Se desconoce el resultado de la acción. Los cambios pueden haberse aplicado o sincronizado solo en parte. Revisa la solicitud y el PR en GitHub y actualiza el estado antes de decidir si actúas de nuevo.",
+ "hi":"कार्रवाई का परिणाम अज्ञात है। बदलाव हो चुके हों या केवल आंशिक रूप से सिंक हुए हों। दोबारा कार्रवाई का निर्णय लेने से पहले सबमिशन और GitHub पर PR जाँचें और स्थिति अपडेट करें।",
+ "ar":"نتيجة الإجراء غير معروفة. قد تكون التغييرات نُفذت أو زُومنت جزئياً فقط. تحقّق من الطلب وطلب السحب على GitHub وحدّث الحالة قبل أن تقرر إعادة الإجراء.",
+ "fr":"Le résultat de l’action est inconnu. Les modifications ont peut-être été effectuées ou seulement partiellement synchronisées. Vérifiez le dossier et la PR sur GitHub, puis actualisez le statut avant de décider d’agir à nouveau.",
+ "pt":"O resultado da ação é desconhecido. As alterações podem ter sido feitas ou sincronizadas apenas parcialmente. Verifique o envio e o PR no GitHub e atualize o status antes de decidir agir novamente.",
+ "ru":"Результат действия неизвестен. Изменения могли быть выполнены или синхронизированы лишь частично. Проверьте заявку и PR на GitHub и обновите статус, прежде чем решать, повторять ли действие.",
+ "ja":"操作結果を確認できません。変更が実行済み、または一部だけ同期された可能性があります。再度操作するか決める前に、申請と GitHub の PR を確認し、状態を更新してください。",
+ "ko":"작업 결과를 확인할 수 없습니다. 변경이 실행되었거나 일부만 동기화되었을 수 있습니다. 다시 작업하기 전에 신청서와 GitHub PR을 확인하고 상태를 업데이트하세요.",
+ "it":"L’esito dell’azione è sconosciuto. Le modifiche potrebbero essere state eseguite o sincronizzate solo in parte. Controlla la richiesta e la PR su GitHub e aggiorna lo stato prima di decidere se agire di nuovo."
+}
