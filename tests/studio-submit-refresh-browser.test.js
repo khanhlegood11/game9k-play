@@ -4,7 +4,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const endpoint=process.env.FAMILY_TEST_STUDIO_URL,executable=process.env.FAMILY_TEST_CHROMIUM;
 const uid='11111111-1111-4111-8111-111111111111';
 const jwt=[Buffer.from('{"alg":"HS256","typ":"JWT"}').toString('base64url'),Buffer.from(JSON.stringify({sub:uid,role:'authenticated',aud:'authenticated',exp:Math.floor(Date.now()/1000)+3600})).toString('base64url'),'signature'].join('.');
-test('successful submission remains acknowledged when list refresh fails; retry only reads',{skip:!endpoint||!executable,timeout:30000},async()=>{
+test('rapid duplicate submits send once; successful submission remains acknowledged after refresh error',{skip:!endpoint||!executable,timeout:30000},async()=>{
  const origin=new URL(endpoint);assert.equal(origin.protocol,'http:');assert.equal(origin.hostname,'127.0.0.1');assert.equal(origin.pathname,'/');assert.equal(origin.search,'');assert.equal(origin.hash,'');assert.ok(origin.port);
  const {chromium}=require('playwright-core'),browser=await chromium.launch({executablePath:executable,headless:true,args:['--no-sandbox']});let context;
  try{
@@ -23,7 +23,7 @@ test('successful submission remains acknowledged when list refresh fails; retry 
    return route.fulfill({status:404,headers,body:'{}'});
   });
   const page=await context.newPage();await page.addInitScript(()=>localStorage.setItem('playcombo-language','vi'));await page.goto(origin.origin+'/studio/');await page.locator('details.auth-email summary').click();await page.getByLabel('Email',{exact:true}).fill('a@example.invalid');await page.getByLabel('Mật khẩu',{exact:true}).fill('fictional-password');await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();await page.getByText('Chưa có hồ sơ.',{exact:true}).waitFor();
-  const form=page.locator('form.studio-form');const inputs=form.locator('input');await inputs.nth(0).fill('Studio A');await inputs.nth(1).fill('Fresh game');await inputs.nth(2).fill('https://example.invalid/game');await inputs.nth(3).fill('https://example.invalid/img');await form.locator('textarea').fill('Test');await form.getByRole('button',{name:'Gửi chờ duyệt'}).click();
+  const form=page.locator('form.studio-form');const inputs=form.locator('input');await inputs.nth(0).fill('Studio A');await inputs.nth(1).fill('Fresh game');await inputs.nth(2).fill('https://example.invalid/game');await inputs.nth(3).fill('https://example.invalid/img');await form.locator('textarea').fill('Test');await form.evaluate(element=>{element.requestSubmit();element.requestSubmit()});
   await page.getByText('Đã gửi hồ sơ chờ admin duyệt.').waitFor();await page.getByText('Không tải được hồ sơ:',{exact:false}).waitFor();assert.equal(writes,1);assert.equal(await inputs.nth(1).inputValue(),'');
   await page.getByRole('button',{name:'Thử tải lại'}).click();await page.getByRole('heading',{name:'Fresh game'}).waitFor();assert.equal(await page.getByText('Đã gửi hồ sơ chờ admin duyệt.').count(),1);assert.equal(await page.getByText('Không tải được hồ sơ:',{exact:false}).count(),0);assert.equal(writes,1);assert.equal(reads,3);
  }finally{await context?.close();await browser.close()}
