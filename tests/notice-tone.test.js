@@ -17,6 +17,7 @@ test('authentication and studio notices distinguish errors, confirmation and suc
   assert.equal(studioNoticeTone({ error: 'failed' }), 'error');
   assert.equal(studioNoticeTone({ loadError: 'failed' }), 'error');
   assert.equal(studioNoticeTone({ success: true }), 'success');
+  assert.equal(studioNoticeTone({ uncertain: true }), 'info');
 });
 
 test('authentication feedback stays inside the account panel across task pages', () => {

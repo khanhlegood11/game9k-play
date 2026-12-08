@@ -1,0 +1,14 @@
+{
+ "vi":"Không xác định được kết quả gửi. Hồ sơ có thể đã được nhận; hãy tải lại và kiểm tra danh sách trước khi quyết định gửi lại. Danh sách có thể chưa cập nhật ngay.",
+ "en":"The submission outcome is unknown. It may have been received; refresh and check your list before deciding whether to submit again. The list may not update immediately.",
+ "zh":"无法确定提交结果。服务器可能已收到；决定是否重新提交前，请刷新并检查列表。列表可能不会立即更新。",
+ "es":"Se desconoce el resultado del envío. Es posible que se haya recibido; actualiza y revisa la lista antes de decidir si vuelves a enviarlo. La lista puede tardar en actualizarse.",
+ "hi":"सबमिशन का परिणाम अज्ञात है। यह प्राप्त हो चुका हो सकता है; दोबारा भेजने का निर्णय लेने से पहले सूची रीफ़्रेश करके जाँचें। सूची तुरंत अपडेट न हो।",
+ "ar":"نتيجة الإرسال غير معروفة. ربما تم استلام الطلب؛ حدّث القائمة وتحقق منها قبل أن تقرر إعادة الإرسال. قد لا تتحدث القائمة فوراً.",
+ "fr":"Le résultat de l’envoi est inconnu. Le dossier a peut-être été reçu ; actualisez et vérifiez la liste avant de décider de le renvoyer. La liste peut ne pas être immédiatement à jour.",
+ "pt":"O resultado do envio é desconhecido. O formulário pode ter sido recebido; atualize e verifique a lista antes de decidir enviar novamente. A lista pode não atualizar imediatamente.",
+ "ru":"Результат отправки неизвестен. Заявка могла быть получена; обновите и проверьте список, прежде чем решать, отправлять ли её снова. Список может обновиться не сразу.",
+ "ja":"送信結果を確認できません。受け付けられた可能性があります。再送するか決める前に一覧を更新して確認してください。一覧への反映には時間がかかる場合があります。",
+ "ko":"제출 결과를 확인할 수 없습니다. 이미 접수되었을 수 있으므로 다시 제출하기 전에 목록을 새로고침하여 확인하세요. 목록이 바로 갱신되지 않을 수 있습니다.",
+ "it":"L’esito dell’invio è sconosciuto. La richiesta potrebbe essere stata ricevuta; aggiorna e controlla l’elenco prima di decidere se inviarla di nuovo. L’elenco potrebbe non aggiornarsi subito."
+}
