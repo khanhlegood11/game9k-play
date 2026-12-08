@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { supabase as client } from './supabase-client';
 import { beginGoogleSignIn } from '../../lib/google-auth';
 import { observeStudioSession } from '../../lib/studio-auth-observer';
+import { createStudioActionFence } from '../../lib/studio-action-fence';
 import groups from '../../data/categories.json';
 import catalogTranslations from '../../data/translations.json';
 import { pageSlice, prLabel, fetchAllPages } from '../../lib/studio-pagination';
@@ -83,6 +84,7 @@ export default function StudioClient({ mode }) {
   const loadsInFlight = useRef(0);
   const loadGeneration = useRef(0);
   const sessionUserId = useRef(null);
+  const actionFence = useRef(null);
   const [user, setUser] = useState(null), [email, setEmail] = useState(''), [password, setPassword] = useState('');
   const [message, setMessage] = useState(''), [items, setItems] = useState([]), [isAdmin, setIsAdmin] = useState(false);
   const [form, setForm] = useState({studio_name:'', titolo:'', url:'', img:'', desc:'', categoria:'puzzle'});
@@ -146,67 +148,100 @@ export default function StudioClient({ mode }) {
       current.hash = ''; window.history.replaceState(null, '', current.pathname + current.search);
     }
     let stop;
+    const fence = createStudioActionFence(); actionFence.current = fence;
     try {
       stop = observeStudioSession({
         auth: client.auth,
         onSession: next => {
-          sessionUserId.current = next?.id || null;
+          const id = next?.id || null;
+          if (fence.update(id)) {
+            // Account-specific unsaved fields must not follow a different user.
+            setForm({studio_name:'',titolo:'',url:'',img:'',desc:'',categoria:'puzzle'});
+            setRound({studio_name:'',game_title:'',version:'',description:'',status:'draft'});
+            setReasons({}); setInterest({}); setContacts({}); setApprovalNotes({});
+            setAdminMessage(null); setAdminLoadError(null); setStudioMessage(null); setFundingMessage(null); setFundingRoundError(null); setFundingRegistrationError(null); setAuthMessage(null); setMessage(''); setEmail(''); setPassword(''); setBusy(false);
+          }
+          sessionUserId.current = id;
           loadGeneration.current += 1; setItems([]); setHistory([]); setHistoryError(null); setPublication({}); setRegistrations([]); setPrHeads({}); setReconciliations({}); setAdminAccess('checking'); setIsAdmin(false); setUser(next); setSessionReady(true);
         },
         onError: error => { setAuthMessage({ detail: error?.message || null }); setSessionReady(true); setDataLoading(false); },
         load: next => { void load(next); }
       });
     } catch (error) { setAuthMessage({ detail: error?.message || null }); setSessionReady(true); setDataLoading(false); }
-    return () => { sessionUserId.current = null; loadGeneration.current += 1; stop?.(); };
+    return () => { fence.dispose(); if (actionFence.current === fence) actionFence.current = null; sessionUserId.current = null; loadGeneration.current += 1; stop?.(); };
   }, [mode]);
+  function actionIsCurrent() { return actionFence.current?.capture(user?.id || null) || null; }
   async function auth(action) {
+    const current=actionIsCurrent(); if (!current) return;
     setBusy(true); setMessage(''); setAuthMessage(null);
-    const {error,data} = action === 'signup' ? await client.auth.signUp({email,password}) : await client.auth.signInWithPassword({email,password});
-    setAuthMessage(error ? { detail: error.message } : { key: action === 'signup' && !data.session ? 15 : 16 }); setBusy(false);
+    try {
+      const {error,data} = action === 'signup' ? await client.auth.signUp({email,password}) : await client.auth.signInWithPassword({email,password});
+      if (current()) setAuthMessage(error ? { detail: error.message } : { key: action === 'signup' && !data.session ? 15 : 16 });
+    } catch (error) { if (current()) setAuthMessage({detail:error?.message || null}); }
+    finally { if (current()) setBusy(false); }
   }
   async function googleAuth() {
+    const current=actionIsCurrent(); if (!current) return;
     setBusy(true); setMessage(''); setAuthMessage(null);
     try { await beginGoogleSignIn(client, window.location.origin, mode); }
-    catch (error) { setAuthMessage({ key: 13, detail: error.message || null, fallback: 14 }); }
-    finally { setBusy(false); }
+    catch (error) { if (current()) setAuthMessage({ key: 13, detail: error.message || null, fallback: 14 }); }
+    finally { if (current()) setBusy(false); }
   }
   async function submit(e) {
-    e.preventDefault(); setBusy(true); setMessage(''); setStudioMessage(null);
-    const {error} = await client.from('game9k_submissions').insert({...form, studio_user_id:user.id});
-    setStudioMessage(error ? { error: error.message } : { success: true });
-    if (!error) { setForm({studio_name:'',titolo:'',url:'',img:'',desc:'',categoria:'puzzle'}); await load(user); } setBusy(false);
+    e.preventDefault(); const current=actionIsCurrent(); if (!current || !user) return;
+    setBusy(true); setMessage(''); setStudioMessage(null);
+    try {
+      const {error} = await client.from('game9k_submissions').insert({...form, studio_user_id:user.id});
+      if (!current()) return;
+      setStudioMessage(error ? { error: error.message } : { success: true });
+      if (!error) { setForm({studio_name:'',titolo:'',url:'',img:'',desc:'',categoria:'puzzle'}); await load(user); }
+    } catch (error) { if (current()) setStudioMessage({error:error?.message || 'Unavailable'}); }
+    finally { if (current()) setBusy(false); }
   }
   async function reject(id) {
-    setBusy(true); setAdminMessage(null); const {error} = await client.rpc('game9k_reject_submission',{submission_id:id,reason:reasons[id] || ''});
-    setAdminMessage(error ? { key: 1, detail: error.message, itemId: id } : { key: 2, itemId: id }); if (!error) await load(user); setBusy(false);
+    const current=actionIsCurrent(); if (!current || !user) return;
+    setBusy(true); setAdminMessage(null);
+    try {
+      const {error} = await client.rpc('game9k_reject_submission',{submission_id:id,reason:reasons[id] || ''});
+      if (!current()) return;
+      setAdminMessage(error ? { key: 1, detail: error.message, itemId: id } : { key: 2, itemId: id }); if (!error) await load(user);
+    } catch (error) { if (current()) setAdminMessage({key:1,detail:error?.message || 'Unavailable',itemId:id}); }
+    finally { if (current()) setBusy(false); }
   }
   async function createPR(id) {
+    const current=actionIsCurrent(); if (!current || !user) return;
     setBusy(true); setAdminMessage(null);
     try {
       const {data} = await client.auth.getSession();
-      if (!data.session?.access_token) { setAdminMessage({ key: 3, itemId: id }); return; }
+      if (!current()) return;
+      if (!data.session?.access_token || data.session?.user?.id !== user.id) { setAdminMessage({ key: 3, itemId: id }); return; }
       const response = await fetch('/api/admin/create-pr/', {method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${data.session.access_token}`}, body:JSON.stringify({id})});
       const result = await response.json();
+      if (!current()) return;
       if (!response.ok) { setAdminMessage({ key: 4, detail: result.error, itemId: id }); return; }
       setAdminMessage({ key: 5, itemId: id });
-    } catch (error) { setAdminMessage({ key: 4, detail: error.message, itemId: id }); }
-    finally { await load(user); setBusy(false); }
+    } catch (error) { if (current()) setAdminMessage({ key: 4, detail: error.message, itemId: id }); }
+    finally { if (current()) { try { await load(user); } catch (error) { if (current()) setAdminLoadError(error?.message || 'Unavailable'); } finally { if (current()) setBusy(false); } } }
   }
   async function managePR(item, action) {
+    const current=actionIsCurrent(); if (!current || !user) return;
     const reason = (reasons[item.id] || '').trim(), sha = prHeads[item.id];
     if (action === 'close' && (!reason || !window.confirm(at[22].replace('{game}', item.titolo)))) return;
     if (action === 'merge' && (!sha || !window.confirm(at[23].replace('{game}', item.titolo)))) return;
+    if (!current()) return;
     setBusy(true); setAdminMessage(null);
     try {
       const {data} = await client.auth.getSession();
-      if (!data.session?.access_token) { setAdminMessage({ key: 3, itemId: item.id }); return; }
+      if (!current()) return;
+      if (!data.session?.access_token || data.session?.user?.id !== user.id) { setAdminMessage({ key: 3, itemId: item.id }); return; }
       const response = await fetch('/api/admin/manage-pr/', {method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${data.session.access_token}`},body:JSON.stringify({id:item.id,action,reason,sha,note:approvalNotes[item.id] || ''})});
       const result = await response.json();
+      if (!current()) return;
       if (!response.ok) { setPrHeads(prev=>({...prev,[item.id]:null})); setAdminMessage({ key: 6, detail: result.error, itemId: item.id }); return; }
       setPrHeads(prev=>({...prev,[item.id]:result.status === 'pr_open' ? result.sha : null}));
       setAdminMessage({ key: action === 'sync' ? 7 : result.status === 'pr_merged' ? 8 : result.status === 'pr_closed' ? 9 : 10, itemId: item.id, commentFailed: result.commentFailed === true });
-    } catch (error) { setAdminMessage({ key: 6, detail: error.message, itemId: item.id }); }
-    finally { await load(user); setBusy(false); }
+    } catch (error) { if (current()) setAdminMessage({ key: 6, detail: error.message, itemId: item.id }); }
+    finally { if (current()) { try { await load(user); } catch (error) { if (current()) setAdminLoadError(error?.message || 'Unavailable'); } finally { if (current()) setBusy(false); } } }
   }
   async function reconcileSubmission(item) {
     const generation=loadGeneration.current;
@@ -235,12 +270,24 @@ export default function StudioClient({ mode }) {
     }
   }
   async function addRound(e) {
-    e.preventDefault(); setBusy(true); setFundingMessage(null); const {error} = await client.from('game9k_funding_rounds').insert(round);
-    setFundingMessage(error ? { key: 28, detail: error.message } : { key: 29 }); if (!error) { setRound({studio_name:'',game_title:'',version:'',description:'',status:'draft'}); await load(user); } setBusy(false);
+    e.preventDefault(); const current=actionIsCurrent(); if (!current || !user) return;
+    setBusy(true); setFundingMessage(null);
+    try {
+      const {error} = await client.from('game9k_funding_rounds').insert(round);
+      if (!current()) return;
+      setFundingMessage(error ? { key: 28, detail: error.message } : { key: 29 });
+      if (!error) { setRound({studio_name:'',game_title:'',version:'',description:'',status:'draft'}); await load(user); }
+    } catch(error) { if (current()) setFundingMessage({key:28,detail:error?.message || 'Unavailable'}); }
+    finally { if (current()) setBusy(false); }
   }
   async function register(id) {
-    setBusy(true); setFundingMessage(null); const {error} = await client.from('game9k_funding_interest').insert({round_id:id,user_id:user.id,contact:(contacts[id] || '').trim(),message:interest[id] || ''});
-    setFundingMessage(error ? { key: 30, detail: error.message, roundId: id } : { key: 31, roundId: id }); setBusy(false);
+    const current=actionIsCurrent(); if (!current || !user) return;
+    setBusy(true); setFundingMessage(null);
+    try {
+      const {error} = await client.from('game9k_funding_interest').insert({round_id:id,user_id:user.id,contact:(contacts[id] || '').trim(),message:interest[id] || ''});
+      if (current()) setFundingMessage(error ? { key: 30, detail: error.message, roundId: id } : { key: 31, roundId: id });
+    } catch(error) { if (current()) setFundingMessage({key:30,detail:error?.message || 'Unavailable',roundId:id}); }
+    finally { if (current()) setBusy(false); }
   }
   const reviewedItem = adminMessage?.itemId && items.find(item => item.id === adminMessage.itemId);
   const reviewFeedback = adminMessage && <p className={`studio-message studio-message--${adminMessage.commentFailed ? 'error' : adminNoticeTone(adminMessage.key)}`} role="status">{reviewedItem && <><bdi>{reviewedItem.titolo}</bdi> · </>}{am[adminMessage.key]} {adminMessage.detail} {adminMessage.commentFailed && am[11]}</p>;
