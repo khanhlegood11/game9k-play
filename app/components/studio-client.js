@@ -81,7 +81,6 @@ export default function StudioClient({ mode }) {
   const [authMessage, setAuthMessage] = useState(null);
   const [sessionReady, setSessionReady] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
-  const loadsInFlight = useRef(0);
   const loadGeneration = useRef(0);
   const sessionUserId = useRef(null);
   const actionFence = useRef(null);
@@ -95,7 +94,6 @@ export default function StudioClient({ mode }) {
     if (!client || (u?.id || null) !== sessionUserId.current) return;
     const generation = ++loadGeneration.current;
     setPublication({});
-    loadsInFlight.current += 1;
     setDataLoading(true);
     try {
     let admin = false;
@@ -131,9 +129,17 @@ export default function StudioClient({ mode }) {
         if (!observations.error) setPublication(Object.fromEntries((observations.data || []).filter(row=>!Number.isNaN(Date.parse(row.checked_at))).map(row=>[row.submission_id,{state:row.verified ? 'verified' : 'pending',checkedAt:row.checked_at}])));
       }
     } else { setItems([]); setHistory([]); setHistoryError(null); }
+    } catch (error) {
+      if (generation !== loadGeneration.current) return;
+      const detail = error?.message || 'Unavailable';
+      if (mode === 'studio') setStudioMessage({loadError:detail});
+      else if (mode === 'admin') { setAdminAccess('error'); setAdminLoadError(detail); }
+      else if (mode === 'funding') setFundingRoundError({key:26,detail});
+      else setAuthMessage({detail});
     } finally {
-      loadsInFlight.current -= 1;
-      if (loadsInFlight.current === 0) setDataLoading(false);
+      // Only the newest load may clear its own spinner; an older request can
+      // remain stalled indefinitely and must not block a newer account.
+      if (generation === loadGeneration.current) setDataLoading(false);
     }
   }
   useEffect(() => {
@@ -162,7 +168,7 @@ export default function StudioClient({ mode }) {
             setAdminMessage(null); setAdminLoadError(null); setStudioMessage(null); setFundingMessage(null); setFundingRoundError(null); setFundingRegistrationError(null); setAuthMessage(null); setMessage(''); setEmail(''); setPassword(''); setBusy(false);
           }
           sessionUserId.current = id;
-          loadGeneration.current += 1; setItems([]); setHistory([]); setHistoryError(null); setPublication({}); setRegistrations([]); setPrHeads({}); setReconciliations({}); setAdminAccess('checking'); setIsAdmin(false); setUser(next); setSessionReady(true);
+          loadGeneration.current += 1; setDataLoading(true); setItems([]); setHistory([]); setHistoryError(null); setPublication({}); setRegistrations([]); setPrHeads({}); setReconciliations({}); setAdminAccess('checking'); setIsAdmin(false); setUser(next); setSessionReady(true);
         },
         onError: error => { setAuthMessage({ detail: error?.message || null }); setSessionReady(true); setDataLoading(false); },
         load: next => { void load(next); }

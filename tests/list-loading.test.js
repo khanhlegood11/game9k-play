@@ -8,11 +8,11 @@ test('list loading state is localized', () => {
   assert.deepEqual(Object.keys(labels).sort(), Object.keys(supported).sort());
   for (const [lang, label] of Object.entries(labels)) assert.ok(label.trim(), lang);
 });
-test('loading does not display an empty state and overlapping requests remain counted', () => {
+test('loading is cleared only by the current generation and does not display an empty state', () => {
   const text = fs.readFileSync('app/components/studio-client.js','utf8');
-  assert.match(text, /loadsInFlight\.current \+= 1/);
-  assert.match(text, /loadsInFlight\.current -= 1/);
-  assert.match(text, /loadsInFlight\.current === 0/);
+  assert.match(text, /if \(generation === loadGeneration\.current\) setDataLoading\(false\)/);
+  assert.match(text, /loadGeneration\.current \+= 1; setDataLoading\(true\)/);
+  assert.doesNotMatch(text, /loadsInFlight/);
   assert.equal((text.match(/<ListLoading lang=\{lang\} \/>/g) || []).length, 6);
   assert.match(text, /!dataLoading \|\| items\.length > 0/);
   assert.match(text, /!dataLoading \|\| registrations\.length > 0/);
