@@ -17,9 +17,9 @@ test('funding page uses translated hero, rounds, interest and admin controls', (
 test('interest form is accessible per round and feedback remains beside its form', () => {
   const client = fs.readFileSync('app/components/studio-client.js','utf8');
   assert.match(client, /<details className="funding-interest"><summary>\{ft\[11\]\}/);
-  assert.match(client, /fundingMessage\?\.roundId === i\.id/);
-  assert.match(client, /roundId: id/);
-  assert.match(client, /!fundingMessage\.roundId/);
+  assert.match(client, /fundingInterestMessages\[i\.id\]/);
+  assert.match(client, /\[id\]: error/);
+  assert.match(client, /fundingRoundMessage/);
 });
 
 test('funding cards surface the availability status with the round title', () => {
@@ -41,7 +41,7 @@ test('funding feedback appears beside its source and load errors do not imply em
   const interests = funding.split('<h2>{ft[11]}</h2>')[1].split('</section>')[0];
   assert.match(rounds, /fundingRoundError/);
   assert.match(rounds, /!fundingRoundError \|\| items\.length > 0/);
-  assert.match(form, /fundingMessage && !fundingMessage\.roundId/);
+  assert.match(form, /fundingRoundMessage/);
   assert.match(interests, /fundingRegistrationError/);
   assert.match(interests, /!fundingRegistrationError \|\| registrations\.length > 0/);
 });
@@ -57,7 +57,7 @@ test('round creation fields are grouped and translated without changing their va
   assert.match(form, /<legend>\{fundingFormGroups\[lang\]\}<\/legend>/);
   for (const field of ['studio_name','game_title','version','round.description','round.status']) assert.ok(form.includes(field), field);
   for (const status of ['draft','open','closed']) assert.ok(form.includes(`value="${status}"`), status);
-  assert.match(form, /fundingNoticeTone\(fundingMessage.key\)/);
+  assert.match(form, /fundingNoticeTone\(fundingRoundMessage.key\)/);
 });
 
 test('interest registrations group contact details and preserve message formatting', () => {
