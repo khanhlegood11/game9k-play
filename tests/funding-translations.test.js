@@ -10,7 +10,8 @@ test('funding page uses translated hero, rounds, interest and admin controls', (
   assert.match(fs.readFileSync('app/funding/page.js','utf8'), /<FundingHero \/>/);
   const client = fs.readFileSync('app/components/studio-client.js','utf8');
   for (let i=2; i<=25; i++) assert.ok(client.includes(`ft[${i}]`), `missing ${i}`);
-  for (let i=26; i<=31; i++) assert.ok(client.includes(`key: ${i}`), `missing message ${i}`);
+  for (const i of [26,27,29,31]) assert.ok(client.includes(`key: ${i}`), `missing message ${i}`);
+  assert.match(client, /fundingUncertain\[lang\]/);
 });
 
 test('interest form is accessible per round and feedback remains beside its form', () => {
