@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { supabase as client } from './supabase-client';
 import { beginGoogleSignIn } from '../../lib/google-auth';
+import { observeStudioSession } from '../../lib/studio-auth-observer';
 import groups from '../../data/categories.json';
 import catalogTranslations from '../../data/translations.json';
 import { pageSlice, prLabel, fetchAllPages } from '../../lib/studio-pagination';
@@ -81,6 +82,7 @@ export default function StudioClient({ mode }) {
   const [dataLoading, setDataLoading] = useState(true);
   const loadsInFlight = useRef(0);
   const loadGeneration = useRef(0);
+  const sessionUserId = useRef(null);
   const [user, setUser] = useState(null), [email, setEmail] = useState(''), [password, setPassword] = useState('');
   const [message, setMessage] = useState(''), [items, setItems] = useState([]), [isAdmin, setIsAdmin] = useState(false);
   const [form, setForm] = useState({studio_name:'', titolo:'', url:'', img:'', desc:'', categoria:'puzzle'});
@@ -88,7 +90,7 @@ export default function StudioClient({ mode }) {
   const [reasons, setReasons] = useState({}), [interest, setInterest] = useState({}), [contacts, setContacts] = useState({}), [registrations, setRegistrations] = useState([]), [approvalNotes, setApprovalNotes] = useState({});
   const [busy, setBusy] = useState(false), [prHeads, setPrHeads] = useState({});
   async function load(u) {
-    if (!client) return;
+    if (!client || (u?.id || null) !== sessionUserId.current) return;
     const generation = ++loadGeneration.current;
     setPublication({});
     loadsInFlight.current += 1;
@@ -143,21 +145,19 @@ export default function StudioClient({ mode }) {
       current.searchParams.delete('error'); current.searchParams.delete('error_code'); current.searchParams.delete('error_description');
       current.hash = ''; window.history.replaceState(null, '', current.pathname + current.search);
     }
-    let mounted = true;
-    client.auth.getSession().then(({data}) => {
-      if (!mounted) return;
-      const next = data.session?.user || null;
-      loadGeneration.current += 1; setItems([]); setHistory([]); setHistoryError(null); setReconciliations({}); setAdminAccess('checking'); setIsAdmin(false); setUser(next); setSessionReady(true); load(next);
-    }).catch(error => {
-      if (!mounted) return;
-      setAuthMessage({ detail: error.message }); setSessionReady(true); setDataLoading(false);
-    });
-    const {data} = client.auth.onAuthStateChange((_event, session) => {
-      if (!mounted) return;
-      const next = session?.user || null;
-      loadGeneration.current += 1; setItems([]); setHistory([]); setHistoryError(null); setReconciliations({}); setAdminAccess('checking'); setIsAdmin(false); setUser(next); setSessionReady(true); setTimeout(() => { if (mounted) load(next); }, 0);
-    });
-    return () => { mounted = false; loadGeneration.current += 1; data.subscription.unsubscribe(); };
+    let stop;
+    try {
+      stop = observeStudioSession({
+        auth: client.auth,
+        onSession: next => {
+          sessionUserId.current = next?.id || null;
+          loadGeneration.current += 1; setItems([]); setHistory([]); setHistoryError(null); setPublication({}); setRegistrations([]); setPrHeads({}); setReconciliations({}); setAdminAccess('checking'); setIsAdmin(false); setUser(next); setSessionReady(true);
+        },
+        onError: error => { setAuthMessage({ detail: error?.message || null }); setSessionReady(true); setDataLoading(false); },
+        load: next => { void load(next); }
+      });
+    } catch (error) { setAuthMessage({ detail: error?.message || null }); setSessionReady(true); setDataLoading(false); }
+    return () => { sessionUserId.current = null; loadGeneration.current += 1; stop?.(); };
   }, [mode]);
   async function auth(action) {
     setBusy(true); setMessage(''); setAuthMessage(null);
