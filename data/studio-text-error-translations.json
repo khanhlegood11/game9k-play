@@ -1,0 +1,14 @@
+{
+ "vi":"Tên studio, tên game và mô tả không được chỉ chứa khoảng trắng. Hồ sơ chưa được gửi.",
+ "en":"Studio name, game title and description cannot contain only whitespace. The submission was not sent.",
+ "zh":"工作室名称、游戏名称和描述不能仅包含空白字符。资料尚未提交。",
+ "es":"El nombre del estudio, el título del juego y la descripción no pueden contener solo espacios en blanco. La solicitud no se ha enviado.",
+ "hi":"स्टूडियो का नाम, गेम का शीर्षक और विवरण केवल रिक्त स्थान नहीं हो सकते। विवरण भेजा नहीं गया है।",
+ "ar":"لا يمكن أن يتكون اسم الاستوديو وعنوان اللعبة والوصف من مسافات فقط. لم يُرسل الطلب.",
+ "fr":"Le nom du studio, le titre du jeu et la description ne peuvent pas contenir uniquement des espaces. Le dossier n’a pas été envoyé.",
+ "pt":"O nome do estúdio, o título do jogo e a descrição não podem conter apenas espaços em branco. O envio não foi realizado.",
+ "ru":"Название студии, название игры и описание не могут состоять только из пробелов. Заявка не отправлена.",
+ "ja":"スタジオ名、ゲーム名、説明を空白だけにすることはできません。申請は送信されていません。",
+ "ko":"스튜디오 이름, 게임 제목 및 설명은 공백으로만 입력할 수 없습니다. 신청서는 전송되지 않았습니다.",
+ "it":"Il nome dello studio, il titolo del gioco e la descrizione non possono contenere solo spazi. La richiesta non è stata inviata."
+}
