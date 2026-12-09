@@ -74,3 +74,13 @@ test('expired preview or reentrant invalidation cannot dispatch confirmation',as
 test('preview expiring during reentrant confirmation notification is not dispatched',async()=>{
  const h=harness();let wall=Date.parse('2029-12-31T23:59:59Z');h.options.wallNow=()=>wall;const v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview(code),true);v.subscribe(()=>{wall+=1000});assert.deepEqual(await v.confirm(true),{status:'unavailable'});assert.equal(h.calls.length,1);v.dispose();
 });
+
+test('unknown acceptance blocks new preview until explicit account-scoped fence succeeds',async()=>{
+ const h=harness(),v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview(code),true);h.read=()=>Promise.resolve({data:null,error:{message:'lost'}});assert.deepEqual(await v.confirm(true),{status:'unknown'});assert.equal(v.hasUnknown(),true);assert.equal(await v.preview(code),false);assert.equal(h.calls.length,2);assert.deepEqual(await v.reconcile(false),{status:'unavailable'});
+ h.read=()=>Promise.resolve({data:0});assert.deepEqual(await v.reconcile(true),{status:'fenced'});assert.equal(v.hasUnknown(),false);assert.deepEqual(h.calls[2].args,{p_expected_user_id:user,p_progress_epoch:epoch});assert.equal(h.calls[2].name,'game9k_fence_family_invites');h.read=null;assert.equal(await v.preview(code),true);v.dispose();
+});
+test('fence failure, overlapping calls or changed identity keep the uncertain marker',async()=>{
+ const h=harness(),v=createFamilyInvitationPreviewView(h.options);await v.preview(code);h.read=()=>Promise.resolve({data:null,error:{message:'lost'}});await v.confirm(true);h.setState({enabled:true,userId:other,epoch,revision:2});h.emit();assert.equal(v.hasUnknown(),false);assert.deepEqual(await v.reconcile(true),{status:'unavailable'});
+ h.setState({enabled:true,userId:user,epoch,revision:3});h.emit();assert.equal(v.hasUnknown(),true);let resolve;h.read=()=>new Promise(r=>resolve=r);const pending=v.reconcile(true);assert.deepEqual(await v.reconcile(true),{status:'unavailable'});h.emit();resolve({data:0});assert.deepEqual(await pending,{status:'unknown'});assert.equal(v.hasUnknown(),true);assert.equal(await v.preview(code),false);
+ h.read=()=>Promise.resolve({data:6});assert.deepEqual(await v.reconcile(true),{status:'unknown'});assert.equal(v.hasUnknown(),true);v.dispose();
+});
