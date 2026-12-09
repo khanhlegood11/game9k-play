@@ -9,8 +9,11 @@ const STUDIO='20261212000000_studio_directory.sql';
 
 test('a fresh database runs every migration in filename order',()=>{
   assert.deepEqual(pendingMigrations(files,[]),files);
-  // Order is what makes the backfill safe: the studio tables come last.
-  assert.equal(files.at(-1),STUDIO);
+  // Order is what makes the backfill safe: nothing that reads the studio
+  // tables runs before them, and the backfill runs before the review log that
+  // snapshots it.
+  assert.ok(files.indexOf('20261213000000_studio_review_log.sql') > files.indexOf(STUDIO));
+  assert.ok(files.indexOf('20261214000000_studio_edit_requires_review.sql') > files.indexOf('20261213000000_studio_review_log.sql'));
 });
 
 test('hand-applied migrations are recognised by name, not by timestamp',()=>{

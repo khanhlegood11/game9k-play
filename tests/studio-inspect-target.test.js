@@ -46,7 +46,10 @@ test('inspection runs before and after the studio migration and reports the plan
     ]);
 
     // Apply, then the same sections must still describe a consistent state.
-    await db.exec(fs.readFileSync('supabase/migrations/'+STUDIO,'utf8'));
+    // The real order applies every later migration too: the review log and the
+    // edit-requires-review fix come after the studio directory.
+    const all=fs.readdirSync('supabase/migrations').filter((f)=>f.endsWith('.sql')).sort();
+    for(const file of all){if(file<STUDIO)continue;await db.exec(fs.readFileSync('supabase/migrations/'+file,'utf8'));}
     await db.query("insert into supabase_migrations.schema_migrations values ('20261212000000','game9k_studio_directory')");
     const afterHistory=(await db.query(sections[0])).rows;
     const afterObjects=(await db.query(sections[1])).rows[0];
@@ -59,7 +62,11 @@ test('inspection runs before and after the studio migration and reports the plan
     assert.deepEqual(afterPreview.map((r)=>r.outcome),preview.map((r)=>r.outcome));
     // Sections 5 keep the two counts consistent after the migration.
     assert.equal(sections.length,6);
+    // The review log from 20261213000000 gives every existing profile one
+    // snapshot row, so the log starts in step with the profiles.
     assert.deepEqual((await db.query(sections[4])).rows,[{status:'draft',studios:1}]);
     assert.deepEqual((await db.query(sections[5])).rows,[{submissions:3,without_profile:2}]);
+    assert.deepEqual((await db.query('select event_type,status,note,actor_id from public.game9k_studio_history')).rows,
+      [{event_type:'created',status:'draft',note:null,actor_id:null}]);
   } finally{await db.close();}
 });

@@ -5,6 +5,7 @@ import { canEditStudioProfile, needsStudioReviewSubmission, normalizeStudioProfi
 import { studioProfileNoticeTone } from '../../lib/notice-tone';
 import texts from '../../data/studio-profile-translations.json';
 import listLoading from '../../data/list-loading-translations.json';
+import StudioHistory from './studio-history';
 
 // Only public-safe profile columns are read outside the admin panel.
 const PROFILE_COLUMNS = 'id,name,description,website,status,rejection_reason,submitted_at,reviewed_at,updated_at';
@@ -154,6 +155,7 @@ export default function StudioProfile({ client, user, submissions, lang, onProfi
         </form>
         : <dl className="studio-profile-readonly"><dt>{t[4]}</dt><dd><bdi>{profile.name}</bdi></dd>{profile.description && <><dt>{t[5]}</dt><dd dir="auto">{profile.description}</dd></>}{profile.website && <><dt>{t[31]}</dt><dd><bdi>{profile.website}</bdi></dd></>}</dl>}
       <p className="form-guidance">{t[30]} {new Intl.NumberFormat(lang).format(submissions.length)}</p>
+      <StudioHistory client={client} lang={lang} studioId={profile.id} />
     </>}
     <a className="studio-jump-link" href="/studios/">{t[23]} <span aria-hidden="true">→</span></a>
   </section>;

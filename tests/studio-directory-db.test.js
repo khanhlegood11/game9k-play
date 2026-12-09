@@ -98,7 +98,11 @@ test('profile edits re-enter review and keep submission labels in step', {timeou
     // An edit keeps the old labels until it is approved, then renames them.
     await db.query("select public.game9k_update_studio('Cyclone Interactive','Now bigger','https://cyclone.example')");
     assert.equal((await db.query('select studio_name from public.game9k_submissions')).rows[0].studio_name,'Cyclone Interactive');
-    assert.equal((await db.query('select status from public.game9k_studios where id=$1',[id])).rows[0].status,'approved','saving an edit does not approve or reject it');
+    // Editing approved content is a new review round: the change is not
+    // approved by the approval of the text it replaced.
+    assert.deepEqual((await db.query('select status,reviewed_at,reviewed_by,submitted_at is not null as submitted from public.game9k_studios where id=$1',[id])).rows[0],
+      {status:'pending',reviewed_at:null,reviewed_by:null,submitted:true});
+    await assert.rejects(db.query(submission,[owner,id]),/not approved/,'an edited profile cannot publish until it is approved again');
     // Editing cannot inject a non-HTTPS or credential-bearing link.
     await assert.rejects(db.query("select public.game9k_update_studio('Cyclone Interactive',null,'http://insecure.example')"),/Invalid website/);
     await assert.rejects(db.query("select public.game9k_update_studio('Cyclone Interactive',null,'https://user:pass@example.invalid')"));
