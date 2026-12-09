@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { configFromEnv, createSubmissionPR } from '../../../../lib/github-app-pr';
+import { verifyOrFinishClaim } from '../../../../lib/studio-pr-claim';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -21,11 +22,11 @@ export async function POST(request) {
   if (adminError || isAdmin !== true) return Response.json({error:'Không có quyền admin.'}, {status:403});
   const {data:submission,error:claimError} = await client.rpc('game9k_claim_submission_pr',{submission_id:body.id}).single();
   if (claimError || !submission) return Response.json({error:'Không thể chọn hồ sơ; hồ sơ có thể đã bị từ chối hoặc migration chưa được áp dụng.'}, {status:409});
-  if (submission.status === 'pr_open' && submission.pr_url) return Response.json({url:submission.pr_url});
   try {
-    const prUrl = await createSubmissionPR(submission, config, identity.user.id);
-    const {error} = await client.rpc('game9k_finish_submission_pr',{submission_id:body.id,pull_url:prUrl});
-    if (error) throw new Error('Could not update submission');
+    const prUrl = await verifyOrFinishClaim({submission,config,adminId:identity.user.id,createPR:createSubmissionPR,finish:async (id,pullUrl) => {
+      const {error} = await client.rpc('game9k_finish_submission_pr',{submission_id:id,pull_url:pullUrl});
+      if (error) throw new Error('Could not update submission');
+    }});
     return Response.json({url:prUrl});
   } catch (error) {
     console.error('Submission PR creation failed:', error.message);
