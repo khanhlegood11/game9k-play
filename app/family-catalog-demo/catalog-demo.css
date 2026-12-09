@@ -7,7 +7,8 @@
 .catalog-demo-confirm {display:grid;gap:12px;margin-top:20px;padding:16px;border:1px solid var(--border);border-radius:var(--radius-control)}
 .catalog-demo-confirm h3,.catalog-demo-confirm p {margin:0}
 .catalog-demo-feedback:empty {display:none}
-.catalog-demo-selected {padding-inline-start:24px}
+.catalog-demo-selected {padding-inline-start:24px;display:grid;gap:12px}
+.catalog-demo-selected li {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .catalog-demo button:disabled {cursor:default;opacity:.55}
 @media(max-width:760px){.catalog-demo-grid{grid-template-columns:1fr}.catalog-demo-list li button{width:100%}}
 
