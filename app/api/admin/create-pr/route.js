@@ -1,3 +1,4 @@
+import { readApiRequestJson } from '../../../../lib/api-request-json';
 import { createClient } from '@supabase/supabase-js';
 import { configFromEnv, createSubmissionPR } from '../../../../lib/github-app-pr';
 import { verifyOrFinishClaim } from '../../../../lib/studio-pr-claim';
@@ -12,7 +13,7 @@ export async function POST(request) {
   try { config = configFromEnv(process.env); } catch { return Response.json({error:'GitHub App chưa được cấu hình trên máy chủ.'}, {status:503}); }
   if (!url || !key) return Response.json({error:'Supabase chưa được cấu hình.'}, {status:503});
   let body;
-  try { body = await request.json(); } catch { return Response.json({error:'Yêu cầu không hợp lệ.'}, {status:400}); }
+  try { body = await readApiRequestJson(request); } catch { return Response.json({error:'Yêu cầu không hợp lệ.'}, {status:400}); }
   if (!body || typeof body.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id)) return Response.json({error:'Mã hồ sơ không hợp lệ.'}, {status:400});
   const token = auth.slice(7);
   const client = createClient(url, key, {global:{headers:{Authorization:`Bearer ${token}`}},auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});

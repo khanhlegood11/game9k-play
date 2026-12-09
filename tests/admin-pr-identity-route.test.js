@@ -1,6 +1,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {isCanonicalPRUrl}=require('../lib/studio-pr-response');
+const {readApiRequestJson}=require('../lib/api-request-json');
 const url=n=>`https://github.com/khanhlegood2/giochi-playcombo/pull/${n}`,id='11111111-1111-4111-8111-111111111111',sha='a'.repeat(40);
 // Execute the real route with injected fictional dependencies; never contact GitHub or Supabase.
 function routeFor(stored){
@@ -8,7 +9,7 @@ function routeFor(stored){
  const client={auth:{getUser:async()=>({data:{user:{id}},error:null})},rpc:async name=>{if(name==='game9k_is_admin')return {data:true};preflights++;return {error:null}},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{id,status:'pr_open',pr_url:stored},error:null})})})})};
  const createClient=()=>client,configFromEnv=()=>({}),manageSubmissionPR=async submission=>{mutations++;return {url:submission.pr_url,status:'pr_open',sha,commentFailed:false}};
  let source=fs.readFileSync('app/api/admin/manage-pr/route.js','utf8').replace(/^import .*;\n/gm,'').replace(/export const /g,'const ').replace('export async function POST','async function POST');source+='\nthis.handler=POST;';
- const sandbox={createClient,configFromEnv,manageSubmissionPR,isCanonicalPRUrl,Response,console,process:{env:{NEXT_PUBLIC_SUPABASE_URL:'fake',NEXT_PUBLIC_SUPABASE_ANON_KEY:'fake'}}};vm.runInNewContext(source,sandbox);
+ const sandbox={createClient,configFromEnv,manageSubmissionPR,isCanonicalPRUrl,readApiRequestJson,Response,console,process:{env:{NEXT_PUBLIC_SUPABASE_URL:'fake',NEXT_PUBLIC_SUPABASE_ANON_KEY:'fake'}}};vm.runInNewContext(source,sandbox);
  return {post:body=>sandbox.handler(new Request('https://example.invalid/api',{method:'POST',headers:{authorization:'Bearer fictional','content-type':'application/json'},body:JSON.stringify(body)})),counts:()=>({preflights,mutations})};
 }
 for(const action of ['sync','close','merge'])test(`${action} rejects missing, malformed and changed PR identity before mutation`,async()=>{

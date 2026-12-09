@@ -1,3 +1,4 @@
+import { readApiRequestJson } from '../../../../lib/api-request-json';
 import { createClient } from '@supabase/supabase-js';
 import { configFromEnv, manageSubmissionPR } from '../../../../lib/github-app-pr';
 import { isCanonicalPRUrl } from '../../../../lib/studio-pr-response';
@@ -8,7 +9,7 @@ export async function POST(request) {
   const auth = request.headers.get('authorization') || '';
   if (!/^Bearer [^\s]+$/.test(auth)) return Response.json({error:'Bạn cần đăng nhập.'},{status:401});
   let body;
-  try { body = await request.json(); } catch { return Response.json({error:'Yêu cầu không hợp lệ.'},{status:400}); }
+  try { body = await readApiRequestJson(request); } catch { return Response.json({error:'Yêu cầu không hợp lệ.'},{status:400}); }
   if (!body || typeof body.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id) || !['sync','merge','close'].includes(body.action)) return Response.json({error:'Yêu cầu không hợp lệ.'},{status:400});
   if (!isCanonicalPRUrl(body.expectedUrl)) return Response.json({error:'Hãy tải lại và kiểm tra PR trước khi tiếp tục.'},{status:400});
   if (body.action === 'close' && (typeof body.reason !== 'string' || !body.reason.trim() || body.reason.trim().length > 1000)) return Response.json({error:'Cần nhập lý do từ chối.'},{status:400});
