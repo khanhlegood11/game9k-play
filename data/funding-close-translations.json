@@ -1,0 +1,74 @@
+{
+  "vi": [
+    "Đóng đăng ký quan tâm",
+    "Đóng đăng ký cho {game} · {version}? Các đăng ký hiện có sẽ được giữ lại.",
+    "Đã gửi lệnh đóng.",
+    "Chưa xác định kết quả; hãy tải lại danh sách trước khi thao tác tiếp."
+  ],
+  "en": [
+    "Close interest registration",
+    "Close registration for {game} · {version}? Existing registrations will be retained.",
+    "Close request recorded.",
+    "Outcome uncertain; refresh the list before taking further action."
+  ],
+  "zh": [
+    "关闭意向登记",
+    "关闭 {game} · {version} 的登记吗？现有登记将保留。",
+    "关闭请求已记录。",
+    "结果不确定；继续操作前请刷新列表。"
+  ],
+  "es": [
+    "Cerrar registro de interés",
+    "¿Cerrar el registro de {game} · {version}? Se conservarán los registros existentes.",
+    "Cierre registrado.",
+    "Resultado incierto; actualiza la lista antes de continuar."
+  ],
+  "hi": [
+    "रुचि पंजीकरण बंद करें",
+    "क्या {game} · {version} का पंजीकरण बंद करें? मौजूदा पंजीकरण सुरक्षित रहेंगे।",
+    "बंद करने का अनुरोध दर्ज हुआ।",
+    "परिणाम अनिश्चित है; आगे बढ़ने से पहले सूची पुनः लोड करें।"
+  ],
+  "ar": [
+    "إغلاق تسجيل الاهتمام",
+    "هل تريد إغلاق التسجيل لـ {game} · {version}؟ ستُحفظ التسجيلات الحالية.",
+    "تم تسجيل طلب الإغلاق.",
+    "النتيجة غير مؤكدة؛ حدّث القائمة قبل المتابعة."
+  ],
+  "fr": [
+    "Fermer les inscriptions",
+    "Fermer les inscriptions pour {game} · {version} ? Les inscriptions existantes seront conservées.",
+    "Fermeture enregistrée.",
+    "Résultat incertain ; actualisez la liste avant de continuer."
+  ],
+  "pt": [
+    "Encerrar registro de interesse",
+    "Encerrar inscrições de {game} · {version}? Os registros existentes serão mantidos.",
+    "Encerramento registrado.",
+    "Resultado incerto; atualize a lista antes de continuar."
+  ],
+  "ru": [
+    "Закрыть регистрацию интереса",
+    "Закрыть регистрацию для {game} · {version}? Существующие заявки сохранятся.",
+    "Закрытие зарегистрировано.",
+    "Результат неизвестен; обновите список перед продолжением."
+  ],
+  "ja": [
+    "関心登録を終了",
+    "{game} · {version} の登録を終了しますか？既存の登録は保持されます。",
+    "終了を記録しました。",
+    "結果が不明です。続行前に一覧を更新してください。"
+  ],
+  "ko": [
+    "관심 등록 종료",
+    "{game} · {version} 등록을 종료하시겠습니까? 기존 등록은 유지됩니다.",
+    "종료 요청이 기록되었습니다.",
+    "결과가 불확실합니다. 계속하기 전에 목록을 새로고침하세요."
+  ],
+  "it": [
+    "Chiudi registrazione di interesse",
+    "Chiudere le registrazioni per {game} · {version}? Le registrazioni esistenti saranno conservate.",
+    "Chiusura registrata.",
+    "Esito incerto; aggiorna l’elenco prima di continuare."
+  ]
+}
