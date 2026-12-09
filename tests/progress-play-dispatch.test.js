@@ -72,3 +72,9 @@ test('only an explicit synchronous launch signal permits participation bookkeepi
  }
  const h=harness(),rejected=Promise.reject(Error('fictional launch failure'));rejected.catch(()=>{});h.opts.launch=()=>rejected;const result=startGameAndTrack(h.opts);assert.equal(await result.tracking,'skipped');await assert.rejects(result.launchResult,/fictional launch failure/);assert.equal(h.sent.length,0);
 });
+
+test('malformed game identity or a broken digest does not dispatch a participation request',async()=>{
+ for(const configure of [h=>{h.opts.gameUrl='https://example.invalid/a\nb'},h=>{h.opts.cryptoApi={subtle:{digest:async()=>new ArrayBuffer(31)}}}]){
+  const h=harness();configure(h);assert.equal(await startGameAndTrack(h.opts).tracking,'unavailable');assert.equal(h.sent.length,0);
+ }
+});
