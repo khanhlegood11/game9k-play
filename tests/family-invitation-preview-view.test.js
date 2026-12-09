@@ -88,3 +88,8 @@ test('fence failure, overlapping calls or changed identity keep the uncertain ma
 test('dismissing a displayed preview is local only and makes confirmation unavailable',async()=>{
  const h=harness(),v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview(code),true);assert.equal(h.calls.length,1);v.invalidate();assert.deepEqual(v.getSnapshot(),{status:'hidden'});assert.deepEqual(await v.confirm(true),{status:'unavailable'});assert.equal(h.calls.length,1);assert.equal(h.timers.size,0);assert.equal(await v.preview(code),true);assert.equal(h.calls.length,2);v.dispose();
 });
+
+test('malformed expiration cannot expose a preview or permit confirmation',async()=>{
+ const h=harness();h.read=()=>Promise.resolve({data:[{creator_role:'parent',creator_nickname:'Sample',creator_nickname_version:nickVersion,expires_at:'2030-02-30T00:00:00Z'}]});
+ const v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview(code),false);assert.deepEqual(v.getSnapshot(),{status:'hidden'});assert.deepEqual(await v.confirm(true),{status:'unavailable'});assert.equal(h.calls.length,1);v.dispose();
+});
