@@ -1,0 +1,14 @@
+{
+ "vi":["Lọc đăng ký theo đợt","Tất cả các đợt"],
+ "en":["Filter registrations by round","All rounds"],
+ "zh":["按项目筛选登记","所有项目"],
+ "es":["Filtrar registros por ronda","Todas las rondas"],
+ "hi":["राउंड के अनुसार पंजीकरण फ़िल्टर करें","सभी राउंड"],
+ "ar":["تصفية التسجيلات حسب الجولة","كل الجولات"],
+ "fr":["Filtrer les inscriptions par ronde","Toutes les rondes"],
+ "pt":["Filtrar registros por rodada","Todas as rodadas"],
+ "ru":["Фильтровать регистрации по раунду","Все раунды"],
+ "ja":["募集ごとに登録を絞り込む","すべての募集"],
+ "ko":["모집별 등록 필터","모든 모집"],
+ "it":["Filtra le registrazioni per round","Tutti i round"]
+}
