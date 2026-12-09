@@ -72,3 +72,10 @@ test('late older positive verification does not overwrite newer negative observa
   release();const oldResult=await older;assert.equal((await oldResult.json()).verified,false);
   assert.equal(writes.length,2);assert.equal(writes[0].p_verified,false);assert.equal(writes[1].p_verified,true);assert.ok(Date.parse(writes[0].p_checked_at)>Date.parse(writes[1].p_checked_at));
 });
+
+test('malformed production manifest cannot be persisted as a negative observation',async()=>{
+ const {handle}=await import('../supabase/functions/check-publication/index.ts');const {verifyPublication}=require('../lib/publication-verification');
+ const submission={id,status:'pr_merged',titolo:'Test',desc:'Description',url:'https://example.invalid/game',img:'https://example.invalid/img',categoria:'puzzle'};let writes=0;
+ const mock=async(url)=>{if(url.startsWith('https://game9k-play.vercel.app/')){try{return json(await verifyPublication(submission,async()=>{throw Error('unexpected')},async()=>{throw Error('unexpected')},async()=>Response.json({})))}catch{return json({error:'Verification unavailable'},503)}}writes++;return json({});};
+ const response=await handle(req({id}),env,mock);assert.equal(response.status,503);assert.equal(writes,0);
+});
