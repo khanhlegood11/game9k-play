@@ -2,6 +2,7 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import {hasKnownActiveVersion} from '../../lib/funding-proposal-duplicate';
 import {createStudioLoadScope} from '../../lib/studio-load-scope';
+import {validateFundingList} from '../../lib/funding-list-integrity';
 import {formatFundingRegistrationDate} from '../../lib/funding-registration-date';
 import proposalDates from '../../data/funding-proposal-date-translations.json';
 import listLoading from '../../data/list-loading-translations.json';
@@ -28,11 +29,11 @@ export default function FundingProposals({client,user,admin,games,lang}){
  async function load(){
   const generation=++sequence.current;scope.current?.cancel();const read=createStudioLoadScope();scope.current=read;setLoading(true);setError(false);
   try{
-   const {data,error}=await read.wait(()=>fetchAllPages((start,end)=>{
+   const {data,error}=validateFundingList(await read.wait(()=>fetchAllPages((start,end)=>{
     let q=client.from('game9k_funding_proposals').select('id,submission_id,studio_user_id,studio_name,game_title,version,description,status,rejection_reason,created_at,reviewed_at');
     if(!admin)q=q.eq('studio_user_id',user.id);
     return q.order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,end);
-   },500,read.signal));
+   },500,read.signal)));
    if(live.current&&generation===sequence.current){if(error){setError(true)}else{setRows(data||[]);setError(false)}}
   }catch{if(live.current&&generation===sequence.current)setError(true)}finally{read.finish();if(scope.current===read)scope.current=null;if(live.current&&generation===sequence.current)setLoading(false)}
  }

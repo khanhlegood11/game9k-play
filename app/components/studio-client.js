@@ -6,6 +6,7 @@ import { beginGoogleSignIn } from '../../lib/google-auth';
 import { observeStudioSession } from '../../lib/studio-auth-observer';
 import { createStudioActionFence } from '../../lib/studio-action-fence';
 import { createStudioLoadScope } from '../../lib/studio-load-scope';
+import { validateFundingList } from '../../lib/funding-list-integrity';
 import { createStudioActionGate } from '../../lib/studio-action-gate';
 import { createStudioItemActionGate } from '../../lib/studio-item-action-gate';
 import { validManagePRResponse, isCanonicalPRUrl } from '../../lib/studio-pr-response';
@@ -169,11 +170,11 @@ export default function StudioClient({ mode }) {
     setIsAdmin(admin);
     if (mode === 'funding') {
       stage = 'fundingRounds';
-      const {data,error} = await fetchAllPages((start,end) => client.from('game9k_funding_rounds').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,end),500,scope.signal);
+      const {data,error} = validateFundingList(await fetchAllPages((start,end) => client.from('game9k_funding_rounds').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,end),500,scope.signal));
       if (generation !== loadGeneration.current) return;
       setFundingRoundError(error ? { key: 26, detail: error.message } : null);
       if (!error) setItems(data || []);
-      if (admin) { stage = 'fundingRegistrations'; const result = await fetchAllPages((start,end) => client.from('game9k_funding_interest').select('id,round_id,contact,message,created_at').order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,end),500,scope.signal); if (generation !== loadGeneration.current) return; setFundingRegistrationError(result.error ? { key: 27, detail: result.error.message } : null); if (!result.error) setRegistrations(result.data || []); } else { setRegistrations([]); setFundingRegistrationError(null); }
+      if (admin) { stage = 'fundingRegistrations'; const result = validateFundingList(await fetchAllPages((start,end) => client.from('game9k_funding_interest').select('id,round_id,contact,message,created_at').order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,end),500,scope.signal)); if (generation !== loadGeneration.current) return; setFundingRegistrationError(result.error ? { key: 27, detail: result.error.message } : null); if (!result.error) setRegistrations(result.data || []); } else { setRegistrations([]); setFundingRegistrationError(null); }
     } else if (u && mode !== 'account' && (mode !== 'admin' || admin)) {
       stage = 'submissions';
       const {data,error} = await fetchAllPages((start,end) => {
