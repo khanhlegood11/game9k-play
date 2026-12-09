@@ -1,0 +1,14 @@
+{
+ "vi":["Thời điểm gửi (UTC)","Thời điểm xử lý (UTC)"],
+ "en":["Submitted at (UTC)","Reviewed at (UTC)"],
+ "zh":["提交时间（UTC）","审核时间（UTC）"],
+ "es":["Fecha de envío (UTC)","Fecha de revisión (UTC)"],
+ "hi":["भेजने का समय (UTC)","समीक्षा का समय (UTC)"],
+ "ar":["وقت الإرسال (UTC)","وقت المراجعة (UTC)"],
+ "fr":["Date d’envoi (UTC)","Date d’examen (UTC)"],
+ "pt":["Data de envio (UTC)","Data da análise (UTC)"],
+ "ru":["Время отправки (UTC)","Время рассмотрения (UTC)"],
+ "ja":["提出日時（UTC）","審査日時（UTC）"],
+ "ko":["제출 일시 (UTC)","검토 일시 (UTC)"],
+ "it":["Data di invio (UTC)","Data di revisione (UTC)"]
+}
