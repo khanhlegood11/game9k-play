@@ -18,7 +18,11 @@
     "Tôi hiểu và đồng ý thử liên kết mẫu",
     "Xác nhận liên kết mẫu",
     "Đã xác nhận liên kết mẫu. Không có dữ liệu thật được thay đổi.",
-    "Không rõ kết quả mẫu; đừng tự động gửi lại."
+    "Không rõ kết quả mẫu; đừng tự động gửi lại.",
+    "Đối soát mẫu có thể vô hiệu các thao tác lời mời mẫu đang chờ. Nó không cho biết liên kết đã được tạo hay chưa.",
+    "Tôi hiểu tác động của đối soát mẫu",
+    "Đối soát mẫu",
+    "Đã chặn các thao tác mẫu cũ. Kết quả liên kết vẫn chưa rõ."
   ],
   "en": [
     "DEMO ONLY",
@@ -39,7 +43,11 @@
     "I understand and agree to try the sample link",
     "Confirm sample link",
     "Sample link confirmed. No real data was changed.",
-    "The sample outcome is unknown; do not automatically resend."
+    "The sample outcome is unknown; do not automatically resend.",
+    "Sample recovery can invalidate other pending sample invitation actions. It does not show whether a link was created.",
+    "I understand the effects of sample recovery",
+    "Run sample recovery",
+    "Older sample actions were fenced. The link outcome is still unknown."
   ],
   "zh": [
     "仅供演示",
@@ -60,7 +68,11 @@
     "我理解并同意试用示例关联",
     "确认示例关联",
     "示例关联已确认，没有更改真实数据。",
-    "示例结果未知；请勿自动重发。"
+    "示例结果未知；请勿自动重发。",
+    "示例对账可能使其他待处理的示例邀请操作失效，不能确定是否已建立关联。",
+    "我了解示例对账的影响",
+    "执行示例对账",
+    "旧示例操作已被阻止，关联结果仍然未知。"
   ],
   "es": [
     "SOLO DEMOSTRACIÓN",
@@ -81,7 +93,11 @@
     "Entiendo y acepto probar el vínculo de ejemplo",
     "Confirmar vínculo de ejemplo",
     "Vínculo de ejemplo confirmado. No se modificaron datos reales.",
-    "El resultado de ejemplo es desconocido; no reenvíes automáticamente."
+    "El resultado de ejemplo es desconocido; no reenvíes automáticamente.",
+    "La recuperación de ejemplo puede invalidar otras acciones de invitación pendientes. No indica si se creó un vínculo.",
+    "Entiendo los efectos de la recuperación de ejemplo",
+    "Ejecutar recuperación de ejemplo",
+    "Se bloquearon las acciones de ejemplo anteriores. El resultado del vínculo sigue siendo desconocido."
   ],
   "hi": [
     "केवल डेमो",
@@ -102,7 +118,11 @@
     "मैं समझता हूँ और नमूना लिंक आज़माने से सहमत हूँ",
     "नमूना लिंक की पुष्टि करें",
     "नमूना लिंक की पुष्टि हुई। कोई वास्तविक डेटा नहीं बदला।",
-    "नमूना परिणाम अज्ञात है; अपने आप दोबारा न भेजें।"
+    "नमूना परिणाम अज्ञात है; अपने आप दोबारा न भेजें।",
+    "नमूना समाधान अन्य लंबित नमूना निमंत्रण कार्रवाइयों को अमान्य कर सकता है। इससे लिंक बनने की पुष्टि नहीं होती।",
+    "मैं नमूना समाधान के प्रभाव समझता हूँ",
+    "नमूना समाधान चलाएँ",
+    "पुरानी नमूना कार्रवाइयाँ रोकी गईं। लिंक का परिणाम अभी भी अज्ञात है।"
   ],
   "ar": [
     "عرض تجريبي فقط",
@@ -123,7 +143,11 @@
     "أفهم وأوافق على تجربة الرابط النموذجي",
     "تأكيد الرابط النموذجي",
     "تم تأكيد الرابط النموذجي. لم تتغير بيانات حقيقية.",
-    "نتيجة النموذج غير معروفة؛ لا تعِد الإرسال تلقائياً."
+    "نتيجة النموذج غير معروفة؛ لا تعِد الإرسال تلقائياً.",
+    "قد يلغي الاسترداد النموذجي إجراءات دعوات نموذجية أخرى معلقة، ولا يثبت إنشاء رابط.",
+    "أفهم آثار الاسترداد النموذجي",
+    "تنفيذ الاسترداد النموذجي",
+    "تم منع الإجراءات النموذجية القديمة. نتيجة الرابط لا تزال غير معروفة."
   ],
   "fr": [
     "DÉMONSTRATION UNIQUEMENT",
@@ -144,7 +168,11 @@
     "Je comprends et accepte de tester le lien exemple",
     "Confirmer le lien exemple",
     "Lien exemple confirmé. Aucune donnée réelle modifiée.",
-    "Le résultat de l’exemple est inconnu ; ne renvoyez pas automatiquement."
+    "Le résultat de l’exemple est inconnu ; ne renvoyez pas automatiquement.",
+    "La récupération exemple peut invalider d’autres invitations exemples en attente. Elle ne confirme pas la création d’un lien.",
+    "Je comprends les effets de la récupération exemple",
+    "Lancer la récupération exemple",
+    "Les anciennes actions exemples sont bloquées. Le résultat du lien reste inconnu."
   ],
   "pt": [
     "APENAS DEMONSTRAÇÃO",
@@ -165,7 +193,11 @@
     "Entendo e concordo em testar o vínculo de exemplo",
     "Confirmar vínculo de exemplo",
     "Vínculo de exemplo confirmado. Nenhum dado real foi alterado.",
-    "O resultado de exemplo é desconhecido; não reenvie automaticamente."
+    "O resultado de exemplo é desconhecido; não reenvie automaticamente.",
+    "A recuperação de exemplo pode invalidar outras ações de convite de exemplo pendentes. Ela não confirma se um vínculo foi criado.",
+    "Entendo os efeitos da recuperação de exemplo",
+    "Executar recuperação de exemplo",
+    "As ações de exemplo anteriores foram bloqueadas. O resultado do vínculo ainda é desconhecido."
   ],
   "ru": [
     "ТОЛЬКО ДЕМО",
@@ -186,7 +218,11 @@
     "Я понимаю и согласен попробовать пример связи",
     "Подтвердить пример связи",
     "Пример связи подтверждён. Настоящие данные не изменены.",
-    "Результат примера неизвестен; не отправляйте повторно автоматически."
+    "Результат примера неизвестен; не отправляйте повторно автоматически.",
+    "Пример восстановления может отменить другие ожидающие действия с примерами приглашений. Он не подтверждает создание связи.",
+    "Я понимаю последствия примера восстановления",
+    "Запустить пример восстановления",
+    "Прежние действия примера заблокированы. Результат связи всё ещё неизвестен."
   ],
   "ja": [
     "デモ専用",
@@ -207,7 +243,11 @@
     "内容を理解し、サンプル連携を試すことに同意します",
     "サンプル連携を確認",
     "サンプル連携を確認しました。実データは変更されていません。",
-    "サンプルの結果は不明です。自動で再送しないでください。"
+    "サンプルの結果は不明です。自動で再送しないでください。",
+    "サンプルの復旧は、他の保留中の招待操作を無効にする場合があります。連携が作成されたかは確認できません。",
+    "サンプル復旧の影響を理解しました",
+    "サンプル復旧を実行",
+    "以前のサンプル操作を停止しました。連携結果は不明のままです。"
   ],
   "ko": [
     "데모 전용",
@@ -228,7 +268,11 @@
     "내용을 이해하고 샘플 연결을 시험하는 데 동의합니다",
     "샘플 연결 확인",
     "샘플 연결이 확인되었습니다. 실제 데이터는 변경되지 않았습니다.",
-    "샘플 결과를 알 수 없습니다. 자동으로 다시 보내지 마세요."
+    "샘플 결과를 알 수 없습니다. 자동으로 다시 보내지 마세요.",
+    "샘플 복구는 다른 대기 중인 샘플 초대 작업을 무효화할 수 있습니다. 연결 생성 여부는 확인하지 않습니다.",
+    "샘플 복구의 영향을 이해합니다",
+    "샘플 복구 실행",
+    "이전 샘플 작업이 차단되었습니다. 연결 결과는 여전히 알 수 없습니다."
   ],
   "it": [
     "SOLO DIMOSTRAZIONE",
@@ -249,6 +293,10 @@
     "Comprendo e accetto di provare il collegamento di esempio",
     "Conferma collegamento di esempio",
     "Collegamento di esempio confermato. Nessun dato reale è stato modificato.",
-    "Il risultato di esempio è sconosciuto; non reinviare automaticamente."
+    "Il risultato di esempio è sconosciuto; non reinviare automaticamente.",
+    "Il recupero di esempio può invalidare altre azioni di invito di esempio in attesa. Non conferma la creazione di un collegamento.",
+    "Comprendo gli effetti del recupero di esempio",
+    "Esegui recupero di esempio",
+    "Le precedenti azioni di esempio sono state bloccate. Il risultato del collegamento resta sconosciuto."
   ]
 }
