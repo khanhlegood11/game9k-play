@@ -20,7 +20,7 @@ test('isolated studio submission, real SQL review history, simulated PR and prod
   const keys=generateKeyPairSync('rsa',{modulusLength:2048});
   const config={appId:'123',installationId:'456',key:keys.privateKey.export({type:'pkcs8',format:'pem'})};
   let branch=false, pr=null, files={}, comments=[], merged=false, promoted=false;
-  const head='a'.repeat(40), merge='b'.repeat(40), deployed='c'.repeat(40);
+  const head='a'.repeat(40), merge='b'.repeat(40), deployed='c'.repeat(40), mainSha='d'.repeat(40);
   const prUrl='https://github.com/khanhlegood2/giochi-playcombo/pull/999';
   const user=async id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
   try {
@@ -45,10 +45,13 @@ test('isolated studio submission, real SQL review history, simulated PR and prod
       assert.equal(u.origin,'https://api.github.com');
       if(path==='/app/installations/456/access_tokens') return answer({token:'fake-token'});
       if(path.endsWith(`/git/ref/heads/studio/submission-${actualId}`)) return branch?answer({object:{sha:head}}):answer({},404);
-      if(path.endsWith('/git/ref/heads/main')) return answer({object:{sha:'main-sha'}});
-      if(path.endsWith('/git/commits/main-sha')) return answer({tree:{sha:'tree-sha'}});
-      if(path.endsWith('/contents/index.html')) return answer({encoding:'base64',content:Buffer.from(u.searchParams.get('ref')==='main-sha'?original:files['index.html']).toString('base64')});
-      if(path.endsWith('/contents/data/descriptions-vi.json')) return answer({encoding:'base64',content:Buffer.from(u.searchParams.get('ref')==='main-sha'?'{}':files['data/descriptions-vi.json']).toString('base64')});
+      if(path.endsWith('/git/ref/heads/main')) return answer({object:{sha:mainSha}});
+      if(path.endsWith('/git/commits/'+mainSha)) return answer({tree:{sha:'tree-sha'}});
+      if(path.endsWith('/git/commits/'+head)) return answer({sha:head,parents:[{sha:mainSha}]});
+      if(path.endsWith(`/compare/${mainSha}...${mainSha}`)) return answer({status:'identical'});
+      if(path.endsWith(`/compare/${mainSha}...${head}`)) return answer({status:'ahead',total_commits:1,files:[{filename:'index.html',status:'modified'},{filename:'data/descriptions-vi.json',status:'modified'}]});
+      if(path.endsWith('/contents/index.html')) return answer({encoding:'base64',content:Buffer.from(u.searchParams.get('ref')===mainSha?original:files['index.html']).toString('base64')});
+      if(path.endsWith('/contents/data/descriptions-vi.json')) return answer({encoding:'base64',content:Buffer.from(u.searchParams.get('ref')===mainSha?'{}':files['data/descriptions-vi.json']).toString('base64')});
       if(path.endsWith('/git/trees')&&method==='POST'){for(const f of JSON.parse(options.body).tree)files[f.path]=f.content;return answer({sha:'tree'});}
       if(path.endsWith('/git/commits')&&method==='POST') return answer({sha:head});
       if(path.endsWith('/git/refs')&&method==='POST'){branch=true;return answer({},201);}
