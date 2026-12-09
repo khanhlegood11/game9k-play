@@ -9,7 +9,7 @@ test('reviewed head is discarded after PR identity changes, reverts or refresh f
  try{
   context=await browser.newContext();let pr=42,creates=0,merges=0,fail=false;
   await context.route('**/*',route=>new URL(route.request().url()).origin===origin.origin?route.continue():route.abort());
-  await context.route('**/api/admin/manage-pr/',route=>{const body=route.request().postDataJSON();if(body.action!=='sync')merges++;return route.fulfill({status:200,json:{status:'pr_open',sha,url:`https://github.com/khanhlegood2/giochi-playcombo/pull/${pr}`,commentFailed:false}})});
+  await context.route('**/api/admin/manage-pr/',route=>{const body=route.request().postDataJSON();assert.equal(body.expectedUrl,`https://github.com/khanhlegood2/giochi-playcombo/pull/${pr}`);if(body.action!=='sync')merges++;return route.fulfill({status:200,json:{status:'pr_open',sha,url:`https://github.com/khanhlegood2/giochi-playcombo/pull/${pr}`,commentFailed:false}})});
   await context.route('**/api/admin/create-pr/',route=>{creates++;if(creates===1)pr=43;else if(creates===2)pr=42;else fail=true;return route.fulfill({status:502,json:{error:'fictional failure'}})});
   await context.route('https://project.invalid/**',route=>{const u=new URL(route.request().url()),headers={'content-type':'application/json','access-control-allow-origin':'*'};
    if(u.pathname==='/auth/v1/token'){const user={id:uid,aud:'authenticated',role:'authenticated',email:'a@example.invalid',app_metadata:{provider:'email'},user_metadata:{},created_at:'2026-01-01T00:00:00Z'};return route.fulfill({status:200,headers,json:{access_token:jwt,token_type:'bearer',expires_in:3600,refresh_token:'fake',user}})}

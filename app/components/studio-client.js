@@ -325,7 +325,7 @@ export default function StudioClient({ mode }) {
       if (loadScope.current || generation !== loadGeneration.current) return;
       if (!data.session?.access_token || data.session?.user?.id !== user.id) { setAdminMessage({ key: 3, itemId: item.id }); return; }
       dispatched = true;
-      const response = await fetch('/api/admin/manage-pr/', {method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${data.session.access_token}`},body:JSON.stringify({id:item.id,action,reason,sha,note:approvalNotes[item.id] || ''})});
+      const response = await fetch('/api/admin/manage-pr/', {method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${data.session.access_token}`},body:JSON.stringify({id:item.id,action,reason,sha,expectedUrl:item.pr_url,note:approvalNotes[item.id] || ''})});
       const result = await response.json();
       if (!current()) return;
       if (generation !== loadGeneration.current) { setPrHeads(prev=>({...prev,[item.id]:null})); setAdminMessage({ uncertain:true,itemId:item.id }); return; }
