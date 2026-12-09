@@ -27,6 +27,6 @@ test('funding proposals are owner-private and become public only after authentic
 });
 
 test('funding proposal copy covers all site languages and interest remains nonfinancial',()=>{
- const content=require('../data/funding-proposal-translations.json'),langs=require('../data/studio-translations.json');assert.deepEqual(Object.keys(content).sort(),Object.keys(langs).sort());for(const labels of Object.values(content))assert.equal(labels.length,27);for(const labels of Object.values(content))for(const value of labels)assert.ok(typeof value==='string'&&value.trim());
+ const content=require('../data/funding-proposal-translations.json'),langs=require('../data/studio-translations.json');assert.deepEqual(Object.keys(content).sort(),Object.keys(langs).sort());for(const labels of Object.values(content))assert.equal(labels.length,28);for(const labels of Object.values(content))for(const value of labels)assert.ok(typeof value==='string'&&value.trim());
  const component=fs.readFileSync('app/components/funding-proposals.js','utf8'),root=fs.readFileSync('app/components/studio-client.js','utf8');assert.match(component,/pageSlice\(visibleRows,page\)/);assert.match(component,/p_expected_user_id:user.id/);assert.match(component,/p_expected_admin_id:user.id/);assert.match(root,/admin=\{true\}/);assert.match(root,/admin=\{false\}/);
 });
