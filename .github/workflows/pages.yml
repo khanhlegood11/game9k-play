@@ -1,7 +1,6 @@
 name: Deploy static homepage to GitHub Pages
 on:
-  push:
-    branches: [main]
+  # Paused: no push trigger. See docs/static-pages-pause.md before restoring.
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,6 +11,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    # Defense in depth: dispatch cannot deploy while the pause is in effect.
+    if: ${{ false }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
