@@ -201,3 +201,27 @@ test('decision retry reports conflicting or duplicated bot notes rather than sil
     pages={1:{unexpected:true}};r=await manageSubmissionPR(s,config,'close',undefined,adminId,'Updated reason');assert.equal(r.commentFailed,true);assert.equal(posts.length,0);
   } finally {global.fetch=previous}
 });
+
+test('PR management rejects malformed and contradictory state before mutating or reporting status', async () => {
+  const {manageSubmissionPR}=require('../lib/github-app-pr'),previous=global.fetch,sha='a'.repeat(40);
+  const s={...submission,pr_url:'https://github.com/khanhlegood2/giochi-playcombo/pull/24'};
+  let value,writes=0,reads=0,afterMutation=false;
+  global.fetch=async(url,options)=>{
+    const path=new URL(url).pathname;
+    if(path.startsWith('/app/'))return answer({token:'fictional'});
+    if(path.endsWith('/pulls/24')&&options.method==='GET'){
+      reads++;return answer({html_url:s.pr_url,head:{sha,ref:`studio/submission-${s.id}`,repo:{full_name:'khanhlegood2/giochi-playcombo'}},base:{ref:'main',repo:{full_name:'khanhlegood2/giochi-playcombo'}},...(afterMutation&&reads===1?{state:'open',merged_at:null}:value)});
+    }
+    writes++;return answer({merged:true});
+  };
+  try {
+    for(const invalid of [{state:'open'},{state:'closed'},{state:'unknown',merged_at:null},{state:'open',merged_at:'2026-12-06T00:00:00Z'},{state:'closed',merged_at:true},{state:'closed',merged_at:''},{state:'closed',merged_at:'not-a-date'},{state:'closed',merged_at:'2026-02-30T00:00:00Z'}]){
+      value=invalid;reads=0;writes=0;
+      for(const action of ['sync','close','merge'])await assert.rejects(manageSubmissionPR(s,config,action,sha,adminId,'note'),/Invalid PR state/);
+      assert.equal(writes,0);
+    }
+    // A successful remote mutation does not make an invalid subsequent read trustworthy.
+    afterMutation=true;value={state:'closed'};reads=0;writes=0;
+    await assert.rejects(manageSubmissionPR(s,config,'merge',sha,adminId,'note'),/Invalid PR state/);assert.equal(writes,1);
+  } finally {global.fetch=previous;}
+});
