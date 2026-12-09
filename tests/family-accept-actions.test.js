@@ -12,7 +12,7 @@ test('preview captures account and invitation fields before confirmation',async(
  const calls=[],client=mock([{data:[preview],error:null}],calls);
  const view=await previewInvitation(client,{userId:user,epoch,version,code},signal());assert.ok(Object.isFrozen(view));
  assert.deepEqual(view,{userId:user,epoch,version,code,role:'parent',nickname:'Sample',nicknameVersion:nickVersion,expiresAt:preview.expires_at});
- assert.deepEqual(calls[0].args,{p_code:code});
+ assert.deepEqual(calls[0].args,{p_code:code,p_expected_user_id:user,p_progress_epoch:epoch,p_invitation_version:version});
  for(const data of [null,[],[{}],[{...preview,expires_at:'invalid'}],[{...preview,creator_nickname_version:'invalid'}],[preview,preview]]) await assert.rejects(previewInvitation(mock([{data,error:null}]),{userId:user,epoch,version,code},signal()));
 });
 test('accept requires confirmation and passes captured values without re-previewing',async()=>{
@@ -38,7 +38,7 @@ test('response lost after acceptance can be fenced against isolated SQL',async()
   await as(other);const actualCode=(await db.query("select public.game9k_create_family_invite('parent',true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles)) code")).rows[0].code;
   await as(user);const profile=(await db.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];
   const client={rpc:(name,p)=>({abortSignal:async()=>{try{
-   if(name==='game9k_preview_family_invite'){const rows=(await db.query('select * from public.game9k_preview_family_invite($1)',[p.p_code])).rows;return {data:rows.map(r=>({...r,expires_at:new Date(r.expires_at).toISOString()})),error:null}}
+   if(name==='game9k_preview_family_invite'){const rows=(await db.query('select * from public.game9k_preview_family_invite($1,$2,$3,$4)',[p.p_code,p.p_expected_user_id,p.p_progress_epoch,p.p_invitation_version])).rows;return {data:rows.map(r=>({...r,expires_at:new Date(r.expires_at).toISOString()})),error:null}}
    if(name==='game9k_accept_family_invite'){await db.query('select public.game9k_accept_family_invite($1,$2,$3,$4,$5,$6,$7,$8)',[p.p_code,p.p_expected_role,p.p_expected_nickname,p.p_confirm_sharing,p.p_expected_user_id,p.p_progress_epoch,p.p_expected_nickname_version,p.p_recipient_invitation_version]);return {data:null,error:{message:'lost'}}}
    if(name==='game9k_fence_family_invites')return {data:(await db.query('select public.game9k_fence_family_invites($1,$2) value',[p.p_expected_user_id,p.p_progress_epoch])).rows[0].value,error:null};
    throw Error('unexpected RPC');
@@ -52,7 +52,7 @@ test('response lost after acceptance can be fenced against isolated SQL',async()
 test('real Supabase RPC builder previews using mocked transport',async()=>{
  const {createClient}=require('@supabase/supabase-js');const seen=[];
  const client=createClient('https://project.invalid','mock-public-key',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},accessToken:async()=> 'mock-user-jwt',global:{fetch:async(url,opts)=>{seen.push({url:String(url),body:JSON.parse(opts.body)});return Response.json([preview])}}});
- assert.equal((await previewInvitation(client,{userId:user,epoch,version,code},signal())).nickname,'Sample');assert.equal(seen[0].url,'https://project.invalid/rest/v1/rpc/game9k_preview_family_invite');assert.deepEqual(seen[0].body,{p_code:code});
+ assert.equal((await previewInvitation(client,{userId:user,epoch,version,code},signal())).nickname,'Sample');assert.equal(seen[0].url,'https://project.invalid/rest/v1/rpc/game9k_preview_family_invite');assert.deepEqual(seen[0].body,{p_code:code,p_expected_user_id:user,p_progress_epoch:epoch,p_invitation_version:version});
 });
 
 test('aborted or overlapping calls remain unknown and retain captured account',async()=>{
@@ -64,4 +64,23 @@ test('aborted or overlapping calls remain unknown and retain captured account',a
  const uncertain=await acceptInvitation(second,{userId:user,epoch,version,code,role:'parent',nickname:'Sample',nicknameVersion:nickVersion},true,signal());
  const first=uncertain.reconcile(signal());assert.deepEqual(await uncertain.reconcile(signal()),{status:'unknown'});assert.equal(count,2);
  resolve({data:0,error:null});assert.deepEqual(await first,{status:'fenced',userId:user});
+});
+
+test('preview SQL binds account, progress epoch and invitation version before revealing nickname',async()=>{
+ const db=new PGlite(), third='77777777-7777-4777-8777-777777777777';const as=async id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+ try{
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));await db.query('insert into auth.users values ($1),($2),($3)',[user,other,third]);await db.exec('set role authenticated');
+  const enable=async()=>db.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))");
+  for(const uid of [user,other,third]){await as(uid);await enable()}
+  await as(other);const invitation=(await db.query("select public.game9k_create_family_invite('parent',true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles)) code")).rows[0].code;
+  await as(user);const before=(await db.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];
+  const read=(expected,profile)=>db.query('select * from public.game9k_preview_family_invite($1,$2,$3,$4)',[invitation,expected,profile.progress_epoch,profile.invitation_version]);
+  assert.equal((await read(user,before)).rows[0].creator_nickname,'Sample');
+  await as(third);await assert.rejects(read(user,before),/Invalid invitation/);await assert.rejects(read(third,before),/Invalid invitation/);
+  await as(user);await db.query("select public.game9k_create_family_invite('player',true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles))");
+  await assert.rejects(read(user,before),/Invalid invitation/);const changed=(await db.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];assert.equal((await read(user,changed)).rows.length,1);
+  await db.query('select public.game9k_disable_progress(auth.uid(),$1,(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))',[changed.progress_epoch]);await enable();await assert.rejects(read(user,changed),/Invalid invitation/);
+  const renewed=(await db.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];assert.equal((await read(user,renewed)).rows.length,1);
+ }finally{await db.close()}
 });

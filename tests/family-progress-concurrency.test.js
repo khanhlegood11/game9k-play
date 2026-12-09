@@ -42,7 +42,7 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   await b.query("select public.game9k_set_progress_nickname('Sample',auth.uid(),$1,$2)",[unicodeProfile.progress_epoch,unicodeProfile.nickname_revision]);
   await as(a,parent); await as(b,player);
   const invite=async(c,role)=> (await c.query('select public.game9k_create_family_invite($1,true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles)) code',[role])).rows[0].code;
-  const accept=(c,code,role)=>c.query("select public.game9k_accept_family_invite($1,$2,'Sample',true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select creator_nickname_version from public.game9k_preview_family_invite($1)),(select invitation_version from public.game9k_progress_profiles)) id",[code,role]);
+  const accept=(c,code,role)=>c.query("select public.game9k_accept_family_invite($1,$2,'Sample',true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select creator_nickname_version from public.game9k_preview_family_invite($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles))),(select invitation_version from public.game9k_progress_profiles)) id",[code,role]);
   // Observe a real server-side lock wait, not a timing guess.
   const blocked=async(c)=>{
    const pid=(await admin.query('select pid from pg_stat_activity where application_name=$1',[c._familyName])).rows[0]?.pid;
@@ -135,13 +135,13 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
 
   // The creator changes their nickname and changes it back while acceptance waits.
   code=await invite(a,'parent');
-  const oldPreview=(await b.query('select * from public.game9k_preview_family_invite($1)',[code])).rows[0];
+  const oldPreview=(await b.query('select * from public.game9k_preview_family_invite($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles))',[code])).rows[0];
   await a.query('begin');
   await a.query("select public.game9k_set_progress_nickname('Changed',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select nickname_revision from public.game9k_progress_profiles))");
   await a.query("select public.game9k_set_progress_nickname('Sample',auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select nickname_revision from public.game9k_progress_profiles))");
   pending=b.query("select public.game9k_accept_family_invite($1,'parent','Sample',true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),$2,(select invitation_version from public.game9k_progress_profiles))",[code,oldPreview.creator_nickname_version]);pending.catch(()=>{});await blocked(b);
   await a.query('commit');await assert.rejects(pending,/Invalid invitation/);
-  assert.notEqual((await b.query('select * from public.game9k_preview_family_invite($1)',[code])).rows[0].creator_nickname_version,oldPreview.creator_nickname_version);
+  assert.notEqual((await b.query('select * from public.game9k_preview_family_invite($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles))',[code])).rows[0].creator_nickname_version,oldPreview.creator_nickname_version);
   await a.query('select public.game9k_cancel_family_invites(auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles))');
 
   // Expiry is rechecked after the lock wait, rather than at transaction start.
@@ -154,7 +154,7 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   // Recipient fence invalidates a confirmation captured before it, without
   // consuming the creator's code. Conversely, a fence waits for acceptance.
   code=await invite(a,'parent');await as(c,player);
-  const capturedPreview=(await b.query('select * from public.game9k_preview_family_invite($1)',[code])).rows[0];
+  const capturedPreview=(await b.query('select * from public.game9k_preview_family_invite($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles))',[code])).rows[0];
   let recipient=(await b.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];
   await b.query('begin');await b.query('select public.game9k_fence_family_invites(auth.uid(),$1)',[recipient.progress_epoch]);
   pending=c.query("select public.game9k_accept_family_invite($1,'parent','Sample',true,auth.uid(),$2,$3,$4)",[code,recipient.progress_epoch,capturedPreview.creator_nickname_version,recipient.invitation_version]);pending.catch(()=>{});await blocked(c);
@@ -219,7 +219,7 @@ test('family operations serialize across actual PostgreSQL sessions', { skip: !b
   const acceptingEpoch=(await b.query('select progress_epoch from public.game9k_progress_profiles')).rows[0].progress_epoch;
   await b.query('begin');await b.query('select public.game9k_disable_progress(auth.uid(),$1,(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))',[acceptingEpoch]);
   await b.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))");
-  pending=c.query("select public.game9k_accept_family_invite($1,'parent','Sample',true,auth.uid(),$2,(select creator_nickname_version from public.game9k_preview_family_invite($1)),(select invitation_version from public.game9k_progress_profiles))",[code,acceptingEpoch]);pending.catch(()=>{});await blocked(c);
+  pending=c.query("select public.game9k_accept_family_invite($1,'parent','Sample',true,auth.uid(),$2,(select creator_nickname_version from public.game9k_preview_family_invite($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles))),(select invitation_version from public.game9k_progress_profiles))",[code,acceptingEpoch]);pending.catch(()=>{});await blocked(c);
   await b.query('commit');await assert.rejects(pending,/Invalid invitation/);
   assert.equal((await admin.query('select count(*)::int n from public.game9k_family_links')).rows[0].n,0);
 
