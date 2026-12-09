@@ -1,3 +1,4 @@
+import { readApiRequestJson } from '../../../../lib/api-request-json';
 import { createClient } from '@supabase/supabase-js';
 import { configFromEnv, manageSubmissionPR, compareCommits } from '../../../../lib/github-app-pr';
 import { verifyPublication } from '../../../../lib/publication-verification';
@@ -8,7 +9,7 @@ export async function POST(request) {
   const auth = request.headers.get('authorization') || '';
   if (!/^Bearer [^\s]+$/.test(auth)) return Response.json({error:'Unauthorized'}, {status:401});
   let body;
-  try { body = await request.json(); } catch { return Response.json({error:'Invalid request'}, {status:400}); }
+  try { body = await readApiRequestJson(request); } catch { return Response.json({error:'Invalid request'}, {status:400}); }
   if (!body || typeof body.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id)) return Response.json({error:'Invalid request'}, {status:400});
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return Response.json({error:'Verification unavailable'}, {status:503});
