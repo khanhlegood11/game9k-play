@@ -17,8 +17,8 @@ test('preparation captures only the verified account and a single valid snapshot
 test('explicit consent pauses, sends captured version and resumes only on a definitive response',async()=>{
  const calls=[],context=fakeContext(),view={userId:user,version,epoch:null};
  const client=mock([{data:null,error:null}],calls);
- await assert.rejects(changeProgressConsent({client,context,view,action:'enable',confirmed:false,nickname:'Sample',signal:signal()}));assert.equal(context.paused,0);assert.equal(calls.length,0);
- const result=await changeProgressConsent({client,context,view,action:'enable',confirmed:true,nickname:' Sample ',signal:signal()});
+ await assert.rejects(changeProgressConsent({client,context,view,action:'enable',ageConfirmed:true,confirmed:false,nickname:'Sample',signal:signal()}));assert.equal(context.paused,0);assert.equal(calls.length,0);
+ const result=await changeProgressConsent({client,context,view,action:'enable',ageConfirmed:true,confirmed:true,nickname:' Sample ',signal:signal()});
  assert.deepEqual(result,{status:'applied',userId:user,enabled:true});assert.equal(context.paused,0);
  assert.deepEqual(calls[0].args,{p_confirm_13_plus:true,p_nickname:'Sample',p_expected_user_id:user,p_consent_version:version});
  const disableCalls=[];const off=await changeProgressConsent({client:mock([{data:false,error:null}],disableCalls),context,view,action:'disable',confirmed:true,signal:signal()});
@@ -45,7 +45,7 @@ test('unknown mutation can be fenced and observed against isolated draft SQL',as
    throw Error('unexpected RPC');
   }catch(error){return {data:null,error}}}})};
   const view=await prepareProgressConsent(client,user,signal());
-  const result=await changeProgressConsent({client,context,view,action:'enable',confirmed:true,nickname:'Sample',signal:signal()});
+  const result=await changeProgressConsent({client,context,view,action:'enable',ageConfirmed:true,confirmed:true,nickname:'Sample',signal:signal()});
   assert.equal(result.status,'unknown');assert.equal(context.paused,1);
   assert.deepEqual(await result.reconcile(signal()),{status:'observed',userId:user,enabled:true});assert.equal(context.paused,0);
   await assert.rejects(db.query("select public.game9k_enable_progress(true,'Sample',$1,$2)",[user,view.version]),/Consent changed/);
@@ -100,7 +100,19 @@ test('prepare aborts local waiting, handles synchronous abort and removes listen
 
 test('aborted enable stays paused and no stale response can report success',async()=>{
  let resolve,seen;const client={rpc:(name,args)=>({abortSignal:s=>{seen={name,args,s};return new Promise(r=>resolve=r)}})};
- const context=fakeContext(),ctrl=new AbortController();const pending=changeProgressConsent({client,context,view:{userId:user,version,epoch:null},action:'enable',nickname:'Sample',confirmed:true,signal:ctrl.signal});ctrl.abort();
+ const context=fakeContext(),ctrl=new AbortController();const pending=changeProgressConsent({client,context,view:{userId:user,version,epoch:null},action:'enable',ageConfirmed:true,nickname:'Sample',confirmed:true,signal:ctrl.signal});ctrl.abort();
  const result=await pending;assert.equal(result.status,'unknown');assert.equal(context.paused,1);assert.equal(seen.name,'game9k_enable_progress');assert.equal(seen.s.aborted,true);
  resolve({data:null});await new Promise(r=>setImmediate(r));assert.equal(context.paused,1);
+});
+
+test('enabling requires both separate explicit consent and age self-declaration',async()=>{
+ const view={userId:user,version,epoch:null};
+ for(const [confirmed,ageConfirmed] of [[true,undefined],[true,false],[true,'true'],[true,1],[false,true],[undefined,true]]){
+  const calls=[],context=fakeContext(),client=mock([{data:null,error:null}],calls);
+  await assert.rejects(changeProgressConsent({client,context,view,action:'enable',confirmed,ageConfirmed,nickname:'Sample',signal:signal()}),/Consent unavailable/);
+  assert.equal(context.paused,0);assert.equal(calls.length,0);
+ }
+ const calls=[],context=fakeContext();const result=await changeProgressConsent({client:mock([{data:null,error:null}],calls),context,view,action:'enable',confirmed:true,ageConfirmed:true,nickname:'Sample',signal:signal()});
+ assert.equal(result.status,'applied');assert.equal(calls[0].args.p_confirm_13_plus,true);
+ const offCalls=[];assert.equal((await changeProgressConsent({client:mock([{data:true,error:null}],offCalls),context,view:{userId:user,version,epoch},action:'disable',confirmed:true,signal:signal()})).enabled,false);assert.equal(Object.hasOwn(offCalls[0].args,'p_confirm_13_plus'),false);
 });
