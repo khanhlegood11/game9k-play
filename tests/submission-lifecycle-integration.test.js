@@ -28,9 +28,12 @@ test('isolated studio submission, real SQL review history, simulated PR and prod
     for(const migration of fs.readdirSync('supabase/migrations').sort()) await db.exec(fs.readFileSync(`supabase/migrations/${migration}`,'utf8'));
     await db.query('insert into auth.users(id) values ($1),($2),($3)',[owner,other,admin]);
     await db.query('insert into public.game9k_admins(user_id) values ($1)',[admin]);
+    // This fixture predates the studio directory: approve a profile first so
+    // the publishing gate reflects a real, reviewed studio.
+    const studio=(await db.query("insert into public.game9k_studios(user_id,name,status,submitted_at,reviewed_at,reviewed_by) values ($1,'Test Studio','approved',now(),now(),$2) returning id",[owner,admin])).rows[0].id;
     await db.exec('set role authenticated'); await user(owner);
     // id defaults to a database-generated UUID: the Studio cannot choose it.
-    const sub=(await db.query(`insert into public.game9k_submissions(studio_user_id,studio_name,titolo,url,img,"desc",categoria) values ($1,'Test Studio','Mock game','https://example.invalid/game','https://example.invalid/img','Mock description','puzzle') returning *`,[owner])).rows[0];
+    const sub=(await db.query(`insert into public.game9k_submissions(studio_user_id,studio_id,titolo,url,img,"desc",categoria) values ($1,$2,'Mock game','https://example.invalid/game','https://example.invalid/img','Mock description','puzzle') returning *`,[owner,studio])).rows[0];
     const actualId=sub.id;
     await assert.rejects(db.query('select public.game9k_claim_submission_pr($1)',[actualId]));
     await user(other);
