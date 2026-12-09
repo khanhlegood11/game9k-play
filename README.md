@@ -88,6 +88,8 @@ node supabase/scripts/apply-migrations.mjs --dry-run --url postgres://...
 node supabase/scripts/apply-migrations.mjs --apply --url postgres://...
 ```
 
+When the database password is not available, `supabase/backfill/inspect_target.sql` does the same inspection inside the Supabase SQL editor: section 1 maps the project's recorded migrations back to repository files, section 4 is the backfill preview, and sections 2, 3, 5 and 6 give the before/after counts. It only selects, so it is safe to run first.
+
 Both use `DATABASE_URL` when `--url` is absent. Applied migrations are matched by name first, because this project records some of them under Supabase-assigned versions (`20261209130839_game9k_funding_proposals` for `20261209000000_funding_proposals.sql`); a timestamp-only comparison would re-run them. The migration history row is written in the same transaction as the migration, so a re-run is a no-op.
 
 **Deployment status:** this repository has no live environment to verify against. The Vercel projects on the connected team (`opengame`, aliased `game9kai.vercel.app`) track a different repository, the GitHub Pages workflow is paused (`docs/static-pages-pause.md`) and has no published site, and the two Supabase projects on the connected organization (`GON`, `LinkStack`) are paused and unrelated to this app. The steps above have therefore only been verified against isolated PostgreSQL (PGlite) databases, not a deployed URL or a real project.
