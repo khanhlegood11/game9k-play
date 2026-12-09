@@ -130,6 +130,7 @@ export default function StudioClient({ mode }) {
   const itemActionGate = useRef(null);
   const loadScope = useRef(null);
   const interestCheckScopes = useRef(new Map());
+  const interestWriteScope = useRef(null);
   function cancelInterestChecks() { for (const scope of interestCheckScopes.current.values()) scope.cancel(); interestCheckScopes.current.clear(); }
   const loadDetail = value => value === '__timeout__' ? loadTimeout[lang] : value;
   const [user, setUser] = useState(null), [email, setEmail] = useState(''), [password, setPassword] = useState('');
@@ -233,7 +234,7 @@ export default function StudioClient({ mode }) {
             setForm({studio_name:'',titolo:'',url:'',img:'',desc:'',categoria:'puzzle'});
             setRound({studio_name:'',game_title:'',version:'',description:'',status:'draft'});
             setReasons({}); setInterest({}); setContacts({}); setApprovalNotes({});
-            cancelInterestChecks(); setInterestChecks({});
+            interestWriteScope.current?.cancel(); cancelInterestChecks(); setInterestChecks({});
             setAdminMessage(null); setAdminLoadError(null); setStudioMessage(null); setStudioLoadError(null); setFundingRoundMessage(null); setFundingInterestMessages({}); setFundingCloseMessages({}); setFundingRoundError(null); setFundingRegistrationError(null); setAuthMessage(null); setMessage(''); setEmail(''); setPassword(''); setBusy(false);
           }
           sessionUserId.current = id;
@@ -244,7 +245,7 @@ export default function StudioClient({ mode }) {
         load: next => { void load(next); }
       });
     } catch (error) { setAuthMessage({ detail: error?.message || null }); setSessionReady(true); setDataLoading(false); }
-    return () => { loadScope.current?.cancel(); cancelInterestChecks(); itemGate.dispose(); if (itemActionGate.current === itemGate) itemActionGate.current = null; gate.dispose(); if (actionGate.current === gate) actionGate.current = null; fence.dispose(); if (actionFence.current === fence) actionFence.current = null; sessionUserId.current = null; loadGeneration.current += 1; stop?.(); };
+    return () => { loadScope.current?.cancel(); cancelInterestChecks(); interestWriteScope.current?.cancel(); itemGate.dispose(); if (itemActionGate.current === itemGate) itemActionGate.current = null; gate.dispose(); if (actionGate.current === gate) actionGate.current = null; fence.dispose(); if (actionFence.current === fence) actionFence.current = null; sessionUserId.current = null; loadGeneration.current += 1; stop?.(); };
   }, [mode]);
   function actionIsCurrent() { return actionFence.current?.capture(user?.id || null) || null; }
   async function auth(action) {
@@ -416,13 +417,14 @@ export default function StudioClient({ mode }) {
   async function register(id) {
     const current=actionIsCurrent(); if (!current || !user || interestCheckScopes.current.has(id)) return;
     const release = actionGate.current?.acquire(); if (!release) return;
+    const scope = createStudioLoadScope(); interestWriteScope.current = scope;
     setInterestChecks(prev => { const next = {...prev}; delete next[id]; return next; });
     setBusy(true); setFundingInterestMessages(prev => { const next = {...prev}; delete next[id]; return next; });
     try {
-      const {error} = await client.from('game9k_funding_interest').insert({round_id:id,user_id:user.id,contact:(contacts[id] || '').trim(),message:interest[id] || ''});
+      const {error} = await scope.wait(() => client.from('game9k_funding_interest').insert({round_id:id,user_id:user.id,contact:(contacts[id] || '').trim(),message:interest[id] || ''}).abortSignal(scope.signal));
       if (current()) setFundingInterestMessages(prev => ({...prev, [id]: error ? { uncertain: true } : { key: 31 }}));
     } catch { if (current()) setFundingInterestMessages(prev => ({...prev, [id]: {uncertain:true}})); }
-    finally { release(); if (current()) setBusy(false); }
+    finally { scope.finish(); if (interestWriteScope.current === scope) interestWriteScope.current = null; release(); if (current()) setBusy(false); }
   }
   async function checkOwnInterest(id) {
     const current = actionIsCurrent();
