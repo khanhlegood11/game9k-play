@@ -39,3 +39,20 @@ test('real Supabase builders request only own profile and send captured state in
  const h=harness();h.options.client=client;const v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview(code),true);
  const profile=new URL(seen[0].url);assert.equal(profile.searchParams.get('select'),'user_id,progress_epoch,invitation_version');assert.equal(profile.searchParams.get('user_id'),`eq.${user}`);assert.equal(new URL(seen[1].url).pathname,'/rest/v1/rpc/game9k_preview_family_invite');assert.equal(seen[1].url.includes(code),false);assert.deepEqual(seen[1].body,{p_code:code,p_expected_user_id:user,p_progress_epoch:epoch,p_invitation_version:version});v.dispose();
 });
+
+test('invitation expiry bounds local display and delayed responses cannot revive it',async()=>{
+ const h=harness();let wall=Date.parse('2029-12-31T23:59:57Z');h.options.wallNow=()=>wall;const v=createFamilyInvitationPreviewView(h.options);
+ assert.equal(await v.preview(code),true);assert.equal([...h.timers.values()][0].ms,3000);h.advance(2999);wall+=2999;assert.equal(v.getSnapshot().status,'ready');h.advance(1);wall+=1;assert.deepEqual(v.getSnapshot(),{status:'hidden'});v.dispose();
+ const x=harness();x.options.wallNow=()=>Date.parse('2030-01-01T00:00:00Z');const expired=createFamilyInvitationPreviewView(x.options);assert.equal(await expired.preview(code),false);assert.deepEqual(expired.getSnapshot(),{status:'hidden'});expired.dispose();
+ const y=harness(),d=deferred();let clock=Date.parse('2029-12-31T23:59:59Z');y.options.wallNow=()=>clock;y.read=()=>d.promise;const late=createFamilyInvitationPreviewView(y.options);const pending=late.preview(code);await new Promise(r=>setImmediate(r));clock+=1000;d.resolve({data:[{creator_role:'parent',creator_nickname:'Sample',creator_nickname_version:nickVersion,expires_at:'2030-01-01T00:00:00Z'}]});assert.equal(await pending,false);assert.deepEqual(late.getSnapshot(),{status:'hidden'});late.dispose();
+});
+test('clock errors, rollback and jumps forward hide preview without waiting for timers',async()=>{
+ for(const value of [NaN,Infinity,Date.parse('2029-12-31T23:59:58Z'),Date.parse('2030-01-01T00:00:01Z')]){
+  const h=harness();let wall=Date.parse('2029-12-31T23:59:59Z');h.options.wallNow=()=>wall;const v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview(code),true);wall=value;assert.deepEqual(v.getSnapshot(),{status:'hidden'});v.dispose();
+ }
+ const h=harness();h.options.wallNow=()=>{throw Error('clock')};const v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview(code),false);assert.deepEqual(v.getSnapshot(),{status:'hidden'});v.dispose();
+});
+
+test('expiry timer clears visible data and notifies subscribers',async()=>{
+ const h=harness();h.options.wallNow=()=>Date.parse('2029-12-31T23:59:59Z');const v=createFamilyInvitationPreviewView(h.options);let notices=0;v.subscribe(()=>notices++);assert.equal(await v.preview(code),true);const before=notices;h.fire();assert.deepEqual(v.getSnapshot(),{status:'hidden'});assert.ok(notices>before);v.dispose();
+});
