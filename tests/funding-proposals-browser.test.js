@@ -28,3 +28,25 @@ test('studio submits a version and admin reviews it before it appears in public 
   await page.goto(origin.origin+'/funding/');await page.getByRole('heading',{name:'Fictional Game · v2'}).waitFor();
  }finally{await context?.close();await browser.close()}
 });
+
+test('rejected proposal can be copied into a new draft without silently overwriting or sending',{skip:!endpoint||!executable,timeout:30000},async()=>{
+ const origin=new URL(endpoint);assert.equal(origin.hostname,'127.0.0.1');assert.equal(origin.protocol,'http:');assert.equal(origin.pathname,'/');
+ const {chromium}=require('playwright-core'),browser=await chromium.launch({executablePath:executable,headless:true,args:['--no-sandbox']});let context,writes=0;
+ try{
+  context=await browser.newContext();await context.route('**/*',route=>new URL(route.request().url()).origin===origin.origin?route.continue():route.abort());
+  await context.route('https://project.invalid/**',route=>{
+   const req=route.request(),u=new URL(req.url()),headers={'content-type':'application/json','access-control-allow-origin':'*'},json=value=>route.fulfill({status:200,headers,json:value});
+   if(u.pathname==='/auth/v1/token')return json({access_token:jwt,token_type:'bearer',expires_in:3600,refresh_token:'fictional',user:{id:uid,aud:'authenticated',role:'authenticated',email:'a@example.invalid',app_metadata:{provider:'email'},user_metadata:{},created_at:'2026-01-01T00:00:00Z'}});
+   if(u.pathname==='/rest/v1/rpc/game9k_is_admin')return json(false);
+   if(u.pathname==='/rest/v1/game9k_submissions')return json([{id:game,studio_user_id:uid,studio_name:'Fictional Studio',titolo:'Fictional Game',url:'https://example.invalid/game',img:'https://example.invalid/image',desc:'Description',categoria:'puzzle',status:'pending',created_at:'2026-01-01T00:00:00Z'}]);
+   if(u.pathname==='/rest/v1/game9k_funding_proposals')return json([{id:proposal,submission_id:game,studio_user_id:uid,studio_name:'Fictional Studio',game_title:'Fictional Game',version:'v2',description:'Original proposal',status:'rejected',rejection_reason:'Clarify version',created_at:'2026-01-01T00:00:00Z'}]);
+   if(u.pathname==='/rest/v1/rpc/game9k_submit_funding_proposal'){writes++;assert.deepEqual(req.postDataJSON(),{p_submission_id:game,p_expected_user_id:uid,p_version:'v2',p_description:'Updated version'});return json(proposal)}
+   if(u.pathname.startsWith('/rest/v1/'))return json([]);return route.fulfill({status:404,headers,json:{}});
+  });
+  const page=await context.newPage();page.setDefaultTimeout(7000);await page.addInitScript(()=>localStorage.setItem('playcombo-language','vi'));await page.goto(origin.origin+'/studio/');await page.locator('details.auth-email summary').click();await page.getByLabel('Email',{exact:true}).fill('a@example.invalid');await page.getByLabel('Mật khẩu',{exact:true}).fill('fictional-password');await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();
+  const panel=page.locator('section').filter({has:page.getByRole('heading',{name:'Đề xuất gọi vốn theo phiên bản'})});const form=panel.locator('form');const description=form.getByLabel('Mô tả gọi vốn'),version=form.getByLabel('Phiên bản'),copy=panel.getByRole('button',{name:'Dùng làm đề xuất mới'});
+  await copy.waitFor();await version.fill('draft');await description.fill('Unsent content');page.once('dialog',d=>d.dismiss());await copy.click();assert.equal(await version.inputValue(),'draft');assert.equal(await description.inputValue(),'Unsent content');assert.equal(writes,0);
+  page.once('dialog',d=>d.accept());await copy.click();assert.equal(await form.getByLabel('Chọn game').inputValue(),game);assert.equal(await version.inputValue(),'v2');assert.equal(await description.inputValue(),'Original proposal');assert.equal(await description.evaluate(e=>document.activeElement===e),true);assert.equal(writes,0);
+  await description.fill('Updated version');await form.getByRole('button',{name:'Gửi để duyệt'}).click();await panel.getByText('Đã ghi nhận.',{exact:false}).waitFor();assert.equal(writes,1);
+ }finally{await context?.close();await browser.close()}
+});

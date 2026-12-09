@@ -19,7 +19,9 @@
     "Đã ghi nhận.",
     "Chưa xác định kết quả; hãy tải lại và kiểm tra trước khi thử lại.",
     "Duyệt đề xuất gọi vốn",
-    "Chọn một game đã gửi."
+    "Chọn một game đã gửi.",
+    "Dùng làm đề xuất mới",
+    "Thay nội dung đang nhập bằng đề xuất bị từ chối?"
   ],
   "en": [
     "Funding proposals by version",
@@ -41,7 +43,9 @@
     "Recorded.",
     "Outcome uncertain; reload and check before retrying.",
     "Review funding proposals",
-    "Choose a submitted game."
+    "Choose a submitted game.",
+    "Use as new proposal",
+    "Replace your current draft with the rejected proposal?"
   ],
   "zh": [
     "按版本提交资助申请",
@@ -63,7 +67,9 @@
     "已记录。",
     "结果不确定；重试前请刷新并检查。",
     "审核资助申请",
-    "请选择已提交的游戏。"
+    "请选择已提交的游戏。",
+    "用作新申请",
+    "用被拒绝的申请替换当前草稿吗？"
   ],
   "es": [
     "Propuestas de financiación por versión",
@@ -85,7 +91,9 @@
     "Registrado.",
     "Resultado incierto; recarga y comprueba antes de reintentar.",
     "Revisar propuestas de financiación",
-    "Elige un juego enviado."
+    "Elige un juego enviado.",
+    "Usar como nueva propuesta",
+    "¿Reemplazar el borrador actual por la propuesta rechazada?"
   ],
   "hi": [
     "संस्करण के अनुसार वित्तपोषण प्रस्ताव",
@@ -107,7 +115,9 @@
     "दर्ज किया गया।",
     "परिणाम अनिश्चित है; फिर कोशिश करने से पहले दोबारा लोड कर जाँचें।",
     "वित्तपोषण प्रस्तावों की समीक्षा",
-    "भेजा हुआ गेम चुनें।"
+    "भेजा हुआ गेम चुनें।",
+    "नए प्रस्ताव के लिए उपयोग करें",
+    "क्या मौजूदा मसौदे को अस्वीकृत प्रस्ताव से बदलें?"
   ],
   "ar": [
     "مقترحات التمويل حسب الإصدار",
@@ -129,7 +139,9 @@
     "تم التسجيل.",
     "النتيجة غير مؤكدة؛ أعد التحميل وتحقق قبل المحاولة مجدداً.",
     "مراجعة مقترحات التمويل",
-    "اختر لعبة مقدّمة."
+    "اختر لعبة مقدّمة.",
+    "استخدام كمقترح جديد",
+    "هل تريد استبدال المسودة الحالية بالمقترح المرفوض؟"
   ],
   "fr": [
     "Propositions de financement par version",
@@ -151,7 +163,9 @@
     "Enregistré.",
     "Résultat incertain ; rechargez et vérifiez avant de réessayer.",
     "Examiner les propositions",
-    "Choisissez un jeu soumis."
+    "Choisissez un jeu soumis.",
+    "Utiliser comme nouvelle proposition",
+    "Remplacer le brouillon actuel par la proposition rejetée ?"
   ],
   "pt": [
     "Propostas de financiamento por versão",
@@ -173,7 +187,9 @@
     "Registrado.",
     "Resultado incerto; atualize e confira antes de tentar novamente.",
     "Revisar propostas",
-    "Escolha um jogo enviado."
+    "Escolha um jogo enviado.",
+    "Usar como nova proposta",
+    "Substituir o rascunho atual pela proposta rejeitada?"
   ],
   "ru": [
     "Заявки на финансирование по версиям",
@@ -195,7 +211,9 @@
     "Сохранено.",
     "Результат неизвестен; обновите и проверьте перед повтором.",
     "Проверка заявок",
-    "Выберите отправленную игру."
+    "Выберите отправленную игру.",
+    "Использовать для новой заявки",
+    "Заменить текущий черновик отклонённой заявкой?"
   ],
   "ja": [
     "バージョン別の資金募集申請",
@@ -217,7 +235,9 @@
     "記録しました。",
     "結果が不明です。再試行前に再読み込みして確認してください。",
     "募集申請の審査",
-    "送信済みゲームを選択してください。"
+    "送信済みゲームを選択してください。",
+    "新しい申請に使う",
+    "現在の下書きを却下された申請の内容に置き換えますか？"
   ],
   "ko": [
     "버전별 자금 모집 제안",
@@ -239,7 +259,9 @@
     "기록했습니다.",
     "결과가 불확실합니다. 재시도 전에 새로고침하여 확인하세요.",
     "모집 제안 검토",
-    "제출한 게임을 선택하세요."
+    "제출한 게임을 선택하세요.",
+    "새 제안으로 사용",
+    "현재 작성 내용을 거절된 제안으로 바꾸시겠습니까?"
   ],
   "it": [
     "Proposte di finanziamento per versione",
@@ -261,6 +283,8 @@
     "Registrato.",
     "Esito incerto; ricarica e controlla prima di riprovare.",
     "Revisione delle proposte",
-    "Scegli un gioco inviato."
+    "Scegli un gioco inviato.",
+    "Usa come nuova proposta",
+    "Sostituire la bozza attuale con la proposta rifiutata?"
   ]
 }
