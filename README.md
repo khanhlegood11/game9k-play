@@ -76,6 +76,22 @@ The `/admin/review/` page shows two new panels: pending profiles (approve, or re
 
 Apply `supabase/migrations/20261212000000_studio_directory.sql` **after** the earlier studio migrations. On an existing database it backfills one profile per account that already has submissions and attaches the existing submissions to it. Those profiles are created as `draft`, not approved, so an admin must review each one before it can publish again; existing labels are preserved. The publishing trigger applies to the `authenticated` and `anon` roles, so server-side reconciliation, service-role tools and isolated fixtures keep working; `public.game9k_bypass_studio_gate(boolean)` switches the gate off for a session but is executable only by `service_role`. Do not apply this migration blindly to a production database: check the backfill output first.
 
+Because profile names are unique, two accounts that always used the same `studio_name` cannot both be backfilled: the earliest claimant keeps the name, the others are left without a profile (their submissions keep their labels and are not attached) and can create one from `/studio/`. The backfill inserts through a ranked subquery rather than `not exists … in (select from the same table)`, which cannot see the rows the statement is inserting and aborted the migration on the unique index at the first shared name.
+
+Preview the backfill, then apply, with the database password as the connection string. Neither command is automatic:
+
+```
+# read-only: prints one row per submitting account and creates nothing
+node supabase/scripts/apply-migrations.mjs --dry-run --url postgres://...
+
+# applies the pending migrations in filename order and records each one
+node supabase/scripts/apply-migrations.mjs --apply --url postgres://...
+```
+
+Both use `DATABASE_URL` when `--url` is absent. Applied migrations are matched by name first, because this project records some of them under Supabase-assigned versions (`20261209130839_game9k_funding_proposals` for `20261209000000_funding_proposals.sql`); a timestamp-only comparison would re-run them. The migration history row is written in the same transaction as the migration, so a re-run is a no-op.
+
+**Deployment status:** this repository has no live environment to verify against. The Vercel projects on the connected team (`opengame`, aliased `game9kai.vercel.app`) track a different repository, the GitHub Pages workflow is paused (`docs/static-pages-pause.md`) and has no published site, and the two Supabase projects on the connected organization (`GON`, `LinkStack`) are paused and unrelated to this app. The steps above have therefore only been verified against isolated PostgreSQL (PGlite) databases, not a deployed URL or a real project.
+
 ## Studio publishing and funding (prototype)
 
 The Next.js-only `/studio/`, `/studios/`, `/admin/review/` and `/funding/` pages provide a Supabase-backed submission and interest prototype. They are not part of the standalone GitHub Pages frontend. Studio accounts can submit the existing `titolo`, `url`, `img`, `desc`, `categoria` format, and view their own status; admins can reject with a reason. Studios can propose a funding round for a version of their submitted game; an admin must approve it before it becomes public. Admins can also create rounds directly, and authenticated users can register interest. No payments or investments are processed.
