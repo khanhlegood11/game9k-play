@@ -38,3 +38,12 @@ test('confirmation is blocked while hidden and lifecycle interruption yields unk
  const h=setup(),v=createFamilyInvitationPreviewBrowserView(h.options);await show(v);let signal,resolve;h.read=s=>{signal=s;return new Promise(r=>resolve=r)};
  const pending=v.confirm(true);await new Promise(r=>setImmediate(r));h.win.emit('pagehide');assert.equal(signal.aborted,true);assert.deepEqual(await v.confirm(true),{status:'unavailable'});h.win.emit('pageshow');resolve({data:'66666666-6666-4666-8666-666666666666'});assert.deepEqual(await pending,{status:'unknown'});assert.deepEqual(v.getSnapshot(),{status:'hidden'});v.dispose();
 });
+
+test('silent hidden state at confirmation response preserves unknown marker until explicit fence',async()=>{
+ const h=setup(),v=createFamilyInvitationPreviewBrowserView(h.options);await show(v);let resolve;h.read=()=>new Promise(r=>resolve=r);const pending=v.confirm(true);await new Promise(r=>setImmediate(r));h.doc.visibilityState='hidden';resolve({data:'66666666-6666-4666-8666-666666666666'});assert.deepEqual(await pending,{status:'unknown'});assert.equal(v.hasUnknown(),false);assert.deepEqual(await v.reconcile(true),{status:'unavailable'});
+ h.doc.visibilityState='visible';assert.equal(v.hasUnknown(),true);assert.equal(await v.preview(code),false);assert.deepEqual(await v.reconcile(false),{status:'unavailable'});h.read=()=>Promise.resolve({data:0});assert.deepEqual(await v.reconcile(true),{status:'fenced'});assert.equal(v.hasUnknown(),false);h.read=null;await show(v);v.dispose();
+});
+test('silent hidden state while fencing retains marker even when server response succeeds',async()=>{
+ const h=setup(),v=createFamilyInvitationPreviewBrowserView(h.options);await show(v);h.read=()=>Promise.resolve({error:{message:'lost'}});assert.deepEqual(await v.confirm(true),{status:'unknown'});assert.equal(v.hasUnknown(),true);
+ let resolve;h.read=()=>new Promise(r=>resolve=r);const pending=v.reconcile(true);await new Promise(r=>setImmediate(r));h.doc.visibilityState='hidden';resolve({data:0});assert.deepEqual(await pending,{status:'unknown'});h.doc.visibilityState='visible';assert.equal(v.hasUnknown(),true);v.dispose();
+});
