@@ -45,7 +45,8 @@ test('coordinator and sender use the isolated database RPC without crossing acco
   const client={rpc:(name,p)=>{assert.equal(name,'game9k_record_play_start');return {abortSignal:async signal=>{
    assert.equal(signal.aborted,false);try {const result=await db.query('select public.game9k_record_play_start($1,$2,$3) data',[p.p_game_id,p.p_progress_epoch,p.p_expected_user_id]);return {data:result.rows[0].data,error:null}} catch(error){return {data:null,error}};
   }}}};
-  const start=()=>startGameAndTrack({launch:()=>{launched++},gameUrl:url,cryptoApi:webcrypto,getContext:()=>context,subscribe:()=>()=>{},send:args=>sendProgressStart(client,args)});
+  const start=()=>startGameAndTrack({launch:()=>{launched++;return true},gameUrl:url,cryptoApi:webcrypto,getContext:()=>context,subscribe:()=>()=>{},send:args=>sendProgressStart(client,args)});
+  const noStart=startGameAndTrack({launch:()=>false,gameUrl:url,cryptoApi:webcrypto,getContext:()=>context,subscribe:()=>()=>{},send:args=>sendProgressStart(client,args)});assert.equal(await noStart.tracking,'skipped');assert.equal((await db.query('select participation_points from public.game9k_progress_profiles')).rows[0].participation_points,0);
   assert.equal(await start().tracking,'recorded');assert.equal(await start().tracking,'not-awarded');assert.equal(launched,2);
   await as(other);
   // Even with the new account's valid epoch, the captured player ID cannot be

@@ -288,7 +288,7 @@ References: [Vercel alias API](https://vercel.com/docs/rest-api/aliases/get-an-a
 
 `lib/progress-play-dispatch.js` is not imported by the real catalog and has no
 network, login, consent or storage implementation. It snapshots the local context,
-launches synchronously, then asynchronously hashes the exact URL and conditionally requests an
+launches synchronously, and only when the host explicitly returns literal `true`, asynchronously hashes the exact URL and conditionally requests an
 unverified participation event. It requires a trusted context adapter that tracks
 identity, consent and a monotonically changing revision, a change subscription,
 and a sender bound to the original authenticated account. Changing context
@@ -1307,3 +1307,7 @@ After the reconciliation Edge call succeeds, the Studio client now checks that i
 ### Keep reconciliation warnings through unsuccessful retries
 
 An incomplete Studio reconciliation refresh is now tracked per item in memory. A failed, missing, duplicated or conflicting retry does not remove the warning; a later unique matching list row clears only that item's warning. A newer successful reconciliation can supersede an older warning for that item, and account changes clear the local warning state. This follows the separation of cached data and revalidation errors in [SWR's implementation](https://github.com/vercel/swr/blob/8148ef012fd5b317d1e8ec2da4b2ca0673f63c0f/src/index/use-swr.ts). A warning is an ephemeral UI hint, not a persistent audit, authorization mechanism or proof of publication. Browser tests use mocked transport and exercise repeated failed and stale retries.
+
+### Require an explicit host launch signal for the experimental coordinator
+
+The unwired play-start coordinator now skips participation bookkeeping unless `launch()` returns the literal boolean `true` synchronously. Failed, missing, non-boolean or asynchronous launch results cause no subscription, hashing or send; the original return value is still passed to the caller, who is responsible for any promise rejection. This is a deliberately conservative host contract, not evidence that an iframe loaded, that a person played, or that a game was completed. A late cancellation still cannot undo a server write already committed. [TanStack Query's cancellation guidance](https://github.com/TanStack/query/blob/d03679b8f634106d013b7ebafcfaaa44116a8667/docs/framework/react/guides/query-cancellation.md) illustrates cooperative cancellation; the existing draft RPC still enforces its own identity, opt-in, catalog and daily-limit checks. Unit and isolated PGlite tests exercise the contract without a production game launch or database deployment.
