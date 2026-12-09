@@ -199,11 +199,11 @@ test('sample opt-out clears progress and links; only a new explicit player opt-i
  for(const action of [
   {type:'play',role:'player',game:'Merge Royal',expectedRevision:off.consentRevision},
   {type:'invite',role:'parent',confirmed:true,expectedRevision:off.invitationRevision},
-  {type:'enable-progress',role:'parent',confirmed:true,expectedRevision:off.consentRevision},
-  {type:'enable-progress',role:'player',confirmed:false,expectedRevision:off.consentRevision},
-  {type:'enable-progress',role:'player',confirmed:true,expectedRevision:0},
+  {type:'enable-progress',role:'parent',confirmed:true,ageConfirmed:true,expectedRevision:off.consentRevision},
+  {type:'enable-progress',role:'player',confirmed:false,ageConfirmed:true,expectedRevision:off.consentRevision},
+  {type:'enable-progress',role:'player',confirmed:true,ageConfirmed:true,expectedRevision:0},
  ])assert.equal(r(off,action),off);
- const on=r(off,{type:'enable-progress',role:'player',confirmed:true,expectedRevision:off.consentRevision});
+ const on=r(off,{type:'enable-progress',role:'player',confirmed:true,ageConfirmed:true,expectedRevision:off.consentRevision});
  assert.equal(on.progressEnabled,true);assert.equal(on.linked,false);assert.equal(on.basePoints,0);assert.deepEqual(on.played,[]);
  assert.equal(r(on,{type:'play',role:'player',game:'Merge Royal',expectedRevision:0}),on);
  assert.equal(r(on,{type:'disable-progress',role:'player',confirmed:true,expectedRevision:0}),on);
@@ -215,7 +215,7 @@ test('sample opt-out clears progress and links; only a new explicit player opt-i
  const prior=unlinked.invitationRevision;
  const erased=r(unlinked,{type:'disable-progress',role:'player',confirmed:true,expectedRevision:unlinked.consentRevision});
  assert.equal(erased.invitation,null);assert.ok(erased.invitationRevision>prior);
- const restarted=r(erased,{type:'enable-progress',role:'player',confirmed:true,expectedRevision:erased.consentRevision});
+ const restarted=r(erased,{type:'enable-progress',role:'player',confirmed:true,ageConfirmed:true,expectedRevision:erased.consentRevision});
  assert.equal(r(restarted,{type:'accept-invite',role:'parent',confirmed:true,expectedRevision:prior}),restarted);
 });
 
@@ -238,7 +238,7 @@ test('sample nickname changes invalidate a creator preview, even when changed ba
  const base=initialFamilyDemoState;assert.equal(r(base,{type:'rename',role:'parent',name:'Test',confirmed:false,expectedRevision:0}),base);
  const renamed=r(base,{type:'rename',role:'player',name:'Changed',confirmed:true,expectedRevision:0});
  const off=r(renamed,{type:'disable-progress',role:'player',confirmed:true,expectedRevision:0});assert.deepEqual(off.nicknames,{player:'Alex',parent:'Sam'});assert.ok(off.nicknameRevision>renamed.nicknameRevision);
- const on=r(off,{type:'enable-progress',role:'player',confirmed:true,expectedRevision:off.consentRevision});assert.equal(r(on,{type:'rename',role:'player',name:'Old',confirmed:true,expectedRevision:renamed.nicknameRevision}),on);
+ const on=r(off,{type:'enable-progress',role:'player',confirmed:true,ageConfirmed:true,expectedRevision:off.consentRevision});assert.equal(r(on,{type:'rename',role:'player',name:'Old',confirmed:true,expectedRevision:renamed.nicknameRevision}),on);
 });
 
 test('sample recommendation actions reject stale revisions, roles and non-sample content',()=>{
@@ -258,4 +258,11 @@ test('sample recommendation actions reject stale revisions, roles and non-sample
  const relinked=r(invited,{type:'accept-invite',role:'player',confirmed:true,expectedRevision:invited.invitationRevision});
  assert.equal(r(relinked,oldSuggest),relinked);
  const restored=r(relinked,{...oldRestore,expectedRevision:relinked.suggestionRevision});assert.deepEqual(restored.dismissed,[]);
+});
+
+test('sample re-enable requires separate age self-declaration and explicit confirmation',()=>{
+ const {familyDemoReducer,initialFamilyDemoState}=require('../lib/family-demo-state');
+ const off=familyDemoReducer(initialFamilyDemoState,{type:'disable-progress',role:'player',confirmed:true,expectedRevision:initialFamilyDemoState.consentRevision});
+ for(const [confirmed,ageConfirmed] of [[true,undefined],[true,false],[true,'true'],[false,true]])assert.equal(familyDemoReducer(off,{type:'enable-progress',role:'player',confirmed,ageConfirmed,expectedRevision:off.consentRevision}),off);
+ const enabled=familyDemoReducer(off,{type:'enable-progress',role:'player',confirmed:true,ageConfirmed:true,expectedRevision:off.consentRevision});assert.equal(enabled.progressEnabled,true);assert.equal(enabled.basePoints,0);assert.equal(enabled.linked,false);
 });
