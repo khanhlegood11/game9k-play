@@ -7,6 +7,7 @@ import { createStudioActionFence } from '../../lib/studio-action-fence';
 import { createStudioLoadScope } from '../../lib/studio-load-scope';
 import { createStudioActionGate } from '../../lib/studio-action-gate';
 import { createStudioItemActionGate } from '../../lib/studio-item-action-gate';
+import { validManagePRResponse } from '../../lib/studio-pr-response';
 import loadTimeout from '../../data/list-timeout-translations.json';
 import loadRetry from '../../data/list-retry-translations.json';
 import groups from '../../data/categories.json';
@@ -303,7 +304,7 @@ export default function StudioClient({ mode }) {
       const response = await fetch('/api/admin/manage-pr/', {method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${data.session.access_token}`},body:JSON.stringify({id:item.id,action,reason,sha,note:approvalNotes[item.id] || ''})});
       const result = await response.json();
       if (!current()) return;
-      if (!response.ok || !['pr_open','pr_closed','pr_merged'].includes(result?.status) || (result.status === 'pr_open' && !/^[0-9a-f]{40}$/i.test(result.sha || ''))) { setPrHeads(prev=>({...prev,[item.id]:null})); setAdminMessage({ uncertain: true, itemId: item.id }); return; }
+      if (!response.ok || !validManagePRResponse(result,item.pr_url)) { setPrHeads(prev=>({...prev,[item.id]:null})); setAdminMessage({ uncertain: true, itemId: item.id }); return; }
       setPrHeads(prev=>({...prev,[item.id]:result.status === 'pr_open' ? result.sha : null}));
       setAdminMessage({ key: action === 'sync' ? 7 : result.status === 'pr_merged' ? 8 : result.status === 'pr_closed' ? 9 : 10, itemId: item.id, commentFailed: result.commentFailed === true });
     } catch { if (current()) { if (dispatched) setPrHeads(prev=>({...prev,[item.id]:null})); setAdminMessage(dispatched ? {uncertain:true,itemId:item.id} : {key:3,itemId:item.id}); } }
