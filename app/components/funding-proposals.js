@@ -27,16 +27,16 @@ export default function FundingProposals({client,user,admin,games,lang}){
    if(live.current&&generation===sequence.current){if(error){setError(true)}else{setRows(data||[]);setError(false)}}
   }catch{if(live.current&&generation===sequence.current)setError(true)}finally{read.finish();if(scope.current===read)scope.current=null;if(live.current&&generation===sequence.current)setLoading(false)}
  }
- useEffect(()=>{live.current=true;void load();return()=>{live.current=false;sequence.current++;scope.current?.cancel();action.current?.cancel()}},[client,user.id,admin]);
+ useEffect(()=>{live.current=true;setBusy(false);void load();return()=>{live.current=false;sequence.current++;scope.current?.cancel();action.current?.cancel();action.current=null;locked.current=false}},[client,user.id,admin]);
  async function submit(e){
   e.preventDefault();if(locked.current||duplicate||!games.some(g=>g.id===game)||!version.trim()||!description.trim())return;
   locked.current=true;setBusy(true);setNotice(null);const work=createStudioLoadScope();action.current=work;
   try{
    const result=await work.wait(()=>client.rpc('game9k_submit_funding_proposal',{p_submission_id:game,p_expected_user_id:user.id,p_version:version,p_description:description}).abortSignal(work.signal));
-   if(!live.current)return;
+   if(!live.current||action.current!==work)return;
    if(result.error||typeof result.data!=='string'){setNotice('unknown');return}
    setVersion('');setDescription('');setNotice('success');await load();
-  }catch{if(live.current)setNotice('unknown')}finally{work.finish();if(action.current===work)action.current=null;locked.current=false;if(live.current)setBusy(false)}
+  }catch{if(live.current&&action.current===work)setNotice('unknown')}finally{work.finish();if(action.current===work){action.current=null;locked.current=false;if(live.current)setBusy(false)}}
  }
  function useRejected(row){
   if(admin||busy||loading||error||row.status!=='rejected'||row.studio_user_id!==user.id||!games.some(g=>g.id===row.submission_id))return;
@@ -51,9 +51,9 @@ export default function FundingProposals({client,user,admin,games,lang}){
   locked.current=true;setBusy(true);setNotice(null);const work=createStudioLoadScope();action.current=work;
   try{
    const result=await work.wait(()=>client.rpc('game9k_review_funding_proposal',{p_proposal_id:row.id,p_expected_admin_id:user.id,p_approve:approve,p_reason:approve?null:reason}).abortSignal(work.signal));
-   if(!live.current)return;
+   if(!live.current||action.current!==work)return;
    if(result.error){setNotice('unknown');return}setNotice('success');await load();
-  }catch{if(live.current)setNotice('unknown')}finally{work.finish();if(action.current===work)action.current=null;locked.current=false;if(live.current)setBusy(false)}
+  }catch{if(live.current&&action.current===work)setNotice('unknown')}finally{work.finish();if(action.current===work){action.current=null;locked.current=false;if(live.current)setBusy(false)}}
  }
  const visibleRows=admin&&filter==='pending'?rows.filter(row=>row.status==='pending'):rows;
  const slice=pageSlice(visibleRows,page),status={pending:t[7],approved:t[8],rejected:t[9]};
