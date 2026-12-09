@@ -47,16 +47,32 @@ grant insert (studio_id) on public.game9k_submissions to authenticated;
 -- Existing submissions are attributed to their owning account only. Their
 -- labels stay untouched and the accounts are not pre-approved: an admin has to
 -- review each legacy studio before it can publish new games.
+-- Names are unique per profile, so two accounts that always used the same label
+-- cannot both be backfilled: the earliest claimant keeps the name and every
+-- later account is left without a profile to create one when it visits. A row
+-- number is used instead of a plain not-exists, which cannot see the rows the
+-- same statement is inserting and would abort the whole migration on the
+-- unique index at the first shared label.
 insert into public.game9k_studios (user_id, name, status)
-select s.studio_user_id, btrim(s.studio_name), 'draft'
+select s.studio_user_id, s.name, 'draft'
 from (
-  select distinct on (studio_user_id) studio_user_id, studio_name
-  from public.game9k_submissions
-  where char_length(btrim(studio_name)) between 1 and 100
-  order by studio_user_id, created_at, id
+  select
+    btrim(l.studio_name) as name,
+    l.studio_user_id,
+    row_number() over (
+      partition by lower(btrim(l.studio_name))
+      order by l.created_at, l.id
+    ) as name_rank
+  from (
+    select distinct on (studio_user_id) studio_user_id, studio_name, created_at, id
+    from public.game9k_submissions
+    where char_length(btrim(studio_name)) between 1 and 100
+    order by studio_user_id, created_at, id
+  ) l
 ) s
-where not exists (select 1 from public.game9k_studios d where d.user_id = s.studio_user_id)
-  and not exists (select 1 from public.game9k_studios d where lower(btrim(d.name)) = lower(btrim(s.studio_name)));
+where s.name_rank = 1
+  and not exists (select 1 from public.game9k_studios d where d.user_id = s.studio_user_id)
+  and not exists (select 1 from public.game9k_studios d where lower(btrim(d.name)) = lower(s.name));
 update public.game9k_submissions s set studio_id = d.id
 from public.game9k_studios d where d.user_id = s.studio_user_id and s.studio_id is null;
 create index game9k_submissions_studio_idx on public.game9k_submissions (studio_id);
