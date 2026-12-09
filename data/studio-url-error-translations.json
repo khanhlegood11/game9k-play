@@ -1,0 +1,14 @@
+{
+ "vi":"URL game và ảnh phải bắt đầu bằng https://, không chứa khoảng trắng, tên đăng nhập hoặc mật khẩu. Hồ sơ chưa được gửi.",
+ "en":"Game and image URLs must start with https:// and contain no spaces, username or password. The submission was not sent.",
+ "zh":"游戏和图片网址必须以 https:// 开头，且不能包含空格、用户名或密码。资料尚未提交。",
+ "es":"Las URL del juego y de la imagen deben comenzar por https:// y no contener espacios, usuario ni contraseña. La solicitud no se ha enviado.",
+ "hi":"गेम और चित्र के URL https:// से शुरू होने चाहिए और उनमें रिक्त स्थान, उपयोगकर्ता नाम या पासवर्ड नहीं होना चाहिए। विवरण भेजा नहीं गया है।",
+ "ar":"يجب أن يبدأ رابطا اللعبة والصورة بـ https:// وألا يحتويا على مسافات أو اسم مستخدم أو كلمة مرور. لم يُرسل الطلب.",
+ "fr":"Les URL du jeu et de l’image doivent commencer par https:// et ne contenir ni espace, ni nom d’utilisateur, ni mot de passe. Le dossier n’a pas été envoyé.",
+ "pt":"Os URLs do jogo e da imagem devem começar com https:// e não conter espaços, nome de usuário ou senha. O envio não foi realizado.",
+ "ru":"Адреса игры и изображения должны начинаться с https:// и не содержать пробелов, имени пользователя или пароля. Заявка не отправлена.",
+ "ja":"ゲームと画像のURLは https:// で始まり、空白、ユーザー名、パスワードを含めないでください。申請は送信されていません。",
+ "ko":"게임과 이미지 URL은 https://로 시작해야 하며 공백, 사용자 이름 또는 비밀번호를 포함할 수 없습니다. 신청서는 전송되지 않았습니다.",
+ "it":"Gli URL del gioco e dell’immagine devono iniziare con https:// e non contenere spazi, nome utente o password. La richiesta non è stata inviata."
+}
