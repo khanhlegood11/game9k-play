@@ -1,3 +1,4 @@
+import {readBoundedJson} from '../_shared/bounded-json.ts';
 // Do not accept a status or PR URL from the caller. The canonical application
 // authenticates the caller and independently checks the exact PR on GitHub.
 const origin='https://game9k-play.vercel.app';
@@ -11,14 +12,14 @@ async function handle(request,env,fetcher=fetch){
   if(request.method!=='POST')return reply({error:'Invalid method'},405);
   const auth=request.headers.get('authorization') || '';
   if(!/^Bearer [^\s]+$/.test(auth))return reply({error:'Unauthorized'},401);
-  let body;try{body=await request.json();}catch{return reply({error:'Invalid request'},400);}
+  let body;try{body=await readBoundedJson(request);}catch{return reply({error:'Invalid request'},400);}
   if(!body || typeof body.id!=='string' || !uuid.test(body.id))return reply({error:'Invalid request'},400);
   const url=env('SUPABASE_URL'), key=env('SUPABASE_SERVICE_ROLE_KEY');
   if(!url || !key)return reply({error:'Reconciliation unavailable'},503);
   try{
     const response=await fetcher(`${origin}/api/submission/reconcile/`,{method:'POST',headers:{authorization:auth,'content-type':'application/json'},body:JSON.stringify({id:body.id}),redirect:'error',signal:AbortSignal.timeout(45000)});
     if(!response.ok)return reply({error:'Reconciliation unavailable'},response.status===401?401:response.status===404?404:503);
-    const result=await response.json();
+    const result=await readBoundedJson(response);
     if(!statuses.includes(result?.status) || !statuses.includes(result?.previousStatus) || !validUrl.test(result?.url || ''))throw new Error('Invalid PR response');
     const stored=await fetcher(`${url}/rest/v1/rpc/game9k_reconcile_submission`,{method:'POST',headers:{apikey:key,authorization:`Bearer ${key}`,'content-type':'application/json'},body:JSON.stringify({p_submission_id:body.id,p_pull_url:result.url,p_previous_status:result.previousStatus,p_new_status:result.status}),redirect:'error',signal:AbortSignal.timeout(12000)});
     if(!stored.ok)throw new Error('Could not reconcile state');

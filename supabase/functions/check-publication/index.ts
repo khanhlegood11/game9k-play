@@ -1,3 +1,4 @@
+import {readBoundedJson} from '../_shared/bounded-json.ts';
 // The only trusted writer is this function. It accepts no client-supplied
 // result: the canonical production app authenticates the caller, applies RLS,
 // and checks GitHub merge, ancestry and the currently served catalog.
@@ -12,7 +13,7 @@ async function handle(request, env, fetcher=fetch) {
   const auth=request.headers.get('authorization') || '';
   if (!/^Bearer [^\s]+$/.test(auth)) return reply({error:'Unauthorized'},401);
   let body;
-  try { body=await request.json(); } catch { return reply({error:'Invalid request'},400); }
+  try { body=await readBoundedJson(request); } catch { return reply({error:'Invalid request'},400); }
   if (!body || typeof body.id !== 'string' || !uuid.test(body.id)) return reply({error:'Invalid request'},400);
   const url=env('SUPABASE_URL'), key=env('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !key) return reply({error:'Verification unavailable'},503);
@@ -23,7 +24,7 @@ async function handle(request, env, fetcher=fetch) {
       body:JSON.stringify({id:body.id}),redirect:'error',signal:AbortSignal.timeout(45000)
     });
     if (!response.ok) return reply({error:'Verification unavailable'},response.status===401?401:response.status===404?404:503);
-    const result=await response.json();
+    const result=await readBoundedJson(response);
     if (typeof result?.verified !== 'boolean') throw new Error('Invalid verification response');
     // Validate the verifier's completion time, but order all observations by
     // when this Edge request began. A slow older positive check must not
@@ -40,7 +41,7 @@ async function handle(request, env, fetcher=fetch) {
       redirect:'error',signal:AbortSignal.timeout(12000)
     });
     if (!stored.ok) throw new Error('Could not save observation');
-    const payload=await stored.json();
+    const payload=await readBoundedJson(stored);
     const observation=Array.isArray(payload) && payload.length === 1 ? payload[0] : payload;
     if (!observation || typeof observation.verified !== 'boolean' || !Number.isFinite(Date.parse(observation.checked_at))) throw new Error('Invalid stored observation');
     return reply({verified:observation.verified,checkedAt:observation.checked_at});
