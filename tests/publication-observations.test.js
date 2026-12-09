@@ -41,3 +41,16 @@ test('only service role can write observations; owners see their own and old che
     assert.equal((await db.query('select * from public.game9k_publication_observations')).rows.length,0);
   } finally {await db.close()}
 });
+
+test('an inconsistent production observation produces an error and never writes a negative result',async()=>{
+  const {handle}=await import('../supabase/functions/check-publication/index.ts');
+  const {verifyPublication}=require('../lib/publication-verification');
+  const merge='a'.repeat(40),sha='b'.repeat(40),newSha='c'.repeat(40),submission={id,status:'pr_merged',titolo:'Test',desc:'Description',url:'https://example.invalid/game',img:'https://example.invalid/img',categoria:'puzzle'};
+  const game={...submission,id:`studio-${id}`};let reads=0,writes=0;
+  const manifestFetch=async()=>({ok:true,json:async()=>({deployment:{environment:'production',branch:'main',sha:++reads===1?sha:newSha},game})});
+  const mock=async(url)=>{
+    if(url.startsWith('https://game9k-play.vercel.app/')){try{return json(await verifyPublication(submission,async()=>({status:'pr_merged',mergeCommitSha:merge}),async()=> 'ahead',manifestFetch))}catch{return json({error:'Verification unavailable'},503)}}
+    writes++;return json({verified:false,checked_at:new Date().toISOString()});
+  };
+  const result=await handle(req({id}),env,mock);assert.equal(result.status,503);assert.equal(reads,2);assert.equal(writes,0);
+});
