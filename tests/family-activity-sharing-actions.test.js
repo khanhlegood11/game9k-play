@@ -27,7 +27,7 @@ test('aborts and overlapping reconciliations fail closed and keep captured accou
  const pending=changeActivitySharing({rpc:()=>({abortSignal:()=>wait})},view,false,true,controller.signal);view.userId=parent;controller.abort();done({data:null,error:null});
  const result=await pending;assert.equal(result.status,'unknown');assert.equal(result.userId,player);
  let finish,count=0;const next=new Promise(r=>{finish=r});const client={rpc:name=>({abortSignal:async()=>{count++;return name==='game9k_set_family_activity_sharing'?{data:null,error:{message:'timeout'}}:next}})};
- const uncertain=await changeActivitySharing(client,{userId:player,epoch,linkId:link,version,enabled:true},false,true,signal());const first=uncertain.reconcile(signal());assert.deepEqual(await uncertain.reconcile(signal()),{status:'unknown'});assert.equal(count,2);
+ const uncertain=await changeActivitySharing(client,{userId:player,epoch,linkId:link,version,enabled:true},false,true,signal());const first=uncertain.reconcile(signal());assert.deepEqual(await uncertain.reconcile(signal()),{status:'unknown'});await new Promise(r=>setImmediate(r));assert.equal(count,2);
  finish({data:true,error:null});assert.deepEqual(await first,{status:'observed',userId:player,linkId:link,enabled:true});
 });
 test('lost pause response is fenced against isolated SQL and hides parent activity',async()=>{
@@ -56,4 +56,21 @@ test('Supabase RPC builder sends captured state over mocked transport',async()=>
  const client=createClient('https://project.invalid','mock-public-key',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},accessToken:async()=> 'mock-user-jwt',global:{fetch:async(url,opts)=>{seen.push({url:String(url),body:JSON.parse(opts.body)});return new Response('null',{headers:{'Content-Type':'application/json'}})}}});
  assert.equal((await changeActivitySharing(client,{userId:player,epoch,linkId:link,version,enabled:true},false,true,signal())).status,'applied');
  assert.equal(seen[0].url,'https://project.invalid/rest/v1/rpc/game9k_set_family_activity_sharing');assert.deepEqual(seen[0].body,{p_link_id:link,p_expected_user_id:player,p_progress_epoch:epoch,p_sharing_version:version,p_enabled:false});
+});
+
+test('aborting non-cooperative sharing and fence calls settles locally as unknown',async()=>{
+ let start,late,started=new Promise(r=>start=r),calls=[];
+ const client={rpc:(name,args)=>({abortSignal:signal=>{calls.push({name,args,signal});if(name==='game9k_set_family_activity_sharing'){start();return new Promise((_,reject)=>late=reject)}return Promise.resolve({data:false})}})};
+ const view={userId:player,epoch,linkId:link,version,enabled:true},ctrl=new AbortController();
+ const pending=changeActivitySharing(client,view,false,true,ctrl.signal);await started;ctrl.abort();const uncertain=await pending;assert.equal(uncertain.status,'unknown');assert.equal(calls.length,1);assert.equal(calls[0].signal.aborted,true);
+ late(Error('late fictional failure'));await new Promise(r=>setImmediate(r));assert.equal(calls.length,1);
+ assert.deepEqual(await uncertain.reconcile(signal()),{status:'observed',userId:player,linkId:link,enabled:false});assert.deepEqual(calls.map(x=>x.name),['game9k_set_family_activity_sharing','game9k_fence_family_activity_sharing']);
+ let fenceStarted,finishFence;const fenceBegan=new Promise(r=>fenceStarted=r);let fenceCalls=0;
+ const next={rpc:name=>({abortSignal:()=>{if(name==='game9k_set_family_activity_sharing')return Promise.resolve({error:{message:'lost'}});fenceCalls++;if(fenceCalls===1){fenceStarted();return new Promise(r=>finishFence=r)}return Promise.resolve({data:true})}})};
+ const unknown=await changeActivitySharing(next,view,false,true,signal()),fenceCtrl=new AbortController();const fence=unknown.reconcile(fenceCtrl.signal);await fenceBegan;fenceCtrl.abort();assert.deepEqual(await fence,{status:'unknown'});finishFence({data:false});await new Promise(r=>setImmediate(r));
+ assert.deepEqual(await unknown.reconcile(signal()),{status:'observed',userId:player,linkId:link,enabled:true});assert.equal(fenceCalls,2);
+});
+test('invalid cancellation signal is rejected without any RPC',async()=>{
+ let calls=0;const client={rpc:()=>{calls++;throw Error('should not dispatch')}};
+ await assert.rejects(changeActivitySharing(client,{userId:player,epoch,linkId:link,version,enabled:true},false,true,{aborted:false}),/Sharing unavailable/);assert.equal(calls,0);
 });
