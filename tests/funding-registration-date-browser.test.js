@@ -12,7 +12,7 @@ test('admin registration cards show localised UTC time without altering paginati
    if(u.pathname==='/auth/v1/token')return json({access_token:jwt,token_type:'bearer',expires_in:3600,refresh_token:'fictional',user:{id:uid,aud:'authenticated',role:'authenticated',email:'a@example.invalid',app_metadata:{provider:'email'},user_metadata:{},created_at:'2026-01-01T00:00:00Z'}});
    if(u.pathname==='/rest/v1/rpc/game9k_is_admin')return json(true);
    if(u.pathname==='/rest/v1/game9k_funding_rounds')return json([{id:round,studio_name:'Studio',game_title:'Game',version:'v1',description:'Sample',status:'open',created_at:'2026-01-01T00:00:00Z'}]);
-   if(u.pathname==='/rest/v1/game9k_funding_interest')return json(Array.from({length:9},(_,i)=>({id:'interest-'+i,round_id:round,contact:`person${i}@example.invalid`,message:'Sample',created_at:i===8?'bad-date':'2026-01-01T07:30:00+07:00'})));
+   if(u.pathname==='/rest/v1/game9k_funding_interest')return json(Array.from({length:9},(_,i)=>({id:'interest-'+i,round_id:round,contact:`person${i}@example.invalid`,message:'Sample',created_at:i===8?'2026-02-30T13:30:00Z':'2026-01-01T07:30:00+07:00'})));
    if(u.pathname.startsWith('/rest/v1/'))return json([]);return route.fulfill({status:404,headers,json:{}});
   });
   const page=await context.newPage();page.setDefaultTimeout(7000);await page.addInitScript(()=>localStorage.setItem('playcombo-language','vi'));await page.goto(origin.origin+'/funding/');await page.locator('details.auth-email summary').click();await page.getByLabel('Email',{exact:true}).fill('a@example.invalid');await page.getByLabel('Mật khẩu',{exact:true}).fill('fictional-password');await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();
