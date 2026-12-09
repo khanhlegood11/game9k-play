@@ -30,3 +30,23 @@ test('funding proposal copy covers all site languages and interest remains nonfi
  const content=require('../data/funding-proposal-translations.json'),langs=require('../data/studio-translations.json');assert.deepEqual(Object.keys(content).sort(),Object.keys(langs).sort());for(const labels of Object.values(content))assert.equal(labels.length,28);for(const labels of Object.values(content))for(const value of labels)assert.ok(typeof value==='string'&&value.trim());
  const component=fs.readFileSync('app/components/funding-proposals.js','utf8'),root=fs.readFileSync('app/components/studio-client.js','utf8');assert.match(component,/pageSlice\(visibleRows,page\)/);assert.match(component,/p_expected_user_id:user.id/);assert.match(component,/p_expected_admin_id:user.id/);assert.match(root,/admin=\{true\}/);assert.match(root,/admin=\{false\}/);
 });
+
+test('only the expected admin can close an open round; existing interest is retained', {timeout:30000},async()=>{
+ const db=new PGlite(),as=async id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+ try{
+  await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;`);
+  for(const f of fs.readdirSync('supabase/migrations').sort())await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+  await db.query('insert into auth.users(id) values($1),($2),($3)',[owner,other,admin]);await db.query('insert into public.game9k_admins values($1)',[admin]);
+  const round=(await db.query("insert into public.game9k_funding_rounds(studio_name,game_title,version,description,status) values('Studio','Game','v1','Description','open') returning id")).rows[0].id;
+  await db.exec('set role authenticated');await as(owner);await db.query("insert into public.game9k_funding_interest(round_id,user_id,contact) values($1,$2,'test@example.invalid')",[round,owner]);
+  await assert.rejects(db.query('select public.game9k_close_funding_round($1,$2)',[round,owner]));await assert.rejects(db.query('select public.game9k_close_funding_round($1,$2)',[round,admin]));
+  await as(admin);await assert.rejects(db.query('select public.game9k_close_funding_round($1,$2)',[round,other]));await db.query('select public.game9k_close_funding_round($1,$2)',[round,admin]);await assert.rejects(db.query('select public.game9k_close_funding_round($1,$2)',[round,admin]));
+  await as(other);await assert.rejects(db.query("insert into public.game9k_funding_interest(round_id,user_id,contact) values($1,$2,'test@example.invalid')",[round,other]));
+  await as(owner);assert.equal((await db.query('select count(*) n from public.game9k_funding_interest')).rows[0].n,1);
+  await db.exec('reset role;set role anon');assert.equal((await db.query('select status from public.game9k_funding_rounds where id=$1',[round])).rows[0].status,'closed');await assert.rejects(db.query('select public.game9k_close_funding_round($1,$2)',[round,admin]));
+ }finally{await db.close()}
+});
+
+test('funding close prompts cover all supported languages',()=>{
+ const copy=require('../data/funding-close-translations.json'),langs=require('../data/studio-translations.json');assert.deepEqual(Object.keys(copy).sort(),Object.keys(langs).sort());for(const values of Object.values(copy)){assert.equal(values.length,4);assert.ok(values.every(x=>typeof x==='string'&&x.trim()));assert.ok(values[1].includes('{game}')&&values[1].includes('{version}'))}
+});
