@@ -10,7 +10,7 @@ test('uncertain PR operations prompt inspection and clear stale merge head',{ski
  try{
   context=await browser.newContext();let syncs=0,merges=0,creates=0;
   await context.route('**/*',route=>new URL(route.request().url()).origin===origin.origin?route.continue():route.abort());
-  await context.route('**/api/admin/manage-pr/',route=>{const body=route.request().postDataJSON();if(body.action==='sync'){syncs++;const url='https://github.com/khanhlegood2/giochi-playcombo/pull/'+(syncs===1?'43':'42');return route.fulfill({status:200,json:{status:'pr_open',sha,url,...(syncs===2?{}:{commentFailed:false})}})}assert.equal(body.action,'merge');assert.equal(body.sha,sha);merges++;return route.fulfill({status:502,json:{error:'fictional response loss'}})});
+  await context.route('**/api/admin/manage-pr/',route=>{const body=route.request().postDataJSON();assert.equal(body.expectedUrl,'https://github.com/khanhlegood2/giochi-playcombo/pull/42');if(body.action==='sync'){syncs++;const url='https://github.com/khanhlegood2/giochi-playcombo/pull/'+(syncs===1?'43':'42');return route.fulfill({status:200,json:{status:'pr_open',sha,url,...(syncs===2?{}:{commentFailed:false})}})}assert.equal(body.action,'merge');assert.equal(body.sha,sha);merges++;return route.fulfill({status:502,json:{error:'fictional response loss'}})});
   await context.route('**/api/admin/create-pr/',route=>{creates++;return route.fulfill({status:502,json:{error:'fictional response loss'}})});
   await context.route('https://project.invalid/**',route=>{
    const u=new URL(route.request().url()),headers={'content-type':'application/json','access-control-allow-origin':'*'};
