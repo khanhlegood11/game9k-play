@@ -158,3 +158,27 @@ test('reusing a PR checks pinned catalog, Vietnamese text, canonical body and PR
     head=sha;baseRef='other';await assert.rejects(createSubmissionPR(submission,config,retryAdmin),/PR head/);assert.equal(mutations,0);
   } finally {global.fetch=previous}
 });
+
+test('decision retry reports conflicting or duplicated bot notes rather than silently accepting them',async()=>{
+  const {manageSubmissionPR,decisionBody}=require('../lib/github-app-pr'),previous=global.fetch,sha='a'.repeat(40);
+  const s={...submission,pr_url:'https://github.com/khanhlegood2/giochi-playcombo/pull/24'};
+  const markerBody=decisionBody(s.id,adminId,'close','Original reason'),updated=decisionBody(s.id,adminId,'close','Updated reason');
+  const bot=body=>({user:{login:'game9k-pr[bot]'},body}),other=body=>({user:{login:'someone-else'},body});
+  let pages={},posts=[],reads=[];
+  global.fetch=async(url,options)=>{const u=new URL(url),path=u.pathname;
+    if(path==='/app/installations/456/access_tokens')return answer({token:'fake'});
+    if(path.endsWith('/pulls/24'))return answer({html_url:s.pr_url,state:'closed',merged_at:null,head:{sha,ref:`studio/submission-${s.id}`,repo:{full_name:'khanhlegood2/giochi-playcombo'}},base:{ref:'main',repo:{full_name:'khanhlegood2/giochi-playcombo'}}});
+    if(path.endsWith('/issues/24/comments')&&options.method==='GET'){const page=Number(u.searchParams.get('page'));reads.push(page);return answer(pages[page]||[])}
+    if(path.endsWith('/issues/24/comments')&&options.method==='POST'){posts.push(JSON.parse(options.body).body);return answer({},201)}
+    throw Error('Unexpected simulated request');
+  };
+  try{
+    pages={1:[bot(markerBody)]};let r=await manageSubmissionPR(s,config,'close',undefined,adminId,'Original reason');assert.equal(r.commentFailed,false);assert.equal(posts.length,0);
+    r=await manageSubmissionPR(s,config,'close',undefined,adminId,'Updated reason');assert.equal(r.status,'pr_closed');assert.equal(r.commentFailed,true);assert.equal(posts.length,0);
+    pages={1:[other(updated)]};r=await manageSubmissionPR(s,config,'close',undefined,adminId,'Updated reason');assert.equal(r.commentFailed,false);assert.deepEqual(posts,[updated]);posts=[];
+    pages={1:[bot(updated),bot(updated)]};r=await manageSubmissionPR(s,config,'close',undefined,adminId,'Updated reason');assert.equal(r.commentFailed,true);assert.equal(posts.length,0);
+    pages={1:[bot(updated),...Array.from({length:99},()=>other('unrelated'))],2:[bot(markerBody)]};reads=[];r=await manageSubmissionPR(s,config,'close',undefined,adminId,'Updated reason');assert.deepEqual(reads,[1,2]);assert.equal(r.commentFailed,true);assert.equal(posts.length,0);
+    pages=Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,Array.from({length:100},()=>other('unrelated'))]));reads=[];r=await manageSubmissionPR(s,config,'close',undefined,adminId,'Updated reason');assert.equal(reads.length,10);assert.equal(r.commentFailed,true);assert.equal(posts.length,0);
+    pages={1:{unexpected:true}};r=await manageSubmissionPR(s,config,'close',undefined,adminId,'Updated reason');assert.equal(r.commentFailed,true);assert.equal(posts.length,0);
+  } finally {global.fetch=previous}
+});
