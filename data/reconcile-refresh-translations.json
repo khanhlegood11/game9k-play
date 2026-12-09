@@ -1,0 +1,14 @@
+{
+  "vi": "Đã đối soát, nhưng chưa thể xác nhận trạng thái mới trong danh sách. Hãy tải lại danh sách.",
+  "en": "Reconciliation completed, but the updated status could not be confirmed in the list. Refresh the list.",
+  "zh": "已完成状态核对，但无法确认列表中的新状态。请刷新列表。",
+  "es": "La conciliación terminó, pero no se pudo confirmar el estado actualizado en la lista. Actualiza la lista.",
+  "hi": "मिलान पूरा हुआ, लेकिन सूची में अपडेट की गई स्थिति की पुष्टि नहीं हो सकी। सूची को फिर लोड करें।",
+  "ar": "اكتملت المطابقة، لكن تعذر تأكيد الحالة المحدثة في القائمة. أعد تحميل القائمة.",
+  "fr": "La réconciliation est terminée, mais le statut actualisé n’a pas pu être confirmé dans la liste. Actualisez la liste.",
+  "pt": "A conciliação foi concluída, mas não foi possível confirmar o status atualizado na lista. Atualize a lista.",
+  "ru": "Сверка завершена, но подтвердить обновлённый статус в списке не удалось. Обновите список.",
+  "ja": "照合は完了しましたが、一覧で更新後の状態を確認できませんでした。一覧を再読み込みしてください。",
+  "ko": "대조는 완료되었지만 목록에서 업데이트된 상태를 확인하지 못했습니다. 목록을 새로고침하세요.",
+  "it": "La riconciliazione è terminata, ma non è stato possibile confermare lo stato aggiornato nell’elenco. Aggiorna l’elenco."
+}

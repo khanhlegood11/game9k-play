@@ -44,3 +44,8 @@ test('reconciliation button translations cover every language',()=>{
   const route=fs.readFileSync('app/api/submission/reconcile/route.js','utf8');
   assert.match(route,/client\.auth\.getUser\(token\)/);assert.match(route,/manageSubmissionPR\(submission,configFromEnv\(process\.env\),'sync'\)/);
 });
+
+test('reconciliation refresh warning is translated and success requires the refreshed item',()=>{
+ const warning=require('../data/reconcile-refresh-translations.json');assert.deepEqual(Object.keys(warning).sort(),Object.keys(languages).sort());for(const value of Object.values(warning))assert.ok(typeof value==='string'&&value.trim());
+ const ui=fs.readFileSync('app/components/studio-client.js','utf8');assert.match(ui,/matches\.length===1 && matches\[0\]\.status===data\.status/);assert.match(ui,/setReconcileRefreshWarning\(true\)/);
+});
