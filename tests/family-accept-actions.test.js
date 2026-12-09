@@ -104,3 +104,20 @@ test('guarded preview fences a lost acceptance against isolated draft SQL',async
   assert.deepEqual(await v.reconcile(true),{status:'fenced'});assert.equal(v.hasUnknown(),false);assert.equal((await db.query('select * from public.game9k_family_links')).rows.length,1);
  }finally{v?.dispose();await db.close()}
 });
+
+test('a player-created draft invitation requires parent confirmation and cannot be reused',async()=>{
+ const db=new PGlite(),as=async id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+ try{
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));await db.query('insert into auth.users(id) values ($1),($2)',[user,other]);await db.exec('set role authenticated');
+  for(const id of [user,other]){await as(id);await db.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))")}
+  await as(other);const invite=(await db.query("select public.game9k_create_family_invite('player',true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles)) code")).rows[0].code;
+  await as(user);const p=(await db.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];
+  const preview=(await db.query('select * from public.game9k_preview_family_invite($1,$2,$3,$4)',[invite,user,p.progress_epoch,p.invitation_version])).rows[0];assert.equal(preview.creator_role,'player');assert.equal((await db.query('select * from public.game9k_family_links')).rows.length,0);
+  const args=[invite,'player',preview.creator_nickname,false,user,p.progress_epoch,preview.creator_nickname_version,p.invitation_version];
+  await assert.rejects(db.query('select public.game9k_accept_family_invite($1,$2,$3,$4,$5,$6,$7,$8)',args),/Invalid invitation/);assert.equal((await db.query('select * from public.game9k_family_links')).rows.length,0);
+  args[3]=true;await db.query('select public.game9k_accept_family_invite($1,$2,$3,$4,$5,$6,$7,$8)',args);
+  const links=(await db.query('select parent_id,player_id from public.game9k_family_links')).rows;assert.equal(links.length,1);assert.equal(links[0].parent_id,user);assert.equal(links[0].player_id,other);
+  await assert.rejects(db.query('select public.game9k_accept_family_invite($1,$2,$3,$4,$5,$6,$7,$8)',args),/Invalid invitation/);
+ }finally{await db.close()}
+});
