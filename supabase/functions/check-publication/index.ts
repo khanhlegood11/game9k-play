@@ -25,8 +25,14 @@ async function handle(request, env, fetcher=fetch) {
     if (!response.ok) return reply({error:'Verification unavailable'},response.status===401?401:response.status===404?404:503);
     const result=await response.json();
     if (typeof result?.verified !== 'boolean') throw new Error('Invalid verification response');
-    const checked=result.verified ? result.checkedAt : started;
-    const date=Date.parse(checked);
+    // Validate the verifier's completion time, but order all observations by
+    // when this Edge request began. A slow older positive check must not
+    // overwrite a newer negative check merely because it finished later.
+    if (result.verified) {
+      const completed=Date.parse(result.checkedAt);
+      if (!Number.isFinite(completed) || completed < Date.now()-300000 || completed > Date.now()+60000) throw new Error('Invalid observation time');
+    }
+    const date=Date.parse(started);
     if (!Number.isFinite(date) || date < Date.now()-300000 || date > Date.now()+60000) throw new Error('Invalid observation time');
     const stored=await fetcher(`${url}/rest/v1/rpc/game9k_record_publication_observation`,{
       method:'POST',headers:{apikey:key,authorization:`Bearer ${key}`,'content-type':'application/json'},

@@ -54,3 +54,21 @@ test('an inconsistent production observation produces an error and never writes 
   };
   const result=await handle(req({id}),env,mock);assert.equal(result.status,503);assert.equal(reads,2);assert.equal(writes,0);
 });
+
+test('late older positive verification does not overwrite newer negative observation',async()=>{
+  const {handle}=await import('../supabase/functions/check-publication/index.ts');
+  let release,started;const blocked=new Promise(r=>release=r),began=new Promise(r=>started=r);let current=null;const writes=[];
+  const mock=async(url,opts)=>{
+    if(url.startsWith('https://game9k-play.vercel.app/')){
+      if(opts.headers.authorization==='Bearer older'){started();await blocked;return json({verified:true,checkedAt:new Date().toISOString()})}
+      return json({verified:false});
+    }
+    const row=JSON.parse(opts.body);writes.push(row);
+    if(!current || Date.parse(row.p_checked_at)>Date.parse(current.checked_at))current={verified:row.p_verified,checked_at:row.p_checked_at};
+    return json(current);
+  };
+  const older=handle(req({id},'Bearer older'),env,mock);await began;await new Promise(r=>setTimeout(r,20));
+  const newer=await handle(req({id},'Bearer newer'),env,mock);assert.equal((await newer.json()).verified,false);
+  release();const oldResult=await older;assert.equal((await oldResult.json()).verified,false);
+  assert.equal(writes.length,2);assert.equal(writes[0].p_verified,false);assert.equal(writes[1].p_verified,true);assert.ok(Date.parse(writes[0].p_checked_at)>Date.parse(writes[1].p_checked_at));
+});
