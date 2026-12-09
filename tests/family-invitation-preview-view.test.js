@@ -56,3 +56,21 @@ test('clock errors, rollback and jumps forward hide preview without waiting for 
 test('expiry timer clears visible data and notifies subscribers',async()=>{
  const h=harness();h.options.wallNow=()=>Date.parse('2029-12-31T23:59:59Z');const v=createFamilyInvitationPreviewView(h.options);let notices=0;v.subscribe(()=>notices++);assert.equal(await v.preview(code),true);const before=notices;h.fire();assert.deepEqual(v.getSnapshot(),{status:'hidden'});assert.ok(notices>before);v.dispose();
 });
+
+test('confirmation consumes the preview and sends only the captured invitation after explicit consent',async()=>{
+ const h=harness(),v=createFamilyInvitationPreviewView(h.options);assert.deepEqual(await v.confirm(true),{status:'unavailable'});assert.equal(await v.preview(code),true);assert.deepEqual(await v.confirm(false),{status:'unavailable'});assert.equal(v.getSnapshot().status,'ready');
+ h.read=()=>Promise.resolve({data:'66666666-6666-4666-8666-666666666666'});assert.deepEqual(await v.confirm(true),{status:'accepted'});assert.deepEqual(v.getSnapshot(),{status:'hidden'});assert.equal(h.calls.length,2);assert.equal(h.calls[1].name,'game9k_accept_family_invite');assert.deepEqual(h.calls[1].args,{p_code:code,p_expected_role:'parent',p_expected_nickname:'Sample',p_confirm_sharing:true,p_expected_user_id:user,p_progress_epoch:epoch,p_expected_nickname_version:nickVersion,p_recipient_invitation_version:version});assert.deepEqual(await v.confirm(true),{status:'unavailable'});v.dispose();
+});
+test('concurrent confirmations, stale context and lost responses never claim acceptance or retry',async()=>{
+ const h=harness(),v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview(code),true);let resolve;h.read=()=>new Promise(r=>resolve=r);const pending=v.confirm(true);assert.deepEqual(v.getSnapshot(),{status:'hidden'});assert.deepEqual(await v.confirm(true),{status:'unavailable'});assert.equal(await v.preview(code),false);
+ h.setState({enabled:true,userId:other,epoch,revision:2});h.emit();resolve({data:'66666666-6666-4666-8666-666666666666'});assert.deepEqual(await pending,{status:'unknown'});assert.equal(h.calls.length,2);v.dispose();
+ const x=harness(),w=createFamilyInvitationPreviewView(x.options);assert.equal(await w.preview(code),true);x.read=()=>Promise.resolve({data:null,error:{message:'lost'}});assert.deepEqual(await w.confirm(true),{status:'unknown'});assert.deepEqual(w.getSnapshot(),{status:'hidden'});assert.equal(x.calls.length,2);assert.deepEqual(await w.confirm(true),{status:'unavailable'});w.dispose();
+});
+test('expired preview or reentrant invalidation cannot dispatch confirmation',async()=>{
+ const h=harness(),v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview(code),true);h.advance(10000);assert.deepEqual(await v.confirm(true),{status:'unavailable'});assert.equal(h.calls.length,1);v.dispose();
+ const x=harness(),w=createFamilyInvitationPreviewView(x.options);assert.equal(await w.preview(code),true);w.subscribe(()=>{x.setState({enabled:true,userId:other,epoch,revision:2})});assert.deepEqual(await w.confirm(true),{status:'unavailable'});assert.equal(x.calls.length,1);w.dispose();
+});
+
+test('preview expiring during reentrant confirmation notification is not dispatched',async()=>{
+ const h=harness();let wall=Date.parse('2029-12-31T23:59:59Z');h.options.wallNow=()=>wall;const v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview(code),true);v.subscribe(()=>{wall+=1000});assert.deepEqual(await v.confirm(true),{status:'unavailable'});assert.equal(h.calls.length,1);v.dispose();
+});
