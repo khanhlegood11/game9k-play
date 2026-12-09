@@ -131,6 +131,7 @@ export default function StudioClient({ mode }) {
   const loadScope = useRef(null);
   const interestCheckScopes = useRef(new Map());
   const interestWriteScope = useRef(null);
+  const roundWriteScope = useRef(null);
   function cancelInterestChecks() { for (const scope of interestCheckScopes.current.values()) scope.cancel(); interestCheckScopes.current.clear(); }
   const loadDetail = value => value === '__timeout__' ? loadTimeout[lang] : value;
   const [user, setUser] = useState(null), [email, setEmail] = useState(''), [password, setPassword] = useState('');
@@ -234,7 +235,7 @@ export default function StudioClient({ mode }) {
             setForm({studio_name:'',titolo:'',url:'',img:'',desc:'',categoria:'puzzle'});
             setRound({studio_name:'',game_title:'',version:'',description:'',status:'draft'});
             setReasons({}); setInterest({}); setContacts({}); setApprovalNotes({});
-            interestWriteScope.current?.cancel(); cancelInterestChecks(); setInterestChecks({});
+            interestWriteScope.current?.cancel(); roundWriteScope.current?.cancel(); cancelInterestChecks(); setInterestChecks({});
             setAdminMessage(null); setAdminLoadError(null); setStudioMessage(null); setStudioLoadError(null); setFundingRoundMessage(null); setFundingInterestMessages({}); setFundingCloseMessages({}); setFundingRoundError(null); setFundingRegistrationError(null); setAuthMessage(null); setMessage(''); setEmail(''); setPassword(''); setBusy(false);
           }
           sessionUserId.current = id;
@@ -245,7 +246,7 @@ export default function StudioClient({ mode }) {
         load: next => { void load(next); }
       });
     } catch (error) { setAuthMessage({ detail: error?.message || null }); setSessionReady(true); setDataLoading(false); }
-    return () => { loadScope.current?.cancel(); cancelInterestChecks(); interestWriteScope.current?.cancel(); itemGate.dispose(); if (itemActionGate.current === itemGate) itemActionGate.current = null; gate.dispose(); if (actionGate.current === gate) actionGate.current = null; fence.dispose(); if (actionFence.current === fence) actionFence.current = null; sessionUserId.current = null; loadGeneration.current += 1; stop?.(); };
+    return () => { loadScope.current?.cancel(); cancelInterestChecks(); interestWriteScope.current?.cancel(); roundWriteScope.current?.cancel(); itemGate.dispose(); if (itemActionGate.current === itemGate) itemActionGate.current = null; gate.dispose(); if (actionGate.current === gate) actionGate.current = null; fence.dispose(); if (actionFence.current === fence) actionFence.current = null; sessionUserId.current = null; loadGeneration.current += 1; stop?.(); };
   }, [mode]);
   function actionIsCurrent() { return actionFence.current?.capture(user?.id || null) || null; }
   async function auth(action) {
@@ -385,16 +386,17 @@ export default function StudioClient({ mode }) {
   async function addRound(e) {
     e.preventDefault(); const current=actionIsCurrent(); if (!current || !user) return;
     const release = actionGate.current?.acquire(); if (!release) return;
+    const scope = createStudioLoadScope(); roundWriteScope.current = scope;
     setBusy(true); setFundingRoundMessage(null);
     try {
-      const {error} = await client.from('game9k_funding_rounds').insert(round);
+      const {error} = await scope.wait(() => client.from('game9k_funding_rounds').insert(round).abortSignal(scope.signal));
       if (!current()) return;
       if (error) { setFundingRoundMessage({ uncertain: true }); return; }
       setFundingRoundMessage({ key: 29 });
       setRound({studio_name:'',game_title:'',version:'',description:'',status:'draft'});
       try { await load(user); } catch { if (current()) setFundingRoundError({key:26,detail:'Unavailable'}); }
     } catch { if (current()) setFundingRoundMessage({uncertain:true}); }
-    finally { release(); if (current()) setBusy(false); }
+    finally { scope.finish(); if (roundWriteScope.current === scope) roundWriteScope.current = null; release(); if (current()) setBusy(false); }
   }
   async function closeFundingRound(item) {
     const current=actionIsCurrent(); if (!current || !user || !isAdmin || item.status!=='open' || dataLoading || fundingRoundError) return;
