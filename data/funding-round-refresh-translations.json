@@ -1,0 +1,14 @@
+{
+ "vi":["Tải lại các đợt Funding","Các đợt hiển thị bên dưới có thể đã cũ; tải lại thành công trước khi đăng ký."],
+ "en":["Refresh funding rounds","The rounds shown below may be out of date; refresh successfully before registering."],
+ "zh":["刷新资助项目","下方显示的项目可能不是最新的；登记前请成功刷新。"],
+ "es":["Actualizar rondas de financiación","Las rondas que se muestran pueden estar desactualizadas; actualízalas correctamente antes de registrarte."],
+ "hi":["वित्तपोषण राउंड फिर से लोड करें","नीचे दिखाए गए राउंड पुराने हो सकते हैं; पंजीकरण से पहले सफलतापूर्वक फिर से लोड करें।"],
+ "ar":["تحديث جولات التمويل","قد تكون الجولات أدناه غير محدثة؛ حدّثها بنجاح قبل التسجيل."],
+ "fr":["Actualiser les rondes de financement","Les rondes affichées ci-dessous peuvent être obsolètes ; actualisez-les avec succès avant de vous inscrire."],
+ "pt":["Atualizar rodadas de financiamento","As rodadas abaixo podem estar desatualizadas; atualize-as com sucesso antes de se registrar."],
+ "ru":["Обновить раунды финансирования","Показанные ниже раунды могут устареть; перед регистрацией успешно обновите список."],
+ "ja":["資金募集を更新","以下の募集は古い可能性があります。登録する前に更新を完了してください。"],
+ "ko":["자금 모집 새로고침","아래 모집 정보가 오래되었을 수 있습니다. 등록하기 전에 목록을 새로고침하세요."],
+ "it":["Aggiorna i round di finanziamento","I round mostrati potrebbero non essere aggiornati; aggiorna l’elenco correttamente prima di registrarti."]
+}
