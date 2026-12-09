@@ -14,7 +14,7 @@ test('consent, nickname and invitation adapters reject hidden controls before di
  const view={userId:user,epoch,version},invite={...view,code,role:'parent',nicknameVersion:version};
  for(const ch of disallowed){const name='A'+String.fromCodePoint(ch)+'B';
   await assert.rejects(changeProgressNickname(client,view,name,true,sig()),/Nickname unavailable/);
-  await assert.rejects(changeProgressConsent({client,context,view:{...view,epoch:null},action:'enable',nickname:name,confirmed:true,signal:sig()}),/Consent unavailable/);
+  await assert.rejects(changeProgressConsent({client,context,view:{...view,epoch:null},action:'enable',ageConfirmed:true,nickname:name,confirmed:true,signal:sig()}),/Consent unavailable/);
   await assert.rejects(acceptInvitation(client,{...invite,nickname:name},true,sig()),/Invitation unavailable/);
   const incoming={rpc:()=>({abortSignal:async()=>({data:[{creator_role:'parent',creator_nickname:name,creator_nickname_version:version,expires_at:'2030-01-01T00:00:00Z'}]})})};
   await assert.rejects(previewInvitation(incoming,{...view,code},sig()),/Invitation unavailable/);
@@ -22,7 +22,7 @@ test('consent, nickname and invitation adapters reject hidden controls before di
  assert.equal(calls,0);
  const arabic='علي';let sent;const ok={rpc:(name,args)=>({abortSignal:async()=>{sent={name,args};return {data:null}}})};
  const fakeContext={beginConsentChange:()=>()=>{}};
- assert.equal((await changeProgressConsent({client:ok,context:fakeContext,view:{...view,epoch:null},action:'enable',nickname:arabic,confirmed:true,signal:sig()})).status,'applied');assert.equal(sent.args.p_nickname,arabic);
+ assert.equal((await changeProgressConsent({client:ok,context:fakeContext,view:{...view,epoch:null},action:'enable',ageConfirmed:true,nickname:arabic,confirmed:true,signal:sig()})).status,'applied');assert.equal(sent.args.p_nickname,arabic);
  const preview={rpc:()=>({abortSignal:async()=>({data:[{creator_role:'parent',creator_nickname:arabic,creator_nickname_version:version,expires_at:'2030-01-01T00:00:00Z'}]})})};
  assert.equal((await previewInvitation(preview,{...view,code},sig())).nickname,arabic);
 });

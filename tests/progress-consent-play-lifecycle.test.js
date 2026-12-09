@@ -43,7 +43,7 @@ test('isolated consent, play, ambiguous opt-out and re-enable lifecycle through 
   const client={rpc:supabase.rpc.bind(supabase),from:supabase.from.bind(supabase),auth:{getUser:async()=>({data:{user:{id:user}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}};
   store=createProgressContext(client);assert.equal(store.start(),true);
   const view=await prepareProgressConsent(client,user,sig());assert.equal(view.epoch,null);
-  assert.deepEqual(await changeProgressConsent({client,context:store,view,action:'enable',confirmed:true,nickname:'Sample',signal:sig()}),{status:'applied',userId:user,enabled:true});
+  assert.deepEqual(await changeProgressConsent({client,context:store,view,action:'enable',ageConfirmed:true,confirmed:true,nickname:'Sample',signal:sig()}),{status:'applied',userId:user,enabled:true});
   // Cancel the scheduled refresh and explicitly read, avoiding timer races.
   store.invalidate();assert.equal(await store.refresh(),true);const old=store.getContext();
   let launches=0;const start=()=>startGameAndTrack({launch:()=>{launches++;return true},gameUrl:url,cryptoApi:webcrypto,getContext:store.getContext,subscribe:store.subscribe,send:args=>sendProgressStart(client,args)});
@@ -59,7 +59,7 @@ test('isolated consent, play, ambiguous opt-out and re-enable lifecycle through 
   store.invalidate();assert.equal(await store.refresh(),false);assert.equal(store.getContext(),null);
   await db.exec('reset role');assert.equal((await db.query('select count(*)::int n from public.game9k_play_starts where user_id=$1',[user])).rows[0].n,0);assert.equal((await db.query('select count(*)::int n from public.game9k_progress_profiles where user_id=$1',[user])).rows[0].n,0);await db.exec('set role authenticated');
   const next=await prepareProgressConsent(client,user,sig());assert.equal(next.epoch,null);
-  assert.equal((await changeProgressConsent({client,context:store,view:next,action:'enable',confirmed:true,nickname:'Sample',signal:sig()})).status,'applied');
+  assert.equal((await changeProgressConsent({client,context:store,view:next,action:'enable',ageConfirmed:true,confirmed:true,nickname:'Sample',signal:sig()})).status,'applied');
   store.invalidate();assert.equal(await store.refresh(),true);assert.notEqual(store.getContext().epoch,old.epoch);
   await assert.rejects(sendProgressStart(client,{gameKey:otherKey,expectedUserId:user,epoch:old.epoch,signal:sig()}),/Participation unavailable/);
   assert.equal(await start().tracking,'recorded');assert.equal(launches,5);
@@ -97,9 +97,9 @@ test('aborted opt-out and late fence do not unpause tracking or revive stale con
   assert.deepEqual(await unknown.reconcile(sig()),{status:'observed',userId:user,enabled:false});store.invalidate();assert.equal(await store.refresh(),false);
   // Prepare an enable, then allow the earlier aborted fence to rotate its version.
   const stale=await prepareProgressConsent(client,user,sig());fenceReply.resolve();await fenceFinished.promise;editReply.resolve();
-  const rejected=await changeProgressConsent({client,context:store,view:stale,action:'enable',confirmed:true,nickname:'Fresh',signal:sig()});assert.equal(rejected.status,'unknown');assert.equal(await store.refresh(),false);
+  const rejected=await changeProgressConsent({client,context:store,view:stale,action:'enable',ageConfirmed:true,confirmed:true,nickname:'Fresh',signal:sig()});assert.equal(rejected.status,'unknown');assert.equal(await store.refresh(),false);
   assert.deepEqual(await rejected.reconcile(sig()),{status:'observed',userId:user,enabled:false});store.invalidate();
-  const fresh=await prepareProgressConsent(client,user,sig());assert.equal((await changeProgressConsent({client,context:store,view:fresh,action:'enable',confirmed:true,nickname:'Fresh',signal:sig()})).status,'applied');store.invalidate();assert.equal(await store.refresh(),true);
+  const fresh=await prepareProgressConsent(client,user,sig());assert.equal((await changeProgressConsent({client,context:store,view:fresh,action:'enable',ageConfirmed:true,confirmed:true,nickname:'Fresh',signal:sig()})).status,'applied');store.invalidate();assert.equal(await store.refresh(),true);
   assert.equal((await db.query('select nickname from public.game9k_progress_profiles')).rows[0].nickname,'Fresh');assert.equal(disables,1);
  }finally{editReply.resolve();fenceReply.resolve();store?.dispose();await db.close()}
 });
