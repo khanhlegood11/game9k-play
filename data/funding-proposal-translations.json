@@ -21,7 +21,10 @@
     "Duyệt đề xuất gọi vốn",
     "Chọn một game đã gửi.",
     "Dùng làm đề xuất mới",
-    "Thay nội dung đang nhập bằng đề xuất bị từ chối?"
+    "Thay nội dung đang nhập bằng đề xuất bị từ chối?",
+    "Lọc đề xuất",
+    "Tất cả đề xuất",
+    "Không có đề xuất chờ duyệt."
   ],
   "en": [
     "Funding proposals by version",
@@ -45,7 +48,10 @@
     "Review funding proposals",
     "Choose a submitted game.",
     "Use as new proposal",
-    "Replace your current draft with the rejected proposal?"
+    "Replace your current draft with the rejected proposal?",
+    "Filter proposals",
+    "All proposals",
+    "No proposals awaiting review."
   ],
   "zh": [
     "按版本提交资助申请",
@@ -69,7 +75,10 @@
     "审核资助申请",
     "请选择已提交的游戏。",
     "用作新申请",
-    "用被拒绝的申请替换当前草稿吗？"
+    "用被拒绝的申请替换当前草稿吗？",
+    "筛选申请",
+    "所有申请",
+    "没有待审核的申请。"
   ],
   "es": [
     "Propuestas de financiación por versión",
@@ -93,7 +102,10 @@
     "Revisar propuestas de financiación",
     "Elige un juego enviado.",
     "Usar como nueva propuesta",
-    "¿Reemplazar el borrador actual por la propuesta rechazada?"
+    "¿Reemplazar el borrador actual por la propuesta rechazada?",
+    "Filtrar propuestas",
+    "Todas las propuestas",
+    "No hay propuestas pendientes de revisión."
   ],
   "hi": [
     "संस्करण के अनुसार वित्तपोषण प्रस्ताव",
@@ -117,7 +129,10 @@
     "वित्तपोषण प्रस्तावों की समीक्षा",
     "भेजा हुआ गेम चुनें।",
     "नए प्रस्ताव के लिए उपयोग करें",
-    "क्या मौजूदा मसौदे को अस्वीकृत प्रस्ताव से बदलें?"
+    "क्या मौजूदा मसौदे को अस्वीकृत प्रस्ताव से बदलें?",
+    "प्रस्ताव फ़िल्टर करें",
+    "सभी प्रस्ताव",
+    "समीक्षा के लिए कोई प्रस्ताव लंबित नहीं है।"
   ],
   "ar": [
     "مقترحات التمويل حسب الإصدار",
@@ -141,7 +156,10 @@
     "مراجعة مقترحات التمويل",
     "اختر لعبة مقدّمة.",
     "استخدام كمقترح جديد",
-    "هل تريد استبدال المسودة الحالية بالمقترح المرفوض؟"
+    "هل تريد استبدال المسودة الحالية بالمقترح المرفوض؟",
+    "تصفية المقترحات",
+    "كل المقترحات",
+    "لا توجد مقترحات بانتظار المراجعة."
   ],
   "fr": [
     "Propositions de financement par version",
@@ -165,7 +183,10 @@
     "Examiner les propositions",
     "Choisissez un jeu soumis.",
     "Utiliser comme nouvelle proposition",
-    "Remplacer le brouillon actuel par la proposition rejetée ?"
+    "Remplacer le brouillon actuel par la proposition rejetée ?",
+    "Filtrer les propositions",
+    "Toutes les propositions",
+    "Aucune proposition en attente."
   ],
   "pt": [
     "Propostas de financiamento por versão",
@@ -189,7 +210,10 @@
     "Revisar propostas",
     "Escolha um jogo enviado.",
     "Usar como nova proposta",
-    "Substituir o rascunho atual pela proposta rejeitada?"
+    "Substituir o rascunho atual pela proposta rejeitada?",
+    "Filtrar propostas",
+    "Todas as propostas",
+    "Não há propostas aguardando revisão."
   ],
   "ru": [
     "Заявки на финансирование по версиям",
@@ -213,7 +237,10 @@
     "Проверка заявок",
     "Выберите отправленную игру.",
     "Использовать для новой заявки",
-    "Заменить текущий черновик отклонённой заявкой?"
+    "Заменить текущий черновик отклонённой заявкой?",
+    "Фильтр заявок",
+    "Все заявки",
+    "Нет заявок на проверку."
   ],
   "ja": [
     "バージョン別の資金募集申請",
@@ -237,7 +264,10 @@
     "募集申請の審査",
     "送信済みゲームを選択してください。",
     "新しい申請に使う",
-    "現在の下書きを却下された申請の内容に置き換えますか？"
+    "現在の下書きを却下された申請の内容に置き換えますか？",
+    "申請を絞り込む",
+    "すべての申請",
+    "審査待ちの申請はありません。"
   ],
   "ko": [
     "버전별 자금 모집 제안",
@@ -261,7 +291,10 @@
     "모집 제안 검토",
     "제출한 게임을 선택하세요.",
     "새 제안으로 사용",
-    "현재 작성 내용을 거절된 제안으로 바꾸시겠습니까?"
+    "현재 작성 내용을 거절된 제안으로 바꾸시겠습니까?",
+    "제안 필터",
+    "모든 제안",
+    "검토 대기 중인 제안이 없습니다."
   ],
   "it": [
     "Proposte di finanziamento per versione",
@@ -285,6 +318,9 @@
     "Revisione delle proposte",
     "Scegli un gioco inviato.",
     "Usa come nuova proposta",
-    "Sostituire la bozza attuale con la proposta rifiutata?"
+    "Sostituire la bozza attuale con la proposta rifiutata?",
+    "Filtra proposte",
+    "Tutte le proposte",
+    "Nessuna proposta in attesa di revisione."
   ]
 }
