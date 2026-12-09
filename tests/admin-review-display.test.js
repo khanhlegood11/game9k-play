@@ -41,9 +41,9 @@ test('open PR merge and rejection remain distinct and preserve the safeguards', 
   const text = fs.readFileSync('app/components/studio-client.js','utf8');
   const review = text.split("i.status==='pr_open' &&")[1].split('</article>')[0];
   assert.ok(review.indexOf("managePR(i,'merge')") < review.indexOf('<details className="review-rejection">'));
-  assert.match(review, /disabled=\{busy \|\| !isCanonicalPRUrl\(i.pr_url\) \|\| !prHeads\[i.id\]\}/);
+  assert.match(review, /disabled=\{busy \|\| dataLoading \|\| !reviewedHead\(prHeads,i\)\}/);
   assert.match(review, /<summary>\{at\[19\]\}/);
-  assert.match(review, /disabled=\{busy \|\| !isCanonicalPRUrl\(i.pr_url\) \|\| !\(reasons\[i.id\] \|\| ''\)\.trim\(\)\}/);
+  assert.match(review, /disabled=\{busy \|\| dataLoading \|\| !isCanonicalPRUrl\(i.pr_url\) \|\| !\(reasons\[i.id\] \|\| ''\)\.trim\(\)\}/);
   assert.match(text, /window\.confirm\(at\[22\]/);
   assert.match(text, /window\.confirm\(at\[23\]/);
 });
