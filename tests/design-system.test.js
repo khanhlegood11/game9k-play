@@ -130,9 +130,10 @@ test('3K value text remains readable in both overview and white paper', () => {
 test('footer navigation has a visible localized label and retains every route', () => {
   const footer = fs.readFileSync('app/components/site-footer.js', 'utf8');
   assert.match(footer, /className="footer-nav-label">\{labels\[7\]\}/);
-  assert.match(footer, /aria-label=\{labels\[7\]\}/);
+  // Label 8 names the navigation landmark; 7 is the studio directory link.
+  assert.match(footer, /aria-label=\{labels\[8\]\}/);
   assert.match(footer, /aria-current=\{normalize\(pathname\) === normalize\(href\) \? 'page' : undefined\}/);
-  for (const labels of Object.values(require('../data/footer-translations.json'))) assert.ok(labels[7].trim());
+  for (const labels of Object.values(require('../data/footer-translations.json'))) assert.ok(labels[7].trim() && labels[8].trim());
 });
 
 

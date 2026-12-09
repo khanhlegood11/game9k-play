@@ -1,14 +1,134 @@
 {
-  "vi": ["Trang chủ", "Giới thiệu", "Sách trắng", "Hỗ trợ studio game", "Đăng game của bạn", "Quản trị", "Tài khoản", "Điều hướng cuối trang"],
-  "en": ["Home", "About Us", "White Paper", "Funding for Game Studios", "Publish your game", "Admin", "Account", "Footer navigation"],
-  "zh": ["首页", "关于我们", "白皮书", "游戏工作室资助", "发布游戏", "管理", "账户", "页脚导航"],
-  "es": ["Inicio", "Quiénes somos", "Libro blanco", "Financiación para estudios de juegos", "Publica tu juego", "Administración", "Cuenta", "Navegación del pie de página"],
-  "hi": ["होम", "हमारे बारे में", "श्वेत पत्र", "गेम स्टूडियो के लिए वित्तपोषण", "अपना गेम प्रकाशित करें", "प्रशासन", "खाता", "पाद लेख नेविगेशन"],
-  "ar": ["الرئيسية", "من نحن", "الورقة البيضاء", "تمويل استوديوهات الألعاب", "انشر لعبتك", "الإدارة", "الحساب", "التنقل في تذييل الصفحة"],
-  "fr": ["Accueil", "À propos", "Livre blanc", "Financement des studios de jeux", "Publiez votre jeu", "Administration", "Compte", "Navigation de pied de page"],
-  "pt": ["Início", "Sobre nós", "Livro branco", "Financiamento para estúdios de jogos", "Publique seu jogo", "Administração", "Conta", "Navegação do rodapé"],
-  "ru": ["Главная", "О нас", "Белая книга", "Финансирование игровых студий", "Опубликовать игру", "Администрирование", "Аккаунт", "Навигация внизу страницы"],
-  "ja": ["ホーム", "私たちについて", "ホワイトペーパー", "ゲームスタジオへの資金支援", "ゲームを公開", "管理", "アカウント", "フッターナビゲーション"],
-  "ko": ["홈", "소개", "백서", "게임 스튜디오 지원", "게임 게시", "관리", "계정", "바닥글 탐색"],
-  "it": ["Home", "Chi siamo", "Libro bianco", "Finanziamenti per studi di giochi", "Pubblica il tuo gioco", "Amministrazione", "Account", "Navigazione a piè di pagina"]
+  "vi": [
+    "Trang chủ",
+    "Giới thiệu",
+    "Sách trắng",
+    "Hỗ trợ studio game",
+    "Đăng game của bạn",
+    "Quản trị",
+    "Tài khoản",
+    "Studio",
+    "Điều hướng cuối trang"
+  ],
+  "en": [
+    "Home",
+    "About Us",
+    "White Paper",
+    "Funding for Game Studios",
+    "Publish your game",
+    "Admin",
+    "Account",
+    "Studios",
+    "Footer navigation"
+  ],
+  "zh": [
+    "首页",
+    "关于我们",
+    "白皮书",
+    "游戏工作室资助",
+    "发布游戏",
+    "管理",
+    "账户",
+    "工作室",
+    "页脚导航"
+  ],
+  "es": [
+    "Inicio",
+    "Quiénes somos",
+    "Libro blanco",
+    "Financiación para estudios de juegos",
+    "Publica tu juego",
+    "Administración",
+    "Cuenta",
+    "Estudios",
+    "Navegación del pie de página"
+  ],
+  "hi": [
+    "होम",
+    "हमारे बारे में",
+    "श्वेत पत्र",
+    "गेम स्टूडियो के लिए वित्तपोषण",
+    "अपना गेम प्रकाशित करें",
+    "प्रशासन",
+    "खाता",
+    "स्टूडियो",
+    "पाद लेख नेविगेशन"
+  ],
+  "ar": [
+    "الرئيسية",
+    "من نحن",
+    "الورقة البيضاء",
+    "تمويل استوديوهات الألعاب",
+    "انشر لعبتك",
+    "الإدارة",
+    "الحساب",
+    "الاستوديوهات",
+    "التنقل في تذييل الصفحة"
+  ],
+  "fr": [
+    "Accueil",
+    "À propos",
+    "Livre blanc",
+    "Financement des studios de jeux",
+    "Publiez votre jeu",
+    "Administration",
+    "Compte",
+    "Studios",
+    "Navigation de pied de page"
+  ],
+  "pt": [
+    "Início",
+    "Sobre nós",
+    "Livro branco",
+    "Financiamento para estúdios de jogos",
+    "Publique seu jogo",
+    "Administração",
+    "Conta",
+    "Estúdios",
+    "Navegação do rodapé"
+  ],
+  "ru": [
+    "Главная",
+    "О нас",
+    "Белая книга",
+    "Финансирование игровых студий",
+    "Опубликовать игру",
+    "Администрирование",
+    "Аккаунт",
+    "Студии",
+    "Навигация внизу страницы"
+  ],
+  "ja": [
+    "ホーム",
+    "私たちについて",
+    "ホワイトペーパー",
+    "ゲームスタジオへの資金支援",
+    "ゲームを公開",
+    "管理",
+    "アカウント",
+    "スタジオ",
+    "フッターナビゲーション"
+  ],
+  "ko": [
+    "홈",
+    "소개",
+    "백서",
+    "게임 스튜디오 지원",
+    "게임 게시",
+    "관리",
+    "계정",
+    "스튜디오",
+    "바닥글 탐색"
+  ],
+  "it": [
+    "Home",
+    "Chi siamo",
+    "Libro bianco",
+    "Finanziamenti per studi di giochi",
+    "Pubblica il tuo gioco",
+    "Amministrazione",
+    "Account",
+    "Studi",
+    "Navigazione a piè di pagina"
+  ]
 }

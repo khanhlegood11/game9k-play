@@ -28,7 +28,8 @@ test('only service role can write observations; owners see their own and old che
     for(const f of fs.readdirSync('supabase/migrations').sort()) await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
     const owner='22222222-2222-4222-8222-222222222222',other='33333333-3333-4333-8333-333333333333';
     await db.query('insert into auth.users values ($1),($2)',[owner,other]);
-    const sub=(await db.query(`insert into public.game9k_submissions(studio_user_id,studio_name,titolo,url,img,"desc",categoria,status) values ($1,'Test','Test','https://example.invalid/game','https://example.invalid/img','Test','puzzle','pr_merged') returning id`,[owner])).rows[0].id;
+    const studio=(await db.query("insert into public.game9k_studios(user_id,name,status,submitted_at,reviewed_at,reviewed_by) values ($1,'Test','approved',now(),now(),$1) returning id",[owner])).rows[0].id;
+    const sub=(await db.query(`insert into public.game9k_submissions(studio_user_id,studio_id,titolo,url,img,"desc",categoria,status) values ($1,$2,'Test','https://example.invalid/game','https://example.invalid/img','Test','puzzle','pr_merged') returning id`,[owner,studio])).rows[0].id;
     await db.exec('set role authenticated');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[owner]);
     await assert.rejects(db.query('select public.game9k_record_publication_observation($1,true,now())',[sub]));
     await assert.rejects(db.query('insert into public.game9k_publication_observations values ($1,true,now())',[sub]));
