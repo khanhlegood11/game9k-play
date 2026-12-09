@@ -19,20 +19,21 @@ test('GitHub App JWT is signed and configuration is validated', () => {
 
 test('creates catalog and translation commits and a review PR, then recovers idempotently', async () => {
   const previous = global.fetch; let branch = false, pr = null, files = {}, writes = 0, createdBody = '';
+  const branchSha='a'.repeat(40);
   global.fetch = async (url, options) => {
     const u = new URL(url), path = u.pathname, method = options.method;
     if (path === '/app/installations/456/access_tokens') return answer({token:'installation-token'});
     assert.equal(options.headers.Authorization, 'Bearer installation-token');
-    if (path.endsWith('/git/ref/heads/studio/submission-' + submission.id)) return branch ? answer({object:{sha:'branch-sha'}}) : answer({},404);
+    if (path.endsWith('/git/ref/heads/studio/submission-' + submission.id)) return branch ? answer({object:{sha:branchSha}}) : answer({},404);
     if (path.endsWith('/git/ref/heads/main')) return answer({object:{sha:'main-sha'}});
     if (path.endsWith('/git/commits/main-sha')) return answer({tree:{sha:'tree-sha'}});
     if (path.endsWith('/contents/index.html')) return answer({encoding:'base64',content:Buffer.from(u.searchParams.get('ref') === 'main-sha' ? original : files['index.html']).toString('base64')});
-    if (path.endsWith('/contents/data/descriptions-vi.json')) return answer({encoding:'base64',content:Buffer.from('{}').toString('base64')});
+    if (path.endsWith('/contents/data/descriptions-vi.json')) return answer({encoding:'base64',content:Buffer.from(u.searchParams.get('ref') === 'main-sha' ? '{}' : files['data/descriptions-vi.json']).toString('base64')});
     if (path.endsWith('/git/trees') && method==='POST') { const data=JSON.parse(options.body); for (const f of data.tree) files[f.path]=f.content; return answer({sha:'new-tree'}); }
     if (path.endsWith('/git/commits') && method==='POST') return answer({sha:'new-commit'});
     if (path.endsWith('/git/refs') && method==='POST') { branch=true; return answer({},201); }
     if (path.endsWith('/pulls') && method==='GET') return answer(pr ? [pr] : []);
-    if (path.endsWith('/pulls') && method==='POST') { writes++; createdBody=JSON.parse(options.body).body; pr={html_url:'https://github.com/khanhlegood2/giochi-playcombo/pull/999',state:'open'}; return answer(pr,201); }
+    if (path.endsWith('/pulls') && method==='POST') { writes++; createdBody=JSON.parse(options.body).body; pr={html_url:'https://github.com/khanhlegood2/giochi-playcombo/pull/999',state:'open',body:createdBody,head:{sha:branchSha,ref:`studio/submission-${submission.id}`,repo:{full_name:'khanhlegood2/giochi-playcombo'}},base:{ref:'main',repo:{full_name:'khanhlegood2/giochi-playcombo'}}}; return answer(pr,201); }
     throw new Error(`Unexpected ${method} ${url}`);
   };
   try {
@@ -129,4 +130,31 @@ test('a failed GitHub comment does not hide a completed merge from database sync
     assert.equal(result.status,'pr_merged');
     assert.equal(result.commentFailed,true);
   } finally { global.fetch=previous; }
+});
+
+test('reusing a PR checks pinned catalog, Vietnamese text, canonical body and PR head', async () => {
+  const {submissionBody}=require('../lib/github-app-pr'),{addSubmissionToCatalog}=require('../lib/submission-catalog');
+  const previous=global.fetch,sha='c'.repeat(40),other='d'.repeat(40),branch=`studio/submission-${submission.id}`;
+  const originalAdmin=adminId, retryAdmin='0f18c329-9041-4f5c-80bf-f8235f2d12cb';
+  let translation=JSON.stringify({[submission.url]:{source:submission.desc,vi:submission.desc}}),body=submissionBody(submission,originalAdmin),head=sha,baseRef='main',refs=[],mutations=0;
+  const html=addSubmissionToCatalog(original,submission);
+  global.fetch=async(url,options)=>{
+    const u=new URL(url),path=u.pathname;
+    if(path==='/app/installations/456/access_tokens')return answer({token:'mock-token'});
+    if(path.endsWith('/git/ref/heads/'+branch))return answer({object:{sha}});
+    if(path.endsWith('/contents/index.html')){refs.push(u.searchParams.get('ref'));return answer({encoding:'base64',content:Buffer.from(html).toString('base64')})}
+    if(path.endsWith('/contents/data/descriptions-vi.json')){refs.push(u.searchParams.get('ref'));return answer({encoding:'base64',content:Buffer.from(translation).toString('base64')})}
+    if(path.endsWith('/pulls')&&options.method==='GET')return answer([{html_url:'https://github.com/khanhlegood2/giochi-playcombo/pull/99',state:'open',body,head:{sha:head,ref:branch,repo:{full_name:'khanhlegood2/giochi-playcombo'}},base:{ref:baseRef,repo:{full_name:'khanhlegood2/giochi-playcombo'}}}]);
+    if(options.method!=='GET')mutations++;
+    throw Error('Unexpected network request');
+  };
+  try {
+    assert.equal(await createSubmissionPR(submission,config,retryAdmin),'https://github.com/khanhlegood2/giochi-playcombo/pull/99');assert.deepEqual(refs,[sha,sha]);
+    translation=JSON.stringify({[submission.url]:{source:submission.desc,vi:'Altered'}});await assert.rejects(createSubmissionPR(submission,config,retryAdmin),/Vietnamese description/);
+    translation='not json';await assert.rejects(createSubmissionPR(submission,config,retryAdmin),/Invalid branch translations/);
+    translation=JSON.stringify({[submission.url]:{source:submission.desc,vi:submission.desc}});body+='\nChanged';await assert.rejects(createSubmissionPR(submission,config,retryAdmin),/PR body/);
+    body=submissionBody({...submission,studio_name:'Other studio'},originalAdmin);await assert.rejects(createSubmissionPR(submission,config,retryAdmin),/PR body/);
+    body=submissionBody(submission,originalAdmin);head=other;await assert.rejects(createSubmissionPR(submission,config,retryAdmin),/PR head/);
+    head=sha;baseRef='other';await assert.rejects(createSubmissionPR(submission,config,retryAdmin),/PR head/);assert.equal(mutations,0);
+  } finally {global.fetch=previous}
 });

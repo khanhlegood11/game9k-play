@@ -48,12 +48,12 @@ test('isolated studio submission, real SQL review history, simulated PR and prod
       if(path.endsWith('/git/ref/heads/main')) return answer({object:{sha:'main-sha'}});
       if(path.endsWith('/git/commits/main-sha')) return answer({tree:{sha:'tree-sha'}});
       if(path.endsWith('/contents/index.html')) return answer({encoding:'base64',content:Buffer.from(u.searchParams.get('ref')==='main-sha'?original:files['index.html']).toString('base64')});
-      if(path.endsWith('/contents/data/descriptions-vi.json')) return answer({encoding:'base64',content:Buffer.from('{}').toString('base64')});
+      if(path.endsWith('/contents/data/descriptions-vi.json')) return answer({encoding:'base64',content:Buffer.from(u.searchParams.get('ref')==='main-sha'?'{}':files['data/descriptions-vi.json']).toString('base64')});
       if(path.endsWith('/git/trees')&&method==='POST'){for(const f of JSON.parse(options.body).tree)files[f.path]=f.content;return answer({sha:'tree'});}
       if(path.endsWith('/git/commits')&&method==='POST') return answer({sha:head});
       if(path.endsWith('/git/refs')&&method==='POST'){branch=true;return answer({},201);}
       if(path.endsWith('/pulls')&&method==='GET') return answer(pr?[pr]:[]);
-      if(path.endsWith('/pulls')&&method==='POST'){const body=JSON.parse(options.body).body;assert.ok(body.includes('Mock description'));assert.ok(body.includes(admin));pr={html_url:prUrl,state:'open'};return answer(pr,201);}
+      if(path.endsWith('/pulls')&&method==='POST'){const body=JSON.parse(options.body).body;assert.ok(body.includes('Mock description'));assert.ok(body.includes(admin));pr={html_url:prUrl,state:'open',body,head:{sha:head,ref:`studio/submission-${actualId}`,repo:{full_name:'khanhlegood2/giochi-playcombo'}},base:{ref:'main',repo:{full_name:'khanhlegood2/giochi-playcombo'}}};return answer(pr,201);}
       if(path.endsWith('/pulls/999/merge')&&method==='PUT'){assert.equal(JSON.parse(options.body).sha,head);merged=true;return answer({merged:true});}
       if(path.endsWith('/pulls/999')&&method==='GET') return answer({html_url:prUrl,state:merged?'closed':'open',merged_at:merged?'2026-12-06T00:00:00Z':null,merge_commit_sha:merged?merge:null,head:{sha:head,ref:`studio/submission-${actualId}`,repo:{full_name:'khanhlegood2/giochi-playcombo'}},base:{ref:'main',repo:{full_name:'khanhlegood2/giochi-playcombo'}}});
       if(path.endsWith('/issues/999/comments')&&method==='GET') return answer(comments);
