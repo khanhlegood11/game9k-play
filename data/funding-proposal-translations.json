@@ -27,7 +27,8 @@
     "Không có đề xuất chờ duyệt.",
     "Duyệt và công khai đề xuất cho {game} · {version}?",
     "Từ chối đề xuất cho {game} · {version}?",
-    "Tải lại danh sách"
+    "Tải lại danh sách",
+    "Phiên bản này đã có đề xuất chờ duyệt hoặc đã duyệt. Hãy tải lại danh sách nếu trạng thái đã thay đổi."
   ],
   "en": [
     "Funding proposals by version",
@@ -57,7 +58,8 @@
     "No proposals awaiting review.",
     "Approve and publish the proposal for {game} · {version}?",
     "Reject the proposal for {game} · {version}?",
-    "Refresh list"
+    "Refresh list",
+    "This version already has a pending or approved proposal. Refresh the list if its status has changed."
   ],
   "zh": [
     "按版本提交资助申请",
@@ -87,7 +89,8 @@
     "没有待审核的申请。",
     "批准并公开 {game} · {version} 的申请吗？",
     "拒绝 {game} · {version} 的申请吗？",
-    "刷新列表"
+    "刷新列表",
+    "此版本已有待审核或已批准的申请。如果状态已更改，请刷新列表。"
   ],
   "es": [
     "Propuestas de financiación por versión",
@@ -117,7 +120,8 @@
     "No hay propuestas pendientes de revisión.",
     "¿Aprobar y publicar la propuesta de {game} · {version}?",
     "¿Rechazar la propuesta de {game} · {version}?",
-    "Actualizar lista"
+    "Actualizar lista",
+    "Esta versión ya tiene una propuesta pendiente o aprobada. Actualiza la lista si su estado ha cambiado."
   ],
   "hi": [
     "संस्करण के अनुसार वित्तपोषण प्रस्ताव",
@@ -147,7 +151,8 @@
     "समीक्षा के लिए कोई प्रस्ताव लंबित नहीं है।",
     "क्या {game} · {version} का प्रस्ताव स्वीकृत कर सार्वजनिक करें?",
     "क्या {game} · {version} का प्रस्ताव अस्वीकार करें?",
-    "सूची फिर से लोड करें"
+    "सूची फिर से लोड करें",
+    "इस संस्करण का प्रस्ताव पहले से लंबित या स्वीकृत है। स्थिति बदलने पर सूची फिर से लोड करें।"
   ],
   "ar": [
     "مقترحات التمويل حسب الإصدار",
@@ -177,7 +182,8 @@
     "لا توجد مقترحات بانتظار المراجعة.",
     "هل تريد اعتماد ونشر مقترح {game} · {version}؟",
     "هل تريد رفض مقترح {game} · {version}؟",
-    "تحديث القائمة"
+    "تحديث القائمة",
+    "يوجد لهذا الإصدار مقترح قيد المراجعة أو معتمد. حدّث القائمة إذا تغيرت حالته."
   ],
   "fr": [
     "Propositions de financement par version",
@@ -207,7 +213,8 @@
     "Aucune proposition en attente.",
     "Approuver et publier la proposition pour {game} · {version} ?",
     "Rejeter la proposition pour {game} · {version} ?",
-    "Actualiser la liste"
+    "Actualiser la liste",
+    "Cette version a déjà une proposition en attente ou approuvée. Actualisez la liste si son statut a changé."
   ],
   "pt": [
     "Propostas de financiamento por versão",
@@ -237,7 +244,8 @@
     "Não há propostas aguardando revisão.",
     "Aprovar e publicar a proposta de {game} · {version}?",
     "Rejeitar a proposta de {game} · {version}?",
-    "Atualizar lista"
+    "Atualizar lista",
+    "Esta versão já tem uma proposta pendente ou aprovada. Atualize a lista se o estado tiver mudado."
   ],
   "ru": [
     "Заявки на финансирование по версиям",
@@ -267,7 +275,8 @@
     "Нет заявок на проверку.",
     "Одобрить и опубликовать заявку для {game} · {version}?",
     "Отклонить заявку для {game} · {version}?",
-    "Обновить список"
+    "Обновить список",
+    "Для этой версии уже есть заявка на проверке или одобренная заявка. Обновите список, если статус изменился."
   ],
   "ja": [
     "バージョン別の資金募集申請",
@@ -297,7 +306,8 @@
     "審査待ちの申請はありません。",
     "{game} · {version} の申請を承認して公開しますか？",
     "{game} · {version} の申請を却下しますか？",
-    "一覧を更新"
+    "一覧を更新",
+    "このバージョンには審査待ちまたは承認済みの申請があります。状態が変わった場合は一覧を更新してください。"
   ],
   "ko": [
     "버전별 자금 모집 제안",
@@ -327,7 +337,8 @@
     "검토 대기 중인 제안이 없습니다.",
     "{game} · {version} 제안을 승인하고 공개하시겠습니까?",
     "{game} · {version} 제안을 거절하시겠습니까?",
-    "목록 새로고침"
+    "목록 새로고침",
+    "이 버전에는 검토 대기 중이거나 승인된 제안이 있습니다. 상태가 변경되었다면 목록을 새로고침하세요."
   ],
   "it": [
     "Proposte di finanziamento per versione",
@@ -357,6 +368,7 @@
     "Nessuna proposta in attesa di revisione.",
     "Approvare e pubblicare la proposta per {game} · {version}?",
     "Rifiutare la proposta per {game} · {version}?",
-    "Aggiorna elenco"
+    "Aggiorna elenco",
+    "Questa versione ha già una proposta in revisione o approvata. Aggiorna l’elenco se lo stato è cambiato."
   ]
 }

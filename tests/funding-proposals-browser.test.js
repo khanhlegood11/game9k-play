@@ -90,3 +90,24 @@ test('admin can refresh the queue and a failed read disables actions on stale pr
   await refresh.click();await panel.getByText('Không thể tải. Thử lại.').waitFor();assert.equal(await approve.isDisabled(),true);assert.equal(writes,0);await refresh.click();await panel.getByText('Không thể tải. Thử lại.').waitFor({state:'hidden'});await page.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>b.textContent.includes('Duyệt và công khai')&&!b.disabled));assert.equal(await approve.isEnabled(),true);assert.equal(reads,4);assert.equal(writes,0);
  }finally{await context?.close();await browser.close()}
 });
+
+test('studio sees known duplicate version and can refresh after review changes',{skip:!endpoint||!executable,timeout:30000},async()=>{
+ const origin=new URL(endpoint);assert.equal(origin.protocol,'http:');assert.equal(origin.hostname,'127.0.0.1');assert.equal(origin.pathname,'/');
+ const {chromium}=require('playwright-core'),browser=await chromium.launch({executablePath:executable,headless:true,args:['--no-sandbox']});let context,writes=0,rejected=false;
+ try{
+  context=await browser.newContext();await context.route('**/*',route=>new URL(route.request().url()).origin===origin.origin?route.continue():route.abort());
+  await context.route('https://project.invalid/**',route=>{
+   const req=route.request(),u=new URL(req.url()),headers={'content-type':'application/json','access-control-allow-origin':'*'},json=value=>route.fulfill({status:200,headers,json:value});
+   if(u.pathname==='/auth/v1/token')return json({access_token:jwt,token_type:'bearer',expires_in:3600,refresh_token:'fictional',user:{id:uid,aud:'authenticated',role:'authenticated',email:'a@example.invalid',app_metadata:{provider:'email'},user_metadata:{},created_at:'2026-01-01T00:00:00Z'}});
+   if(u.pathname==='/rest/v1/rpc/game9k_is_admin')return json(false);
+   if(u.pathname==='/rest/v1/game9k_submissions')return json([{id:game,studio_user_id:uid,studio_name:'Studio',titolo:'Game',url:'https://example.invalid/game',img:'https://example.invalid/image',desc:'Description',categoria:'puzzle',status:'pending',created_at:'2026-01-01T00:00:00Z'}]);
+   if(u.pathname==='/rest/v1/game9k_funding_proposals')return json([{id:proposal,submission_id:game,studio_user_id:uid,studio_name:'Studio',game_title:'Game',version:'v1',description:'Original',status:rejected?'rejected':'pending',rejection_reason:rejected?'Revise':null,created_at:'2026-01-01T00:00:00Z'}]);
+   if(u.pathname==='/rest/v1/rpc/game9k_submit_funding_proposal'){writes++;return json(proposal)}if(u.pathname.startsWith('/rest/v1/'))return json([]);return route.fulfill({status:404,headers,json:{}});
+  });
+  const page=await context.newPage();page.setDefaultTimeout(7000);await page.addInitScript(()=>localStorage.setItem('playcombo-language','vi'));await page.goto(origin.origin+'/studio/');await page.locator('details.auth-email summary').click();await page.getByLabel('Email',{exact:true}).fill('a@example.invalid');await page.getByLabel('Mật khẩu',{exact:true}).fill('fictional-password');await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();
+  const panel=page.locator('section').filter({has:page.getByRole('heading',{name:'Đề xuất gọi vốn theo phiên bản'})});await panel.getByLabel('Chọn game').selectOption(game);const version=panel.getByLabel('Phiên bản');await version.fill(' v1 ');await panel.getByLabel('Mô tả gọi vốn').fill('Updated');const submit=panel.getByRole('button',{name:'Gửi để duyệt'});
+  await panel.getByText('Phiên bản này đã có đề xuất',{exact:false}).waitFor();assert.equal(await submit.isDisabled(),true);assert.equal(await version.getAttribute('aria-invalid'),'true');assert.equal(writes,0);
+  rejected=true;await panel.getByRole('button',{name:'Tải lại danh sách'}).click();await panel.getByText('Bị từ chối',{exact:false}).waitFor();assert.equal(await submit.isEnabled(),true);assert.equal(await version.inputValue(),' v1 ');assert.equal(writes,0);
+  await submit.click();await panel.getByText('Đã ghi nhận.',{exact:false}).waitFor();assert.equal(writes,1);
+ }finally{await context?.close();await browser.close()}
+});
