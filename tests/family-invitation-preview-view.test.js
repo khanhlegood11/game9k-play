@@ -93,3 +93,8 @@ test('malformed expiration cannot expose a preview or permit confirmation',async
  const h=harness();h.read=()=>Promise.resolve({data:[{creator_role:'parent',creator_nickname:'Sample',creator_nickname_version:nickVersion,expires_at:'2030-02-30T00:00:00Z'}]});
  const v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview(code),false);assert.deepEqual(v.getSnapshot(),{status:'hidden'});assert.deepEqual(await v.confirm(true),{status:'unavailable'});assert.equal(h.calls.length,1);v.dispose();
 });
+
+test('invitation view does not read or display for a changing account snapshot',async()=>{
+ const h=harness();let reads=0;h.options.context.getContext=()=>({enabled:true,get userId(){return ++reads===1?user:other},epoch,revision:1});
+ const v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview(code),false);assert.deepEqual(v.getSnapshot(),{status:'hidden'});assert.equal(h.calls.length,0);assert.deepEqual(await v.confirm(true),{status:'unavailable'});v.dispose();
+});

@@ -73,3 +73,10 @@ test('late reader rejection is consumed after local cancellation',async()=>{
  let reject,entered;const started=new Promise(r=>entered=r);const f=setup(()=>{entered();return new Promise((_,r)=>reject=r)});
  const pending=readFamilyActivity(f.input);await started;f.emitAuth();assert.deepEqual(await pending,{status:'cancelled'});assert.deepEqual(f.unsubs,[1,1]);reject(Error('private'));await new Promise(r=>setImmediate(r));
 });
+
+test('reader validates the exact captured account and discards changing getters',async()=>{
+ const f=setup();let reads=0;f.input.getContext=()=>({enabled:true,get userId(){return ++reads===1?parent:player},epoch,revision:1});
+ assert.deepEqual(await readFamilyActivity(f.input),{status:'cancelled'});assert.equal(f.calls.length,0);assert.deepEqual(f.unsubs,[1,1]);
+ for(const userId of [{toString:()=>parent},null]){const g=setup();g.setContext({enabled:true,userId,epoch,revision:1});assert.deepEqual(await readFamilyActivity(g.input),{status:'unavailable'});assert.equal(g.calls.length,0)}
+ const g=setup();g.input.getContext=()=>({enabled:true,get epoch(){throw Error('private')},userId:parent,revision:1});assert.deepEqual(await readFamilyActivity(g.input),{status:'unavailable'});assert.equal(g.calls.length,0);
+});
