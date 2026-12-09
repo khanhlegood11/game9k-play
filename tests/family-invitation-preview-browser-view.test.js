@@ -33,3 +33,8 @@ test('failed event registration removes prior listeners and unsubscribes context
  const h=setup(),add=h.win.addEventListener;h.win.addEventListener=function(type,fn){if(type==='offline')throw Error('private');return add.call(this,type,fn)};
  assert.throws(()=>createFamilyInvitationPreviewBrowserView(h.options),/unavailable/);assert.equal(h.win.count(),0);assert.equal(h.doc.count(),0);assert.equal(h.counts().stops,1);assert.throws(()=>createFamilyInvitationPreviewBrowserView({}),/unavailable/);
 });
+
+test('confirmation is blocked while hidden and lifecycle interruption yields unknown',async()=>{
+ const h=setup(),v=createFamilyInvitationPreviewBrowserView(h.options);await show(v);let signal,resolve;h.read=s=>{signal=s;return new Promise(r=>resolve=r)};
+ const pending=v.confirm(true);await new Promise(r=>setImmediate(r));h.win.emit('pagehide');assert.equal(signal.aborted,true);assert.deepEqual(await v.confirm(true),{status:'unavailable'});h.win.emit('pageshow');resolve({data:'66666666-6666-4666-8666-666666666666'});assert.deepEqual(await pending,{status:'unknown'});assert.deepEqual(v.getSnapshot(),{status:'hidden'});v.dispose();
+});
