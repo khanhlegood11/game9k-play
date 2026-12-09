@@ -1,0 +1,41 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {createFamilyInvitationPreviewView}=require('../lib/family-invitation-preview-view');
+const user='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',epoch='33333333-3333-4333-8333-333333333333',version='44444444-4444-4444-8444-444444444444',nickVersion='55555555-5555-4555-8555-555555555555',code='a'.repeat(64);
+const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}};
+function harness(){
+ let state={enabled:true,userId:user,epoch,revision:1},time=100,id=0,stops=0;const listeners=new Set(),timers=new Map(),calls=[];
+ const context={getContext:()=>state,subscribe:fn=>{listeners.add(fn);return ()=>{listeners.delete(fn);stops++}}};
+ const h={profile:null,read:null};
+ const client={from:table=>{assert.equal(table,'game9k_progress_profiles');return {select:fields=>{assert.equal(fields,'user_id,progress_epoch,invitation_version');return {eq:(key,val)=>{assert.equal(key,'user_id');assert.equal(val,user);return {maybeSingle:()=>({abortSignal:signal=>h.profile?h.profile(signal):Promise.resolve({data:{user_id:user,progress_epoch:epoch,invitation_version:version}})})}}}}}},rpc:(name,args)=>({abortSignal:signal=>{calls.push({name,args,signal});return h.read?h.read(signal):Promise.resolve({data:[{creator_role:'parent',creator_nickname:'Sample',creator_nickname_version:nickVersion,expires_at:'2030-01-01T00:00:00Z'}]})}})};
+ return Object.assign(h,{options:{context,client,now:()=>time,setTimer:(fn,ms)=>{const n=++id;timers.set(n,{fn,ms});return n},clearTimer:n=>timers.delete(n)},calls,setState:x=>state=x,emit:()=>{for(const fn of [...listeners])fn()},advance:x=>time+=x,fire:()=>{for(const [id,t] of [...timers]){timers.delete(id);t.fn()}},getStops:()=>stops,timers});
+}
+test('preview exposes only display fields and expires without retaining bearer code',async()=>{
+ const h=harness(),v=createFamilyInvitationPreviewView(h.options);let notifications=0;v.subscribe(()=>notifications++);
+ assert.deepEqual(v.getSnapshot(),{status:'hidden'});assert.equal(await v.preview(code),true);assert.deepEqual(v.getSnapshot(),{status:'ready',role:'parent',nickname:'Sample',expiresAt:'2030-01-01T00:00:00Z'});
+ assert.deepEqual(h.calls[0].args,{p_code:code,p_expected_user_id:user,p_progress_epoch:epoch,p_invitation_version:version});assert.equal(JSON.stringify(v.getSnapshot()).includes(code),false);
+ h.advance(10000);assert.deepEqual(v.getSnapshot(),{status:'hidden'});h.fire();assert.ok(notifications>1);v.dispose();assert.equal(h.getStops(),1);assert.equal(h.timers.size,0);
+});
+test('session or lifecycle invalidation discards delayed results even if transport ignores abort',async()=>{
+ for(const change of ['auth','manual','dispose']){
+  const h=harness(),d=deferred();h.read=()=>d.promise;const v=createFamilyInvitationPreviewView(h.options);const pending=v.preview(code);await new Promise(r=>setImmediate(r));
+  if(change==='auth'){h.setState({enabled:true,userId:other,epoch,revision:2});h.emit()}else if(change==='manual')v.invalidate();else v.dispose();
+  assert.equal(h.calls[0].signal.aborted,true);assert.deepEqual(v.getSnapshot(),{status:'hidden'});d.resolve({data:[{creator_role:'parent',creator_nickname:'Sample',creator_nickname_version:nickVersion,expires_at:'2030-01-01T00:00:00Z'}]});assert.equal(await pending,false);assert.deepEqual(v.getSnapshot(),{status:'hidden'});v.dispose();
+ }
+});
+test('newer previews supersede older ones and malformed profiles never invoke RPC',async()=>{
+ const h=harness(),d=deferred();h.read=()=>d.promise;const v=createFamilyInvitationPreviewView(h.options);const first=v.preview(code);await new Promise(r=>setImmediate(r));h.read=null;assert.equal(await v.preview('b'.repeat(64)),true);d.resolve({data:[]});assert.equal(await first,false);assert.equal(v.getSnapshot().status,'ready');
+ h.profile=()=>Promise.resolve({data:{user_id:other,progress_epoch:epoch,invitation_version:version}});assert.equal(await v.preview(code),false);assert.deepEqual(v.getSnapshot(),{status:'hidden'});assert.equal(h.calls.length,2);v.dispose();
+});
+test('silent context changes, elapsed work, invalid inputs and timer failures fail closed',async()=>{
+ const h=harness(),v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview('bad'),false);assert.equal(await v.preview(code),true);h.setState({enabled:true,userId:user,epoch,revision:2});assert.deepEqual(v.getSnapshot(),{status:'hidden'});v.dispose();
+ const x=harness(),d=deferred();x.read=()=>d.promise;const w=createFamilyInvitationPreviewView(x.options);const pending=w.preview(code);await new Promise(r=>setImmediate(r));x.advance(10000);d.resolve({data:[{creator_role:'parent',creator_nickname:'Sample',creator_nickname_version:nickVersion,expires_at:'2030-01-01T00:00:00Z'}]});assert.equal(await pending,false);assert.deepEqual(w.getSnapshot(),{status:'hidden'});w.dispose();
+ const y=harness();y.options.setTimer=()=>{throw Error('private')};const broken=createFamilyInvitationPreviewView(y.options);assert.equal(await broken.preview(code),false);assert.deepEqual(broken.getSnapshot(),{status:'hidden'});broken.dispose();
+});
+
+test('real Supabase builders request only own profile and send captured state in RPC body',async()=>{
+ const {createClient}=require('@supabase/supabase-js');const seen=[];
+ const client=createClient('https://project.invalid','mock-public-key',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},accessToken:async()=> 'mock-user-jwt',global:{fetch:async(url,opts)=>{seen.push({url:String(url),method:opts.method,body:opts.body&&JSON.parse(opts.body)});if(String(url).includes('/game9k_progress_profiles'))return Response.json({user_id:user,progress_epoch:epoch,invitation_version:version});return Response.json([{creator_role:'player',creator_nickname:'Player',creator_nickname_version:nickVersion,expires_at:'2030-01-01T00:00:00Z'}])}}});
+ const h=harness();h.options.client=client;const v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview(code),true);
+ const profile=new URL(seen[0].url);assert.equal(profile.searchParams.get('select'),'user_id,progress_epoch,invitation_version');assert.equal(profile.searchParams.get('user_id'),`eq.${user}`);assert.equal(new URL(seen[1].url).pathname,'/rest/v1/rpc/game9k_preview_family_invite');assert.equal(seen[1].url.includes(code),false);assert.deepEqual(seen[1].body,{p_code:code,p_expected_user_id:user,p_progress_epoch:epoch,p_invitation_version:version});v.dispose();
+});
