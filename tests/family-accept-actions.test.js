@@ -121,3 +121,12 @@ test('a player-created draft invitation requires parent confirmation and cannot 
   await assert.rejects(db.query('select public.game9k_accept_family_invite($1,$2,$3,$4,$5,$6,$7,$8)',args),/Invalid invitation/);
  }finally{await db.close()}
 });
+
+test('invitation expiration requires a real, timezone-qualified timestamp',async()=>{
+ for(const expires_at of ['2030-02-30T00:00:00Z','2100-02-29T00:00:00Z','2030-01-01','2030-01-01T00:00:00','2030-01-01T24:00:00Z','2030-01-01T00:00:00-00:00','2030-01-01T00:00:00.1234567Z','2030-13-01T00:00:00Z']){
+  await assert.rejects(previewInvitation(mock([{data:[{...preview,expires_at}],error:null}]),{userId:user,epoch,version,code},signal()),/Invitation unavailable/);
+ }
+ for(const expires_at of ['2032-02-29T00:00:00Z','2030-01-01T00:00:00.123456+07:00','2030-01-01T00:00:00+00:00']){
+  assert.equal((await previewInvitation(mock([{data:[{...preview,expires_at}],error:null}]),{userId:user,epoch,version,code},signal())).expiresAt,expires_at);
+ }
+});
