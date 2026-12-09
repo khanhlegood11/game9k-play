@@ -84,3 +84,23 @@ test('preview SQL binds account, progress epoch and invitation version before re
   const renewed=(await db.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];assert.equal((await read(user,renewed)).rows.length,1);
  }finally{await db.close()}
 });
+
+test('guarded preview fences a lost acceptance against isolated draft SQL',async()=>{
+ const {createFamilyInvitationPreviewView}=require('../lib/family-invitation-preview-view');const db=new PGlite();const as=async id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);let v;
+ try{
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+  await db.exec(fs.readFileSync('supabase/drafts/family_progress.sql','utf8'));await db.query('insert into auth.users values ($1),($2)',[user,other]);await db.exec('set role authenticated');
+  for(const id of [user,other]){await as(id);await db.query("select public.game9k_enable_progress(true,'Sample',auth.uid(),(select consent_version from public.game9k_prepare_progress_consent(auth.uid())))")}
+  await as(other);const actualCode=(await db.query("select public.game9k_create_family_invite('parent',true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles)) code")).rows[0].code;
+  await as(user);const profile=(await db.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0];
+  const context={getContext:()=>({enabled:true,userId:user,epoch:profile.progress_epoch,revision:1}),subscribe:()=>()=>{}};
+  const client={from:()=>({select:()=>({eq:()=>({maybeSingle:()=>({abortSignal:async()=>({data:{user_id:user,...(await db.query('select progress_epoch,invitation_version from public.game9k_progress_profiles')).rows[0]}})})})})}),rpc:(name,p)=>({abortSignal:async()=>{try{
+   if(name==='game9k_preview_family_invite'){const rows=(await db.query('select * from public.game9k_preview_family_invite($1,$2,$3,$4)',[p.p_code,p.p_expected_user_id,p.p_progress_epoch,p.p_invitation_version])).rows;return {data:rows.map(row=>({...row,expires_at:new Date(row.expires_at).toISOString()}))}}
+   if(name==='game9k_accept_family_invite'){await db.query('select public.game9k_accept_family_invite($1,$2,$3,$4,$5,$6,$7,$8)',[p.p_code,p.p_expected_role,p.p_expected_nickname,p.p_confirm_sharing,p.p_expected_user_id,p.p_progress_epoch,p.p_expected_nickname_version,p.p_recipient_invitation_version]);return {error:{message:'reply lost'}}}
+   if(name==='game9k_fence_family_invites')return {data:(await db.query('select public.game9k_fence_family_invites($1,$2) v',[p.p_expected_user_id,p.p_progress_epoch])).rows[0].v};
+   throw Error('unexpected');
+  }catch(error){return {error}}}})};
+  v=createFamilyInvitationPreviewView({client,context});assert.equal(await v.preview(actualCode),true);assert.deepEqual(await v.confirm(true),{status:'unknown'});assert.equal(v.hasUnknown(),true);assert.equal(await v.preview(actualCode),false);
+  assert.deepEqual(await v.reconcile(true),{status:'fenced'});assert.equal(v.hasUnknown(),false);assert.equal((await db.query('select * from public.game9k_family_links')).rows.length,1);
+ }finally{v?.dispose();await db.close()}
+});
