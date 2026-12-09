@@ -1,0 +1,14 @@
+{
+ "vi":["Tải lại danh sách Funding","Danh sách bên dưới có thể đã cũ."],
+ "en":["Refresh Funding lists","The list below may be out of date."],
+ "zh":["刷新资助列表","下方列表可能不是最新的。"],
+ "es":["Actualizar listas de financiación","La lista siguiente puede estar desactualizada."],
+ "hi":["वित्तपोषण सूचियाँ फिर से लोड करें","नीचे की सूची पुरानी हो सकती है।"],
+ "ar":["تحديث قوائم التمويل","قد تكون القائمة أدناه غير محدثة."],
+ "fr":["Actualiser les listes de financement","La liste ci-dessous peut ne pas être à jour."],
+ "pt":["Atualizar listas de financiamento","A lista abaixo pode estar desatualizada."],
+ "ru":["Обновить списки финансирования","Список ниже может быть устаревшим."],
+ "ja":["資金募集の一覧を更新","以下の一覧は古い可能性があります。"],
+ "ko":["자금 모집 목록 새로고침","아래 목록은 최신 상태가 아닐 수 있습니다."],
+ "it":["Aggiorna gli elenchi di finanziamento","L’elenco sottostante potrebbe non essere aggiornato."]
+}
