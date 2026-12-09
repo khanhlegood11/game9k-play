@@ -137,6 +137,7 @@ export default function StudioClient({ mode }) {
   const interestCheckScopes = useRef(new Map());
   const interestWriteScope = useRef(null);
   const roundWriteScope = useRef(null);
+  const roundCloseScope = useRef(null);
   function cancelInterestChecks() { for (const scope of interestCheckScopes.current.values()) scope.cancel(); interestCheckScopes.current.clear(); }
   const loadDetail = value => value === '__timeout__' ? loadTimeout[lang] : value;
   const [user, setUser] = useState(null), [email, setEmail] = useState(''), [password, setPassword] = useState('');
@@ -241,7 +242,7 @@ export default function StudioClient({ mode }) {
             setForm({studio_name:'',titolo:'',url:'',img:'',desc:'',categoria:'puzzle'});
             setRound({studio_name:'',game_title:'',version:'',description:'',status:'draft'});
             setReasons({}); setInterest({}); setContacts({}); setApprovalNotes({}); setRegistrationRoundFilter('');
-            interestWriteScope.current?.cancel(); roundWriteScope.current?.cancel(); cancelInterestChecks(); setInterestChecks({});
+            interestWriteScope.current?.cancel(); roundWriteScope.current?.cancel(); roundCloseScope.current?.cancel(); cancelInterestChecks(); setInterestChecks({});
             setAdminMessage(null); setAdminLoadError(null); setStudioMessage(null); setStudioLoadError(null); setFundingRoundMessage(null); setFundingInterestMessages({}); setFundingCloseMessages({}); setFundingRoundError(null); setFundingRegistrationError(null); setAuthMessage(null); setMessage(''); setEmail(''); setPassword(''); setBusy(false);
           }
           sessionUserId.current = id;
@@ -252,7 +253,7 @@ export default function StudioClient({ mode }) {
         load: next => { void load(next); }
       });
     } catch (error) { setAuthMessage({ detail: error?.message || null }); setSessionReady(true); setDataLoading(false); }
-    return () => { loadScope.current?.cancel(); cancelInterestChecks(); interestWriteScope.current?.cancel(); roundWriteScope.current?.cancel(); itemGate.dispose(); if (itemActionGate.current === itemGate) itemActionGate.current = null; gate.dispose(); if (actionGate.current === gate) actionGate.current = null; fence.dispose(); if (actionFence.current === fence) actionFence.current = null; sessionUserId.current = null; loadGeneration.current += 1; stop?.(); };
+    return () => { loadScope.current?.cancel(); cancelInterestChecks(); interestWriteScope.current?.cancel(); roundWriteScope.current?.cancel(); roundCloseScope.current?.cancel(); itemGate.dispose(); if (itemActionGate.current === itemGate) itemActionGate.current = null; gate.dispose(); if (actionGate.current === gate) actionGate.current = null; fence.dispose(); if (actionFence.current === fence) actionFence.current = null; sessionUserId.current = null; loadGeneration.current += 1; stop?.(); };
   }, [mode]);
   function actionIsCurrent() { return actionFence.current?.capture(user?.id || null) || null; }
   async function auth(action) {
@@ -411,7 +412,7 @@ export default function StudioClient({ mode }) {
       const question=fundingClose[lang][1].replace(/\{(game|version)\}/g,(_,field)=>field==='game'?item.game_title:item.version);
       if (!window.confirm(question) || !current()) return;
       setBusy(true); setFundingCloseMessages(prev=>{const next={...prev};delete next[item.id];return next});
-      const scope=createStudioLoadScope();
+      const scope=createStudioLoadScope(); roundCloseScope.current=scope;
       try {
         const result=await scope.wait(()=>client.rpc('game9k_close_funding_round',{p_round_id:item.id,p_expected_admin_id:user.id}).abortSignal(scope.signal));
         if (!current()) return;
@@ -419,7 +420,7 @@ export default function StudioClient({ mode }) {
         setFundingCloseMessages(prev=>({...prev,[item.id]:'done'}));
         await load(user);
       } catch {if(current())setFundingCloseMessages(prev=>({...prev,[item.id]:'unknown'}))}
-      finally {scope.finish()}
+      finally {scope.finish();if(roundCloseScope.current===scope)roundCloseScope.current=null}
     } finally {release();if(current())setBusy(false)}
   }
   async function register(id) {
