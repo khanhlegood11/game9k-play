@@ -164,7 +164,7 @@ test('long text fields have localized, accessible counts matching browser limits
   assert.deepEqual(Object.keys(labels).sort(), Object.keys(require('../data/translations.json')).sort());
   for (const text of Object.values(labels)) assert.ok(text.includes('{used}') && text.includes('{max}'));
   const client = fs.readFileSync('app/components/studio-client.js', 'utf8');
-  assert.match(client, /aria-describedby=\{hintId\}/);
+  assert.match(client, /aria-describedby=\{\[hintId,props\['aria-describedby'\]\]/);
   assert.match(client, /value\.length/);
   assert.match(client, /maxLength=\{maxLength\}/);
   assert.equal((client.match(/<LimitedTextarea /g) || []).length, 6);
