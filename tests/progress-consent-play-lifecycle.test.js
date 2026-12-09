@@ -46,12 +46,12 @@ test('isolated consent, play, ambiguous opt-out and re-enable lifecycle through 
   assert.deepEqual(await changeProgressConsent({client,context:store,view,action:'enable',confirmed:true,nickname:'Sample',signal:sig()}),{status:'applied',userId:user,enabled:true});
   // Cancel the scheduled refresh and explicitly read, avoiding timer races.
   store.invalidate();assert.equal(await store.refresh(),true);const old=store.getContext();
-  let launches=0;const start=()=>startGameAndTrack({launch:()=>++launches,gameUrl:url,cryptoApi:webcrypto,getContext:store.getContext,subscribe:store.subscribe,send:args=>sendProgressStart(client,args)});
+  let launches=0;const start=()=>startGameAndTrack({launch:()=>{launches++;return true},gameUrl:url,cryptoApi:webcrypto,getContext:store.getContext,subscribe:store.subscribe,send:args=>sendProgressStart(client,args)});
   assert.equal(await start().tracking,'recorded');assert.equal(await start().tracking,'not-awarded');
   // A second game proves a response can arrive after opt-out despite an abort.
   const otherUrl='https://example.invalid/second',otherKey=await progressGameKey(otherUrl,webcrypto);await db.exec('reset role');await db.query('insert into public.game9k_progress_catalog(game_id) values($1)',[otherKey]);await db.exec('set role authenticated');
   const offView=await prepareProgressConsent(client,user,sig());delayPlay=true;
-  const pending=startGameAndTrack({launch:()=>++launches,gameUrl:otherUrl,cryptoApi:webcrypto,getContext:store.getContext,subscribe:store.subscribe,send:args=>sendProgressStart(client,args)});
+  const pending=startGameAndTrack({launch:()=>{launches++;return true},gameUrl:otherUrl,cryptoApi:webcrypto,getContext:store.getContext,subscribe:store.subscribe,send:args=>sendProgressStart(client,args)});
   await committed.promise;loseDisable=true;failFence=true;
   const off=await changeProgressConsent({client,context:store,view:offView,action:'disable',confirmed:true,signal:sig()});assert.equal(off.status,'unknown');assert.equal(store.getContext(),null);assert.equal(playSignal.aborted,true);
   assert.equal(await start().tracking,'skipped');assert.deepEqual(await off.reconcile(sig()),{status:'unknown'});assert.equal(await store.refresh(),false);
