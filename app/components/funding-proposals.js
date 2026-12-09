@@ -1,5 +1,6 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useId,useRef,useState} from 'react';
+import {hasKnownActiveVersion} from '../../lib/funding-proposal-duplicate';
 import {createStudioLoadScope} from '../../lib/studio-load-scope';
 import {fetchAllPages,pageSlice} from '../../lib/studio-pagination';
 import texts from '../../data/funding-proposal-translations.json';
@@ -12,7 +13,8 @@ export default function FundingProposals({client,user,admin,games,lang}){
  const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[notice,setNotice]=useState(null),[busy,setBusy]=useState(false),[page,setPage]=useState(1);
  const [filter,setFilter]=useState('pending');
  const [game,setGame]=useState(''),[version,setVersion]=useState(''),[description,setDescription]=useState(''),[reasons,setReasons]=useState({});
- const descriptionRef=useRef(null);
+ const descriptionRef=useRef(null),duplicateId=useId();
+ const duplicate=!admin&&!loading&&!error&&hasKnownActiveVersion(rows,user.id,game,version);
  const live=useRef(false),sequence=useRef(0),scope=useRef(null),action=useRef(null),locked=useRef(false);
  async function load(){
   const generation=++sequence.current;scope.current?.cancel();const read=createStudioLoadScope();scope.current=read;setLoading(true);setError(false);
@@ -27,7 +29,7 @@ export default function FundingProposals({client,user,admin,games,lang}){
  }
  useEffect(()=>{live.current=true;void load();return()=>{live.current=false;sequence.current++;scope.current?.cancel();action.current?.cancel()}},[client,user.id,admin]);
  async function submit(e){
-  e.preventDefault();if(locked.current||!games.some(g=>g.id===game)||!version.trim()||!description.trim())return;
+  e.preventDefault();if(locked.current||duplicate||!games.some(g=>g.id===game)||!version.trim()||!description.trim())return;
   locked.current=true;setBusy(true);setNotice(null);const work=createStudioLoadScope();action.current=work;
   try{
    const result=await work.wait(()=>client.rpc('game9k_submit_funding_proposal',{p_submission_id:game,p_expected_user_id:user.id,p_version:version,p_description:description}).abortSignal(work.signal));
@@ -55,7 +57,7 @@ export default function FundingProposals({client,user,admin,games,lang}){
  }
  const visibleRows=admin&&filter==='pending'?rows.filter(row=>row.status==='pending'):rows;
  const slice=pageSlice(visibleRows,page),status={pending:t[7],approved:t[8],rejected:t[9]};
- return <section className="studio-panel"><h2>{admin?t[18]:t[0]}</h2>{admin&&<label>{t[22]}<select value={filter} onChange={e=>{setFilter(e.target.value);setPage(1)}}><option value="pending">{t[7]}</option><option value="all">{t[23]}</option></select></label>}{!admin&&<><p>{t[1]}</p><form className="funding-proposal-form" onSubmit={submit}><label>{t[2]}<select required disabled={busy} value={game} onChange={e=>setGame(e.target.value)}><option value="">{t[19]}</option>{games.map(g=><option key={g.id} value={g.id}>{g.titolo} · {g.studio_name}</option>)}</select></label><label>{t[3]}<input required disabled={busy} maxLength={120} value={version} onChange={e=>setVersion(e.target.value)} /></label><label className="studio-form-wide">{t[4]}<textarea ref={descriptionRef} required disabled={busy} maxLength={3000} value={description} onChange={e=>setDescription(e.target.value)} /></label><button type="submit" disabled={busy||loading||!games.length}>{t[5]}</button></form><h3>{t[6]}</h3></>}
+ return <section className="studio-panel"><h2>{admin?t[18]:t[0]}</h2>{admin&&<label>{t[22]}<select value={filter} onChange={e=>{setFilter(e.target.value);setPage(1)}}><option value="pending">{t[7]}</option><option value="all">{t[23]}</option></select></label>}{!admin&&<><p>{t[1]}</p><form className="funding-proposal-form" onSubmit={submit}><label>{t[2]}<select required disabled={busy} value={game} onChange={e=>setGame(e.target.value)}><option value="">{t[19]}</option>{games.map(g=><option key={g.id} value={g.id}>{g.titolo} · {g.studio_name}</option>)}</select></label><label>{t[3]}<input required disabled={busy} maxLength={120} aria-invalid={duplicate || undefined} aria-describedby={duplicate ? duplicateId : undefined} value={version} onChange={e=>setVersion(e.target.value)} /></label>{duplicate&&<p className="studio-message studio-message--info studio-form-wide" id={duplicateId} role="status">{t[28]}</p>}<label className="studio-form-wide">{t[4]}<textarea ref={descriptionRef} required disabled={busy} maxLength={3000} value={description} onChange={e=>setDescription(e.target.value)} /></label><button type="submit" disabled={busy||loading||duplicate||!games.length}>{t[5]}</button></form><h3>{t[6]}</h3></>}
  <button type="button" className="action-secondary" disabled={busy||loading} onClick={()=>void load()}>{t[27]}</button>
  {notice&&<p role="status" className="studio-message studio-message--info">{t[notice==='success'?16:17]} {notice==='unknown'&&<button type="button" disabled={loading||busy} onClick={()=>void load()}>{t[15]}</button>}</p>}{error&&<p role="status">{t[14]} <button type="button" onClick={()=>void load()} disabled={loading}>{t[15]}</button></p>}{loading&&<p role="status">…</p>}
  {!loading&&!error&&!visibleRows.length&&<p>{admin&&filter==='pending'?t[24]:t[10]}</p>}{slice.items.map(row=><article key={row.id} className="studio-card"><h3><bdi>{row.game_title} · {row.version}</bdi></h3><p><bdi>{row.studio_name}</bdi> · {status[row.status]||row.status}</p><p dir="auto">{row.description}</p>{row.rejection_reason&&<p dir="auto">{t[12]}: {row.rejection_reason}</p>}{!admin&&row.status==='rejected'&&row.studio_user_id===user.id&&games.some(g=>g.id===row.submission_id)&&<button type="button" disabled={busy||loading||error} onClick={()=>useRejected(row)}>{t[20]}<span className="sr-only"> — <bdi>{row.game_title} · {row.version}</bdi></span></button>}{admin&&row.status==='pending'&&<><button type="button" disabled={busy||loading||error} onClick={()=>review(row,true)}>{t[11]}<span className="sr-only"> — <bdi>{row.game_title} · {row.version}</bdi></span></button><label>{t[12]}<textarea disabled={busy} maxLength={1000} value={reasons[row.id]||''} onChange={e=>setReasons({...reasons,[row.id]:e.target.value})} /></label><button type="button" disabled={busy||loading||error||!(reasons[row.id]||'').trim()} onClick={()=>review(row,false)}>{t[13]}<span className="sr-only"> — <bdi>{row.game_title} · {row.version}</bdi></span></button></>}</article>)}
