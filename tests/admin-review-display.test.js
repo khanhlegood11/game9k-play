@@ -41,9 +41,9 @@ test('open PR merge and rejection remain distinct and preserve the safeguards', 
   const text = fs.readFileSync('app/components/studio-client.js','utf8');
   const review = text.split("i.status==='pr_open' &&")[1].split('</article>')[0];
   assert.ok(review.indexOf("managePR(i,'merge')") < review.indexOf('<details className="review-rejection">'));
-  assert.match(review, /disabled=\{busy \|\| !prHeads\[i.id\]\}/);
+  assert.match(review, /disabled=\{busy \|\| !isCanonicalPRUrl\(i.pr_url\) \|\| !prHeads\[i.id\]\}/);
   assert.match(review, /<summary>\{at\[19\]\}/);
-  assert.match(review, /disabled=\{busy \|\| !\(reasons\[i.id\] \|\| ''\)\.trim\(\)\}/);
+  assert.match(review, /disabled=\{busy \|\| !isCanonicalPRUrl\(i.pr_url\) \|\| !\(reasons\[i.id\] \|\| ''\)\.trim\(\)\}/);
   assert.match(text, /window\.confirm\(at\[22\]/);
   assert.match(text, /window\.confirm\(at\[23\]/);
 });
@@ -75,15 +75,16 @@ test('admin review cards expose status and distinct game links consistently', ()
   const admin = text.split("mode === 'admin' && user &&")[1].split("mode === 'funding'")[0];
   assert.equal((admin.match(/className="studio-submission-heading"/g) || []).length, 2);
   assert.equal((admin.match(/className="studio-submission-links"/g) || []).length, 2);
-  assert.equal((admin.match(/\{st\[15\]\}<span className="sr-only">/g) || []).length, 2);
-  assert.equal((admin.match(/\{st\[16\]\}<span className="sr-only">/g) || []).length, 2);
+  assert.equal((admin.match(/<SubmissionLink url=\{i.url\} label=\{st\[15\]\} title=\{i.titolo\}/g) || []).length, 2);
+  assert.equal((admin.match(/<SubmissionLink url=\{i.img\} label=\{st\[16\]\} title=\{i.titolo\}/g) || []).length, 2);
 });
 
 test('studio submission links identify the game for assistive technology', () => {
   const text = fs.readFileSync('app/components/studio-client.js','utf8');
   const studio = text.split("mode === 'studio' && user &&")[1].split("mode === 'admin' && user &&")[0];
-  assert.match(studio, /\{st\[15\]\}<span className="sr-only"> — <bdi>\{i\.titolo\}<\/bdi><\/span>/);
-  assert.match(studio, /\{st\[16\]\}<span className="sr-only"> — <bdi>\{i\.titolo\}<\/bdi><\/span>/);
+  assert.match(studio, /<SubmissionLink url=\{i.url\} label=\{st\[15\]\} title=\{i.titolo\}/);
+  assert.match(studio, /<SubmissionLink url=\{i.img\} label=\{st\[16\]\} title=\{i.titolo\}/);
+  assert.match(text, /<span className="sr-only"> — <bdi>\{title\}<\/bdi><\/span>/);
 });
 
 test('failed review loading is distinct from action feedback and empty queues', () => {

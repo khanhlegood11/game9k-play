@@ -1,0 +1,14 @@
+{
+ "vi":"Liên kết không khả dụng vì địa chỉ không hợp lệ.",
+ "en":"Link unavailable because the address is invalid.",
+ "zh":"地址无效，链接不可用。",
+ "es":"Enlace no disponible porque la dirección no es válida.",
+ "hi":"पता अमान्य होने के कारण लिंक उपलब्ध नहीं है।",
+ "ar":"الرابط غير متاح لأن العنوان غير صالح.",
+ "fr":"Lien indisponible car l’adresse est invalide.",
+ "pt":"Link indisponível porque o endereço é inválido.",
+ "ru":"Ссылка недоступна, так как адрес некорректен.",
+ "ja":"アドレスが無効なためリンクを利用できません。",
+ "ko":"주소가 올바르지 않아 링크를 사용할 수 없습니다.",
+ "it":"Link non disponibile perché l’indirizzo non è valido."
+}
