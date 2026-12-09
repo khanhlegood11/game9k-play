@@ -1,0 +1,14 @@
+{
+ "vi":"Kết quả thao tác không được hiển thị vì danh sách đã tải lại trong lúc xử lý. Yêu cầu có thể đã hoàn tất; hãy kiểm tra lại trạng thái trước khi thao tác tiếp.",
+ "en":"The action result was not displayed because the list refreshed while it was running. The request may have completed; check the status again before taking further action.",
+ "zh":"操作过程中列表已刷新，因此未显示操作结果。请求可能已完成；继续操作前请再次检查状态。",
+ "es":"No se mostró el resultado de la acción porque la lista se actualizó mientras se ejecutaba. La solicitud puede haberse completado; comprueba el estado de nuevo antes de continuar.",
+ "hi":"कार्रवाई के दौरान सूची रीफ़्रेश होने से उसका परिणाम नहीं दिखाया गया। अनुरोध पूरा हो चुका हो सकता है; आगे कार्रवाई करने से पहले स्थिति फिर जाँचें।",
+ "ar":"لم تُعرض نتيجة الإجراء لأن القائمة تحدّثت أثناء تنفيذه. ربما اكتمل الطلب؛ تحقّق من الحالة مجدداً قبل متابعة أي إجراء.",
+ "fr":"Le résultat de l’action n’a pas été affiché car la liste a été actualisée pendant son exécution. La demande a peut-être abouti ; vérifiez à nouveau le statut avant de poursuivre.",
+ "pt":"O resultado da ação não foi exibido porque a lista foi atualizada enquanto ela estava em andamento. A solicitação pode ter sido concluída; verifique o status novamente antes de prosseguir.",
+ "ru":"Результат действия не показан, поскольку список обновился во время его выполнения. Запрос мог завершиться; проверьте статус ещё раз, прежде чем продолжать.",
+ "ja":"処理中に一覧が更新されたため、操作結果は表示されませんでした。リクエストが完了した可能性があります。次の操作の前に状態を再確認してください。",
+ "ko":"처리 중 목록이 새로고침되어 작업 결과가 표시되지 않았습니다. 요청이 완료되었을 수 있으므로 다음 작업 전에 상태를 다시 확인하세요.",
+ "it":"Il risultato dell’azione non è stato mostrato perché l’elenco è stato aggiornato durante l’esecuzione. La richiesta potrebbe essere stata completata; controlla di nuovo lo stato prima di proseguire."
+}
