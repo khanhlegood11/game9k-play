@@ -18,7 +18,7 @@ test('all catalog URLs have consistent unique SHA-256 keys even without IDs', as
 });
 test('URL identity is exact, and insecure or malformed input fails closed', async () => {
  assert.notEqual(await progressGameKey('https://example.invalid/game?a=1',webcrypto),await progressGameKey('https://example.invalid/game?a=2',webcrypto));
- for(const value of ['', 'http://example.invalid', 'https://user:pass@example.invalid/', ' https://example.invalid', 'not a url']) await assert.rejects(progressGameKey(value,webcrypto));
+ for(const value of ['', 'http://example.invalid', 'https://user:pass@example.invalid/', ' https://example.invalid', 'not a url', 'https:/example.invalid', 'HTTPS://example.invalid', 'https://example.invalid/a b', 'https://example.invalid/a\tb', 'https://example.invalid/a\nb', 'https://example.invalid/a\u0000b', 'https://example.invalid/a\\b']) await assert.rejects(progressGameKey(value,webcrypto));
  await assert.rejects(progressGameKey('https://example.invalid',{}));
 });
 
@@ -29,4 +29,10 @@ test('registry payload deduplicates games, contains no URLs and rejects invalid 
  assert.ok(registry.every(row => Object.keys(row).join() === 'game_id'));
  await assert.rejects(buildProgressCatalog([{url:'http://invalid.example/'}],webcrypto));
  await assert.rejects(buildProgressCatalog(null,webcrypto));
+});
+
+test('hashing rejects malformed digest outputs rather than generating catalog identifiers',async()=>{
+ for(const digest of [null,undefined,new ArrayBuffer(0),new ArrayBuffer(31),new ArrayBuffer(33),new Uint8Array(32),'x'.repeat(32),{byteLength:32}]){
+  const fake={subtle:{digest:async()=>digest}};await assert.rejects(progressGameKey('https://example.invalid/game',fake),/Secure hashing unavailable/);await assert.rejects(buildProgressCatalog([{url:'https://example.invalid/game'}],fake),/Secure hashing unavailable/);
+ }
 });
