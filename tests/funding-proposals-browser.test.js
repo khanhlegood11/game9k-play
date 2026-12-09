@@ -71,3 +71,22 @@ test('admin queue filters before eight-item pagination and retains reviewed hist
   await panel.getByLabel('Lọc đề xuất').selectOption('pending');await panel.getByRole('heading',{name:'Pending 0 · v1'}).waitFor();assert.equal(writes,0);
  }finally{await context?.close();await browser.close()}
 });
+
+test('admin can refresh the queue and a failed read disables actions on stale proposals',{skip:!endpoint||!executable,timeout:30000},async()=>{
+ const origin=new URL(endpoint);assert.equal(origin.hostname,'127.0.0.1');assert.equal(origin.protocol,'http:');assert.equal(origin.pathname,'/');
+ const {chromium}=require('playwright-core'),browser=await chromium.launch({executablePath:executable,headless:true,args:['--no-sandbox']});let context,reads=0,writes=0;
+ try{
+  context=await browser.newContext();await context.route('**/*',route=>new URL(route.request().url()).origin===origin.origin?route.continue():route.abort());
+  await context.route('https://project.invalid/**',route=>{
+   const req=route.request(),u=new URL(req.url()),headers={'content-type':'application/json','access-control-allow-origin':'*'},json=value=>route.fulfill({status:200,headers,json:value});
+   if(u.pathname==='/auth/v1/token')return json({access_token:jwt,token_type:'bearer',expires_in:3600,refresh_token:'fictional',user:{id:uid,aud:'authenticated',role:'authenticated',email:'a@example.invalid',app_metadata:{provider:'email'},user_metadata:{},created_at:'2026-01-01T00:00:00Z'}});
+   if(u.pathname==='/rest/v1/rpc/game9k_is_admin')return json(true);
+   if(u.pathname==='/rest/v1/game9k_funding_proposals'){reads++;if(reads===1)return json([]);if(reads===3)return route.fulfill({status:400,headers,json:{message:'fictional failure'}});return json([{id:proposal,submission_id:game,studio_user_id:uid,studio_name:'Sample',game_title:'New Game',version:'v3',description:'Sample',status:'pending',created_at:'2026-01-01T00:00:00Z'}])}
+   if(req.method()!=='GET')writes++;if(u.pathname.startsWith('/rest/v1/'))return json([]);return route.fulfill({status:404,headers,json:{}});
+  });
+  const page=await context.newPage();page.setDefaultTimeout(7000);await page.addInitScript(()=>localStorage.setItem('playcombo-language','vi'));await page.goto(origin.origin+'/admin/review/');await page.locator('details.auth-email summary').click();await page.getByLabel('Email',{exact:true}).fill('a@example.invalid');await page.getByLabel('Mật khẩu',{exact:true}).fill('fictional-password');await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();
+  const panel=page.locator('section').filter({has:page.getByRole('heading',{name:'Duyệt đề xuất gọi vốn'})}),refresh=panel.getByRole('button',{name:'Tải lại danh sách'});
+  await panel.getByText('Không có đề xuất chờ duyệt.').waitFor();await refresh.click();await panel.getByRole('heading',{name:'New Game · v3'}).waitFor();const approve=panel.getByRole('button',{name:'Duyệt và công khai'});assert.equal(await approve.isEnabled(),true);
+  await refresh.click();await panel.getByText('Không thể tải. Thử lại.').waitFor();assert.equal(await approve.isDisabled(),true);assert.equal(writes,0);await refresh.click();await panel.getByText('Không thể tải. Thử lại.').waitFor({state:'hidden'});await page.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>b.textContent.includes('Duyệt và công khai')&&!b.disabled));assert.equal(await approve.isEnabled(),true);assert.equal(reads,4);assert.equal(writes,0);
+ }finally{await context?.close();await browser.close()}
+});

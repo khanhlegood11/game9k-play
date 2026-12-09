@@ -26,7 +26,8 @@
     "Tất cả đề xuất",
     "Không có đề xuất chờ duyệt.",
     "Duyệt và công khai đề xuất cho {game} · {version}?",
-    "Từ chối đề xuất cho {game} · {version}?"
+    "Từ chối đề xuất cho {game} · {version}?",
+    "Tải lại danh sách"
   ],
   "en": [
     "Funding proposals by version",
@@ -55,7 +56,8 @@
     "All proposals",
     "No proposals awaiting review.",
     "Approve and publish the proposal for {game} · {version}?",
-    "Reject the proposal for {game} · {version}?"
+    "Reject the proposal for {game} · {version}?",
+    "Refresh list"
   ],
   "zh": [
     "按版本提交资助申请",
@@ -84,7 +86,8 @@
     "所有申请",
     "没有待审核的申请。",
     "批准并公开 {game} · {version} 的申请吗？",
-    "拒绝 {game} · {version} 的申请吗？"
+    "拒绝 {game} · {version} 的申请吗？",
+    "刷新列表"
   ],
   "es": [
     "Propuestas de financiación por versión",
@@ -113,7 +116,8 @@
     "Todas las propuestas",
     "No hay propuestas pendientes de revisión.",
     "¿Aprobar y publicar la propuesta de {game} · {version}?",
-    "¿Rechazar la propuesta de {game} · {version}?"
+    "¿Rechazar la propuesta de {game} · {version}?",
+    "Actualizar lista"
   ],
   "hi": [
     "संस्करण के अनुसार वित्तपोषण प्रस्ताव",
@@ -142,7 +146,8 @@
     "सभी प्रस्ताव",
     "समीक्षा के लिए कोई प्रस्ताव लंबित नहीं है।",
     "क्या {game} · {version} का प्रस्ताव स्वीकृत कर सार्वजनिक करें?",
-    "क्या {game} · {version} का प्रस्ताव अस्वीकार करें?"
+    "क्या {game} · {version} का प्रस्ताव अस्वीकार करें?",
+    "सूची फिर से लोड करें"
   ],
   "ar": [
     "مقترحات التمويل حسب الإصدار",
@@ -171,7 +176,8 @@
     "كل المقترحات",
     "لا توجد مقترحات بانتظار المراجعة.",
     "هل تريد اعتماد ونشر مقترح {game} · {version}؟",
-    "هل تريد رفض مقترح {game} · {version}؟"
+    "هل تريد رفض مقترح {game} · {version}؟",
+    "تحديث القائمة"
   ],
   "fr": [
     "Propositions de financement par version",
@@ -200,7 +206,8 @@
     "Toutes les propositions",
     "Aucune proposition en attente.",
     "Approuver et publier la proposition pour {game} · {version} ?",
-    "Rejeter la proposition pour {game} · {version} ?"
+    "Rejeter la proposition pour {game} · {version} ?",
+    "Actualiser la liste"
   ],
   "pt": [
     "Propostas de financiamento por versão",
@@ -229,7 +236,8 @@
     "Todas as propostas",
     "Não há propostas aguardando revisão.",
     "Aprovar e publicar a proposta de {game} · {version}?",
-    "Rejeitar a proposta de {game} · {version}?"
+    "Rejeitar a proposta de {game} · {version}?",
+    "Atualizar lista"
   ],
   "ru": [
     "Заявки на финансирование по версиям",
@@ -258,7 +266,8 @@
     "Все заявки",
     "Нет заявок на проверку.",
     "Одобрить и опубликовать заявку для {game} · {version}?",
-    "Отклонить заявку для {game} · {version}?"
+    "Отклонить заявку для {game} · {version}?",
+    "Обновить список"
   ],
   "ja": [
     "バージョン別の資金募集申請",
@@ -287,7 +296,8 @@
     "すべての申請",
     "審査待ちの申請はありません。",
     "{game} · {version} の申請を承認して公開しますか？",
-    "{game} · {version} の申請を却下しますか？"
+    "{game} · {version} の申請を却下しますか？",
+    "一覧を更新"
   ],
   "ko": [
     "버전별 자금 모집 제안",
@@ -316,7 +326,8 @@
     "모든 제안",
     "검토 대기 중인 제안이 없습니다.",
     "{game} · {version} 제안을 승인하고 공개하시겠습니까?",
-    "{game} · {version} 제안을 거절하시겠습니까?"
+    "{game} · {version} 제안을 거절하시겠습니까?",
+    "목록 새로고침"
   ],
   "it": [
     "Proposte di finanziamento per versione",
@@ -345,6 +356,7 @@
     "Tutte le proposte",
     "Nessuna proposta in attesa di revisione.",
     "Approvare e pubblicare la proposta per {game} · {version}?",
-    "Rifiutare la proposta per {game} · {version}?"
+    "Rifiutare la proposta per {game} · {version}?",
+    "Aggiorna elenco"
   ]
 }
