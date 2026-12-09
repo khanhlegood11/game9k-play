@@ -26,3 +26,21 @@ test('byte limit is applied to the stream independently of Content-Length and UT
  const req=new Request('https://example.invalid/api',{method:'POST',headers,body:stream,duplex:'half'});await assert.rejects(readApiRequestJson(req),/Invalid request/);assert.equal(cancelled,true);
  for(const bad of [request(exact+' '),request(new Uint8Array([255])),request('{}',{...headers,'content-length':'oops'})])await assert.rejects(readApiRequestJson(bad),/Invalid request/);
 });
+
+test('stalled request bodies time out or stop on client abort and cancel the stream', {timeout:3000},async()=>{
+ for(const mode of ['timeout','abort']){
+  let cancelled=0,pulled;const started=new Promise(r=>pulled=r),controller=new AbortController();
+  const stream=new ReadableStream({pull(){pulled();return new Promise(()=>{})},cancel(){cancelled++}});
+  const req=new Request('https://example.invalid/api',{method:'POST',headers,body:stream,duplex:'half',signal:controller.signal});
+  const result=readApiRequestJson(req,{timeoutMs:mode==='timeout'?30:1000});await started;if(mode==='abort')controller.abort();
+  await assert.rejects(result,/Invalid request/);assert.equal(cancelled,1);
+ }
+});
+test('four API routes reject client-aborted body before contacting services', {timeout:3000},async()=>{
+ for(const path of paths){
+  const r=runner(path),controller=new AbortController();let started;const begun=new Promise(resolve=>started=resolve);
+  const stream=new ReadableStream({pull(){started();return new Promise(()=>{})}});
+  const req=new Request('https://example.invalid/api',{method:'POST',headers,body:stream,duplex:'half',signal:controller.signal});
+  const response=r.run(req);await begun;controller.abort();assert.equal((await response).status,400);assert.equal(r.calls(),0);
+ }
+});
