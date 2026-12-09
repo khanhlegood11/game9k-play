@@ -41,7 +41,7 @@ test('isolated studio submission, real SQL review history, simulated PR and prod
     global.fetch=async (url,options={})=>{
       const u=new URL(url),path=u.pathname,method=options.method||'GET';
       // The simulator is an explicit allowlist: there are no outbound requests.
-      if(u.origin==='https://game9k-play.vercel.app') return answer({deployment:{environment:promoted?'production':'preview',branch:'main',sha:deployed},game:extractGames(files['index.html']).find(g=>g.id===`studio-${actualId}`) || null});
+      if(u.origin==='https://game9k-play.vercel.app') return answer({deployment:{id:'dpl_fictional123',environment:promoted?'production':'preview',branch:'main',sha:deployed},game:extractGames(files['index.html']).find(g=>g.id===`studio-${actualId}`) || null});
       assert.equal(u.origin,'https://api.github.com');
       if(path==='/app/installations/456/access_tokens') return answer({token:'fake-token'});
       if(path.endsWith(`/git/ref/heads/studio/submission-${actualId}`)) return branch?answer({object:{sha:head}}):answer({},404);
