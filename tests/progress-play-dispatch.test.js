@@ -78,3 +78,16 @@ test('malformed game identity or a broken digest does not dispatch a participati
   const h=harness();configure(h);assert.equal(await startGameAndTrack(h.opts).tracking,'unavailable');assert.equal(h.sent.length,0);
  }
 });
+
+test('context snapshots validate primitive values actually captured for tracking',async()=>{
+ for(const patch of [{userId:{toString:()=>user}},{epoch:{toString:()=>epoch}},{revision:'1'}]){
+  const h=harness();h.setContext({enabled:true,userId:user,epoch,revision:1,...patch});const run=startGameAndTrack(h.opts);assert.equal(run.launchResult,true);assert.equal(await run.tracking,'skipped');assert.equal(h.sent.length,0);
+ }
+ // A getter that changes on subsequent reads must not replace a validated ID
+ // with a different value in the captured snapshot.
+ const h=harness();let idReads=0;h.opts.getContext=()=>({enabled:true,get userId(){idReads++;return idReads===1?user:other},epoch,revision:1});
+ const run=startGameAndTrack(h.opts);assert.equal(await run.tracking,'cancelled');assert.equal(h.sent.length,0);
+ // If a getter throws, gameplay remains available and tracking is skipped.
+ const broken=harness();broken.opts.getContext=()=>({enabled:true,get userId(){throw Error('private')},epoch,revision:1});
+ const result=startGameAndTrack(broken.opts);assert.equal(result.launchResult,true);assert.equal(await result.tracking,'skipped');assert.equal(broken.sent.length,0);
+});
