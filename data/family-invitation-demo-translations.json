@@ -22,7 +22,8 @@
     "Đối soát mẫu có thể vô hiệu các thao tác lời mời mẫu đang chờ. Nó không cho biết liên kết đã được tạo hay chưa.",
     "Tôi hiểu tác động của đối soát mẫu",
     "Đối soát mẫu",
-    "Đã chặn các thao tác mẫu cũ. Kết quả liên kết vẫn chưa rõ."
+    "Đã chặn các thao tác mẫu cũ. Kết quả liên kết vẫn chưa rõ.",
+    "Bỏ qua lời mời mẫu"
   ],
   "en": [
     "DEMO ONLY",
@@ -47,7 +48,8 @@
     "Sample recovery can invalidate other pending sample invitation actions. It does not show whether a link was created.",
     "I understand the effects of sample recovery",
     "Run sample recovery",
-    "Older sample actions were fenced. The link outcome is still unknown."
+    "Older sample actions were fenced. The link outcome is still unknown.",
+    "Dismiss sample invitation"
   ],
   "zh": [
     "仅供演示",
@@ -72,7 +74,8 @@
     "示例对账可能使其他待处理的示例邀请操作失效，不能确定是否已建立关联。",
     "我了解示例对账的影响",
     "执行示例对账",
-    "旧示例操作已被阻止，关联结果仍然未知。"
+    "旧示例操作已被阻止，关联结果仍然未知。",
+    "忽略示例邀请"
   ],
   "es": [
     "SOLO DEMOSTRACIÓN",
@@ -97,7 +100,8 @@
     "La recuperación de ejemplo puede invalidar otras acciones de invitación pendientes. No indica si se creó un vínculo.",
     "Entiendo los efectos de la recuperación de ejemplo",
     "Ejecutar recuperación de ejemplo",
-    "Se bloquearon las acciones de ejemplo anteriores. El resultado del vínculo sigue siendo desconocido."
+    "Se bloquearon las acciones de ejemplo anteriores. El resultado del vínculo sigue siendo desconocido.",
+    "Descartar invitación de ejemplo"
   ],
   "hi": [
     "केवल डेमो",
@@ -122,7 +126,8 @@
     "नमूना समाधान अन्य लंबित नमूना निमंत्रण कार्रवाइयों को अमान्य कर सकता है। इससे लिंक बनने की पुष्टि नहीं होती।",
     "मैं नमूना समाधान के प्रभाव समझता हूँ",
     "नमूना समाधान चलाएँ",
-    "पुरानी नमूना कार्रवाइयाँ रोकी गईं। लिंक का परिणाम अभी भी अज्ञात है।"
+    "पुरानी नमूना कार्रवाइयाँ रोकी गईं। लिंक का परिणाम अभी भी अज्ञात है।",
+    "नमूना निमंत्रण हटाएँ"
   ],
   "ar": [
     "عرض تجريبي فقط",
@@ -147,7 +152,8 @@
     "قد يلغي الاسترداد النموذجي إجراءات دعوات نموذجية أخرى معلقة، ولا يثبت إنشاء رابط.",
     "أفهم آثار الاسترداد النموذجي",
     "تنفيذ الاسترداد النموذجي",
-    "تم منع الإجراءات النموذجية القديمة. نتيجة الرابط لا تزال غير معروفة."
+    "تم منع الإجراءات النموذجية القديمة. نتيجة الرابط لا تزال غير معروفة.",
+    "تجاهل الدعوة التجريبية"
   ],
   "fr": [
     "DÉMONSTRATION UNIQUEMENT",
@@ -172,7 +178,8 @@
     "La récupération exemple peut invalider d’autres invitations exemples en attente. Elle ne confirme pas la création d’un lien.",
     "Je comprends les effets de la récupération exemple",
     "Lancer la récupération exemple",
-    "Les anciennes actions exemples sont bloquées. Le résultat du lien reste inconnu."
+    "Les anciennes actions exemples sont bloquées. Le résultat du lien reste inconnu.",
+    "Ignorer l’invitation fictive"
   ],
   "pt": [
     "APENAS DEMONSTRAÇÃO",
@@ -197,7 +204,8 @@
     "A recuperação de exemplo pode invalidar outras ações de convite de exemplo pendentes. Ela não confirma se um vínculo foi criado.",
     "Entendo os efeitos da recuperação de exemplo",
     "Executar recuperação de exemplo",
-    "As ações de exemplo anteriores foram bloqueadas. O resultado do vínculo ainda é desconhecido."
+    "As ações de exemplo anteriores foram bloqueadas. O resultado do vínculo ainda é desconhecido.",
+    "Dispensar convite de exemplo"
   ],
   "ru": [
     "ТОЛЬКО ДЕМО",
@@ -222,7 +230,8 @@
     "Пример восстановления может отменить другие ожидающие действия с примерами приглашений. Он не подтверждает создание связи.",
     "Я понимаю последствия примера восстановления",
     "Запустить пример восстановления",
-    "Прежние действия примера заблокированы. Результат связи всё ещё неизвестен."
+    "Прежние действия примера заблокированы. Результат связи всё ещё неизвестен.",
+    "Отклонить пример приглашения"
   ],
   "ja": [
     "デモ専用",
@@ -247,7 +256,8 @@
     "サンプルの復旧は、他の保留中の招待操作を無効にする場合があります。連携が作成されたかは確認できません。",
     "サンプル復旧の影響を理解しました",
     "サンプル復旧を実行",
-    "以前のサンプル操作を停止しました。連携結果は不明のままです。"
+    "以前のサンプル操作を停止しました。連携結果は不明のままです。",
+    "サンプルの招待を閉じる"
   ],
   "ko": [
     "데모 전용",
@@ -272,7 +282,8 @@
     "샘플 복구는 다른 대기 중인 샘플 초대 작업을 무효화할 수 있습니다. 연결 생성 여부는 확인하지 않습니다.",
     "샘플 복구의 영향을 이해합니다",
     "샘플 복구 실행",
-    "이전 샘플 작업이 차단되었습니다. 연결 결과는 여전히 알 수 없습니다."
+    "이전 샘플 작업이 차단되었습니다. 연결 결과는 여전히 알 수 없습니다.",
+    "샘플 초대 닫기"
   ],
   "it": [
     "SOLO DIMOSTRAZIONE",
@@ -297,6 +308,7 @@
     "Il recupero di esempio può invalidare altre azioni di invito di esempio in attesa. Non conferma la creazione di un collegamento.",
     "Comprendo gli effetti del recupero di esempio",
     "Esegui recupero di esempio",
-    "Le precedenti azioni di esempio sono state bloccate. Il risultato del collegamento resta sconosciuto."
+    "Le precedenti azioni di esempio sono state bloccate. Il risultato del collegamento resta sconosciuto.",
+    "Ignora invito di esempio"
   ]
 }

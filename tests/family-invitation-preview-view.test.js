@@ -84,3 +84,7 @@ test('fence failure, overlapping calls or changed identity keep the uncertain ma
  h.setState({enabled:true,userId:user,epoch,revision:3});h.emit();assert.equal(v.hasUnknown(),true);let resolve;h.read=()=>new Promise(r=>resolve=r);const pending=v.reconcile(true);assert.deepEqual(await v.reconcile(true),{status:'unavailable'});h.emit();resolve({data:0});assert.deepEqual(await pending,{status:'unknown'});assert.equal(v.hasUnknown(),true);assert.equal(await v.preview(code),false);
  h.read=()=>Promise.resolve({data:6});assert.deepEqual(await v.reconcile(true),{status:'unknown'});assert.equal(v.hasUnknown(),true);v.dispose();
 });
+
+test('dismissing a displayed preview is local only and makes confirmation unavailable',async()=>{
+ const h=harness(),v=createFamilyInvitationPreviewView(h.options);assert.equal(await v.preview(code),true);assert.equal(h.calls.length,1);v.invalidate();assert.deepEqual(v.getSnapshot(),{status:'hidden'});assert.deepEqual(await v.confirm(true),{status:'unavailable'});assert.equal(h.calls.length,1);assert.equal(h.timers.size,0);assert.equal(await v.preview(code),true);assert.equal(h.calls.length,2);v.dispose();
+});

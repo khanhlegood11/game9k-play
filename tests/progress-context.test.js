@@ -49,9 +49,9 @@ test('consent mutations pause refreshes including auth events until every mutati
  } finally {store.dispose()}
 });
 test('session events cancel in-flight tracking; disposal cancels and unsubscribes',async()=>{
- const f=fake(),store=createProgressContext(f.client);store.start();await store.refresh();let sent=[];const wait=deferred();
- const r=startGameAndTrack({launch:()=>true,gameUrl:'https://example.invalid/game',cryptoApi:webcrypto,getContext:store.getContext,subscribe:store.subscribe,send:async payload=>{sent.push(payload);return wait.promise}});
- await new Promise(resolve=>setImmediate(resolve));assert.equal(sent.length,1);f.setId(bob);f.emit();assert.equal(sent[0].signal.aborted,true);wait.resolve(true);assert.equal(await r.tracking,'cancelled');
+ const f=fake(),store=createProgressContext(f.client);store.start();await store.refresh();let sent=[];const wait=deferred(),started=deferred();
+ const r=startGameAndTrack({launch:()=>true,gameUrl:'https://example.invalid/game',cryptoApi:webcrypto,getContext:store.getContext,subscribe:store.subscribe,send:async payload=>{sent.push(payload);started.resolve();return wait.promise}});
+ await started.promise;assert.equal(sent.length,1);f.setId(bob);f.emit();assert.equal(sent[0].signal.aborted,true);wait.resolve(true);assert.equal(await r.tracking,'cancelled');
  await store.refresh();store.dispose();assert.equal(store.getContext(),null);assert.equal(f.calls.disposed,1);assert.equal(await store.refresh(),false);assert.equal(store.start(),false);
 });
 test('bad subscriptions and errors fail closed',async()=>{
