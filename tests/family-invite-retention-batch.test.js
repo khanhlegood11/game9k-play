@@ -24,7 +24,7 @@ test('invite expiry purge is service-only, bounded, transactional and retains un
   assert.equal(await purge(2),2);assert.equal(await purge(2),2);assert.equal(await purge(2),1);assert.equal(await purge(2),0);
   await db.exec('reset role');const rows=(await db.query('select code_hash,used_at from public.game9k_family_invites')).rows;assert.equal(rows.length,2);assert.ok(rows.some(r=>r.code_hash==='used-unexpired'&&r.used_at));
   await db.exec('set role authenticated');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[recipient]);
-  const preview=(await db.query('select * from public.game9k_preview_family_invite($1)',[code])).rows[0];assert.equal(preview.creator_role,'player');
+  const preview=(await db.query('select * from public.game9k_preview_family_invite($1,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),(select invitation_version from public.game9k_progress_profiles))',[code])).rows[0];assert.equal(preview.creator_role,'player');
   const accepted=await db.query("select public.game9k_accept_family_invite($1,'player','Creator',true,auth.uid(),(select progress_epoch from public.game9k_progress_profiles),$2,(select invitation_version from public.game9k_progress_profiles)) id",[code,preview.creator_nickname_version]);assert.ok(accepted.rows[0].id);
  }finally{await db.close()}
 });

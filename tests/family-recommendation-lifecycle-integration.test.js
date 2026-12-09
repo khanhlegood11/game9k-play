@@ -17,7 +17,7 @@ const sig=()=>new AbortController().signal;
 const voidFunctions=new Set(['game9k_recommend_game','game9k_dismiss_recommendation','game9k_restore_suppressed_game','game9k_remove_recommendation']);
 const functions={
  game9k_create_family_invite:['p_role','p_confirm_sharing','p_expected_user_id','p_progress_epoch','p_invitation_version'],
- game9k_preview_family_invite:['p_code'],
+ game9k_preview_family_invite:['p_code','p_expected_user_id','p_progress_epoch','p_invitation_version'],
  game9k_accept_family_invite:['p_code','p_expected_role','p_expected_nickname','p_confirm_sharing','p_expected_user_id','p_progress_epoch','p_expected_nickname_version','p_recipient_invitation_version'],
  game9k_recommend_game:['p_link_id','p_game_id','p_presentation','p_expected_user_id','p_progress_epoch','p_suggestion_version'],
  game9k_fence_family_suggestions:['p_link_id','p_expected_user_id','p_progress_epoch'],

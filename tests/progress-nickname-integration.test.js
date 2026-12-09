@@ -6,7 +6,7 @@ const {changeInvitations}=require('../lib/family-invitation-actions');const {pre
 const parent='11111111-1111-4111-8111-111111111111',player='22222222-2222-4222-8222-222222222222',other='33333333-3333-4333-8333-333333333333';const sig=()=>new AbortController().signal;
 const funcs={
  game9k_create_family_invite:['p_role','p_confirm_sharing','p_expected_user_id','p_progress_epoch','p_invitation_version'],
- game9k_preview_family_invite:['p_code'],
+ game9k_preview_family_invite:['p_code','p_expected_user_id','p_progress_epoch','p_invitation_version'],
  game9k_accept_family_invite:['p_code','p_expected_role','p_expected_nickname','p_confirm_sharing','p_expected_user_id','p_progress_epoch','p_expected_nickname_version','p_recipient_invitation_version'],
  game9k_set_progress_nickname:['p_nickname','p_expected_user_id','p_progress_epoch','p_nickname_revision'],
  game9k_fence_progress_nickname:['p_expected_user_id','p_progress_epoch'],
