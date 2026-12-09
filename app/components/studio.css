@@ -369,3 +369,19 @@
 .studio-directory-card .studio-submission-heading { align-items: center; }
 .studio-directory-card .studio-submission-links a { text-underline-offset: 4px; }
 .studio-directory-card + .studio-directory-card { margin-top: 4px; }
+
+/* Studio review log: append-only timeline shared by the studio and admin panels. */
+.studio-history { margin-block-start: var(--space-5, 1.5rem); border-block-start: 1px solid var(--border, #d7dce2); padding-block-start: var(--space-4, 1rem); }
+.studio-history h3 { font-size: 1rem; margin-block-end: var(--space-3, .75rem); }
+.studio-history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2, .5rem); }
+.studio-history-event { border-inline-start: 3px solid var(--border, #d7dce2); padding-inline-start: var(--space-3, .75rem); }
+.studio-history-event[data-event="approved"] { border-inline-start-color: var(--success, #1f7a45); }
+.studio-history-event[data-event="rejected"],
+.studio-history-event[data-event="suspended"] { border-inline-start-color: var(--danger, #a4231f); }
+.studio-history-event[data-event="submitted"] { border-inline-start-color: var(--accent, #2b5fa8); }
+.studio-history-heading { display: flex; flex-wrap: wrap; gap: var(--space-2, .5rem); align-items: baseline; margin: 0; }
+.studio-history-meta { margin: 0; font-size: .875rem; color: var(--muted, #4a5560); overflow-wrap: anywhere; }
+.studio-history-note { margin: var(--space-1, .25rem) 0 0; overflow-wrap: anywhere; }
+.studio-history-summary { font-size: .875rem; margin: 0; }
+.studio-history-count { font-variant-numeric: tabular-nums; }
+.studio-history-toggle { justify-self: start; }

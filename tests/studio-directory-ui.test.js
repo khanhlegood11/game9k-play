@@ -11,7 +11,7 @@ test('studio profile, admin and directory copy cover every supported language', 
   assert.deepEqual(Object.keys(admin).sort(),languages);
   assert.deepEqual(Object.keys(directory).sort(),languages);
   for(const values of Object.values(profile)){assert.equal(values.length,31);assert.ok(values.every(v=>typeof v==='string'&&v.trim()))}
-  for(const values of Object.values(admin)){assert.equal(values.length,27);assert.ok(values.every(v=>typeof v==='string'&&v.trim()));assert.ok(values[19].includes('{studio}')&&values[20].includes('{studio}'))}
+  for(const values of Object.values(admin)){assert.equal(values.length,29);assert.ok(values.every(v=>typeof v==='string'&&v.trim()));assert.ok(values[19].includes('{studio}')&&values[20].includes('{studio}'))}
   for(const values of Object.values(directory)){assert.equal(values.length,7);assert.ok(values.every(v=>typeof v==='string'&&v.trim()))}
 });
 

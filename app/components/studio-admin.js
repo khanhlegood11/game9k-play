@@ -6,6 +6,9 @@ import { studioAdminNoticeTone } from '../../lib/notice-tone';
 import texts from '../../data/studio-admin-translations.json';
 import profileTexts from '../../data/studio-profile-translations.json';
 import listLoading from '../../data/list-loading-translations.json';
+import historyTexts from '../../data/studio-history-translations.json';
+import { eventLabel } from '../../lib/studio-history';
+import StudioHistory from './studio-history';
 
 const ADMIN_COLUMNS = 'id,user_id,name,description,website,status,rejection_reason,submitted_at,reviewed_at,updated_at';
 const STATUS_KEYS = { draft: 8, pending: 9, approved: 10, rejected: 11, suspended: 12 };
@@ -33,13 +36,26 @@ function Pagination({ slice, label, onPage }) {
 }
 
 export default function StudioAdmin({ client, user, submissions, lang }) {
-  const t = texts[lang], pt = profileTexts[lang];
+  const t = texts[lang], pt = profileTexts[lang], ht = historyTexts[lang];
   const [rows, setRows] = useState([]), [loading, setLoading] = useState(true), [loadError, setLoadError] = useState(null);
   const [filter, setFilter] = useState('');
   const [reasons, setReasons] = useState({}), [notice, setNotice] = useState(null), [busy, setBusy] = useState(false);
   const [pendingPage, setPendingPage] = useState(1), [allPage, setAllPage] = useState(1);
+  // One summary call for the whole list; the detail panel reads on demand.
+  const [lastEvents, setLastEvents] = useState({});
+  const [openHistory, setOpenHistory] = useState(null);
   const live = useRef(false), sequence = useRef(0), read = useRef(null), write = useRef(null), locked = useRef(false);
   const counts = countByStudio(submissions);
+
+  // A summary failure must not hide the profiles: the list is still valid, it
+  // simply cannot show the last event yet.
+  async function loadSummary(generation) {
+    try {
+      const { data, error } = await client.rpc('game9k_studio_history_summary');
+      if (!live.current || generation !== sequence.current || error || !Array.isArray(data)) return;
+      setLastEvents(Object.fromEntries(data.map(row => [row.studio_id, row])));
+    } catch { /* the list stays usable without the summary */ }
+  }
 
   async function load() {
     const generation = ++sequence.current;
@@ -55,6 +71,7 @@ export default function StudioAdmin({ client, user, submissions, lang }) {
       const seen = new Set();
       if (!Array.isArray(result.data) || result.data.some(row => !row?.id || seen.has(row.id))) { setLoadError('Unavailable'); return; }
       setRows(result.data);
+      await loadSummary(generation);
     } catch {
       if (live.current && generation === sequence.current) setLoadError('__timeout__');
     } finally {
@@ -105,6 +122,16 @@ export default function StudioAdmin({ client, user, submissions, lang }) {
       {row.website && <p>{t[18]} <bdi>{row.website}</bdi></p>}
       <p>{t[17]} {new Intl.NumberFormat(lang).format(counts[row.id] || 0)}</p>
       {row.rejection_reason && <div className="review-reason"><strong>{pt[14]}</strong><p dir="auto">{row.rejection_reason}</p></div>}
+      {lastEvents[row.id] && <p className="studio-history-summary">
+        {t[27]} <bdi>{eventLabel(ht, lastEvents[row.id].last_event)}</bdi>
+        {' · '}<time dateTime={lastEvents[row.id].last_at}>{new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(lastEvents[row.id].last_at))}</time>
+        {' · '}<span className="studio-history-count">{lastEvents[row.id].events}</span>
+      </p>}
+      <button type="button" className="action-secondary studio-history-toggle" aria-expanded={openHistory === row.id}
+        onClick={() => setOpenHistory(openHistory === row.id ? null : row.id)}>
+        {t[28]}<span className="sr-only"> — <bdi>{row.name}</bdi></span>
+      </button>
+      {openHistory === row.id && <StudioHistory client={client} lang={lang} studioId={row.id} />}
       {pending && <div className="studio-actions"><button type="button" disabled={busy || loading} onClick={() => decide(row, 'approve')}>{t[13]}<span className="sr-only"> — <bdi>{row.name}</bdi></span></button></div>}
       {(pending || approved) && <details className="review-rejection">
         <summary>{pending ? t[14] : t[15]}<span className="sr-only"> — <bdi>{row.name}</bdi></span><span className="review-rejection-icon" aria-hidden="true">+</span></summary>
