@@ -1,0 +1,30 @@
+'use strict';
+// Mock HTTP transport only: never reaches Supabase or creates real funding.
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const endpoint=process.env.FAMILY_TEST_STUDIO_URL,executable=process.env.FAMILY_TEST_CHROMIUM;
+const uid='11111111-1111-4111-8111-111111111111',game='22222222-2222-4222-8222-222222222222',proposal='33333333-3333-4333-8333-333333333333';
+const jwt=[Buffer.from('{"alg":"HS256","typ":"JWT"}').toString('base64url'),Buffer.from(JSON.stringify({sub:uid,role:'authenticated',aud:'authenticated',exp:Math.floor(Date.now()/1000)+3600})).toString('base64url'),'signature'].join('.');
+test('studio submits a version and admin reviews it before it appears in public funding',{skip:!endpoint||!executable,timeout:30000},async()=>{
+ const origin=new URL(endpoint);assert.equal(origin.hostname,'127.0.0.1');assert.equal(origin.protocol,'http:');assert.equal(origin.pathname,'/');
+ const {chromium}=require('playwright-core');const browser=await chromium.launch({executablePath:executable,headless:true,args:['--no-sandbox']});let context,approved=false,created=false,isAdmin=false,writes=0;
+ try{
+  context=await browser.newContext();await context.route('**/*',route=>new URL(route.request().url()).origin===origin.origin?route.continue():route.abort());
+  await context.route('https://project.invalid/**',route=>{
+   const req=route.request(),u=new URL(req.url()),headers={'content-type':'application/json','access-control-allow-origin':'*'},json=value=>route.fulfill({status:200,headers,json:value});
+   if(u.pathname==='/auth/v1/token')return json({access_token:jwt,token_type:'bearer',expires_in:3600,refresh_token:'fictional',user:{id:uid,aud:'authenticated',role:'authenticated',email:'a@example.invalid',app_metadata:{provider:'email'},user_metadata:{},created_at:'2026-01-01T00:00:00Z'}});
+   if(u.pathname==='/rest/v1/rpc/game9k_is_admin')return json(isAdmin);
+   if(u.pathname==='/rest/v1/game9k_submissions')return json([{id:game,studio_user_id:uid,studio_name:'Fictional Studio',titolo:'Fictional Game',url:'https://example.invalid/game',img:'https://example.invalid/image',desc:'Description',categoria:'puzzle',status:'pending',created_at:'2026-01-01T00:00:00Z'}]);
+   if(u.pathname==='/rest/v1/game9k_funding_proposals')return json(created?[{id:proposal,submission_id:game,studio_user_id:uid,studio_name:'Fictional Studio',game_title:'Fictional Game',version:'v2',description:'Fictional version',status:approved?'approved':'pending',rejection_reason:null,created_at:'2026-01-01T00:00:00Z'}]:[]);
+   if(u.pathname==='/rest/v1/rpc/game9k_submit_funding_proposal'){writes++;const p=req.postDataJSON();assert.deepEqual(p,{p_submission_id:game,p_expected_user_id:uid,p_version:'v2',p_description:'Fictional version'});created=true;return json(proposal)}
+   if(u.pathname==='/rest/v1/rpc/game9k_review_funding_proposal'){writes++;const p=req.postDataJSON();assert.deepEqual(p,{p_proposal_id:proposal,p_expected_admin_id:uid,p_approve:true,p_reason:null});approved=true;return json(null)}
+   if(u.pathname==='/rest/v1/game9k_funding_rounds')return json(approved?[{id:'round',game_title:'Fictional Game',studio_name:'Fictional Studio',version:'v2',description:'Fictional version',status:'open',created_at:'2026-01-01T00:00:00Z'}]:[]);
+   if(u.pathname.startsWith('/rest/v1/'))return json([]);
+   return route.fulfill({status:404,headers,json:{}});
+  });
+  const page=await context.newPage();page.setDefaultTimeout(7000);await page.addInitScript(()=>localStorage.setItem('playcombo-language','vi'));await page.goto(origin.origin+'/studio/');await page.locator('details.auth-email summary').click();await page.getByLabel('Email',{exact:true}).fill('a@example.invalid');await page.getByLabel('Mật khẩu',{exact:true}).fill('fictional-password');await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();
+  const panel=page.locator('section').filter({has:page.getByRole('heading',{name:'Đề xuất gọi vốn theo phiên bản'})});await panel.getByLabel('Chọn game').selectOption(game);await panel.getByLabel('Phiên bản').fill('v2');await panel.getByLabel('Mô tả gọi vốn').fill('Fictional version');await panel.getByRole('button',{name:'Gửi để duyệt'}).click();await panel.getByText('Chờ duyệt',{exact:false}).waitFor();assert.equal(writes,1);
+  await page.goto(origin.origin+'/funding/');assert.equal(await page.getByRole('heading',{name:'Fictional Game · v2'}).count(),0);
+  isAdmin=true;await page.goto(origin.origin+'/admin/review/');const adminPanel=page.locator('section').filter({has:page.getByRole('heading',{name:'Duyệt đề xuất gọi vốn'})});await adminPanel.getByRole('button',{name:'Duyệt và công khai'}).click();await adminPanel.getByText('Đã duyệt',{exact:false}).waitFor();assert.equal(writes,2);
+  await page.goto(origin.origin+'/funding/');await page.getByRole('heading',{name:'Fictional Game · v2'}).waitFor();
+ }finally{await context?.close();await browser.close()}
+});

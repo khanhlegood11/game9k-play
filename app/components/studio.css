@@ -346,3 +346,8 @@
 .studio-page .field-counter { justify-self: end; color: var(--ink-muted); font-size: 13px; font-weight: 400; line-height: 1.4; }
 /* Submitted descriptions are user-authored text; preserve paragraphs in review. */
 .studio-card > p:not(.studio-submission-links):not(.studio-pr-link) { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.funding-proposal-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.funding-proposal-form > * { min-width: 0; }
+.funding-proposal-form > button { grid-column: 1 / -1; justify-self: start; }
+@media (max-width: 650px) { .funding-proposal-form { grid-template-columns: 1fr; } }
